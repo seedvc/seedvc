@@ -1,0 +1,19 @@
+# You have raised before, and you are raising again.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 400000
+  terms:
+    valuation_cap: 6000000
+    valuation_basis: post-money
+outstanding: # one entry for each agreement already signed
+  - amount: 100000
+    valuation_cap: 2500000
+    valuation_basis: post-money
+  - amount: 150000
+    valuation_cap: 4000000
+    valuation_basis: post-money

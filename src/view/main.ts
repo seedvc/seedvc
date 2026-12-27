@@ -1,0 +1,174 @@
+import { type Preview, type SeedFile, money, parse, preview } from '../core/index.js';
+
+/**
+ * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
+ * It has no network. Anything written by a person goes in as text and never as HTML.
+ */
+type Json = Record<string, unknown>;
+const root = document.getElementById('view')!;
+
+// ---- talking to the app around us ----
+let last = 0;
+const waiting = new Map<number, (r: Json | undefined) => void>();
+const post = (m: Json): void => parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
+const ask = (method: string, params: Json): Promise<Json | undefined> => new Promise((done) => { const id = ++last; waiting.set(id, done); post({ id, method, params }); });
+let can: Json = {};
+let input: Json = {};
+let answer: { data: Json; text: string; failed: boolean } | undefined;
+
+addEventListener('message', (e) => {
+  if (e.source !== parent) return;
+  const m = e.data as { id?: number; method?: string; params?: Json; result?: Json; error?: unknown };
+  if (typeof m !== 'object' || m === null) return;
+  if (m.method === undefined && m.id !== undefined) { waiting.get(m.id)?.(m.error ? undefined : m.result ?? {}); waiting.delete(m.id); return; }
+  const p = m.params ?? {};
+  if (m.method === 'ui/notifications/tool-input') { input = (p.arguments ?? {}) as Json; draw(); }
+  else if (m.method === 'ui/notifications/tool-result') {
+    const content = (p.content ?? []) as { type: string; text?: string }[];
+    answer = { data: (p.structuredContent ?? {}) as Json, text: content.filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n'), failed: p.isError === true };
+    draw();
+  } else if (m.method === 'ui/notifications/host-context-changed') dress(p);
+  else if (m.method === 'ui/resource-teardown' && m.id !== undefined) post({ id: m.id, result: {} });
+  else if (m.method === 'ping' && m.id !== undefined) post({ id: m.id, result: {} });
+});
+function dress(c: Json): void {
+  if (c.theme === 'light' || c.theme === 'dark') document.documentElement.dataset.theme = c.theme;
+  const v = (c.styles as { variables?: Record<string, string> } | undefined)?.variables ?? {};
+  for (const name of ['--font-sans', '--color-text-primary', '--color-text-secondary', '--color-border-primary', '--color-border-secondary']) if (v[name]) document.documentElement.style.setProperty(name, v[name]);
+}
+const tellSize = (): void => post({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(document.documentElement.scrollWidth), height: Math.ceil(root.getBoundingClientRect().height) } });
+new ResizeObserver(tellSize).observe(root);
+
+// ---- drawing ----
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...inside: (string | Node | undefined)[]): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...inside.filter((x) => x !== undefined));
+  return e;
+};
+interface Share { who: string; label: string; percent: string }
+const sharesOf = (p: Preview): Share[] => (p.holders ?? []).map((h) => ({ who: h.who, label: h.label, percent: h.share.percent() }));
+
+function bar(list: Share[]): HTMLElement {
+  const b = el('div', 'bar', ...list.map((h) => { const s = el('i', h.who); s.style.flexGrow = String(Math.max(0.2, Number(h.percent))); return s; }));
+  b.setAttribute('role', 'img');
+  b.setAttribute('aria-label', list.map((h) => `${h.label} ${h.percent} percent`).join(', '));
+  return b;
+}
+const legend = (list: Share[], was?: Share[]): HTMLElement => el('dl', 'shares', ...list.map((h) => {
+  const old = was?.find((x) => x.label === h.label)?.percent;
+  return el('div', h.who, el('dt', '', h.label), el('dd', '', `${h.percent}%`, was && old !== h.percent ? el('span', 'was', old ? `was ${old}%` : 'new') : undefined));
+}));
+
+/** Sliders move in steps people would say out loud. */
+const LADDER: number[] = [];
+for (let p = 10_000; p < 100_000_000; p *= 10) for (const m of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]) LADDER.push(p * m);
+const steps = (from: number, to: number, own: number): number[] => [...new Set([...LADDER.filter((n) => n >= from && n <= to), own])].sort((a, b) => a - b);
+
+function ownership(file: SeedFile, next: { valuation: number; raise: number; pool: number } | undefined): HTMLElement {
+  const { round } = file;
+  const cap = round.terms.valuation_cap;
+  const first = sharesOf(preview(file, next));
+  const now = structuredClone(file);
+  const out = el('section');
+  const picture = el('div');
+  const words = el('div', 'under');
+  const paint = (): void => {
+    const p = preview(now, next);
+    const list = sharesOf(p);
+    const moved = now.round.target !== round.target || now.round.terms.valuation_cap !== cap;
+    picture.replaceChildren(el('p', 'headline', p.headline), ...(next ? [el('p', 'quiet', `And after a later round: ${money(next.raise, round.currency)} raised at a ${money(next.valuation, round.currency)} valuation${next.pool ? `, with a ${next.pool}% option pool` : ''}.`)] : []), ...(list.length ? [bar(list), legend(list, moved ? first : undefined)] : []));
+    words.replaceChildren(
+      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.percent(3)}%.`), ' ', p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
+      ...(moved ? [el('p', 'actions', useThese, putBack)] : []),
+    );
+  };
+  const putBack = el('button', 'plain', 'Put it back');
+  const useThese = el('button', 'main', 'Use these terms');
+  const said = el('p', 'said');
+  said.setAttribute('role', 'status');
+  const dials: (() => void)[] = [];
+  const dial = (name: string, start: number, from: number, to: number, set: (n: number) => void): HTMLElement => {
+    const list = steps(Math.min(from, start), Math.max(to, start), start);
+    const range = el('input');
+    Object.assign(range, { type: 'range', min: '0', max: String(list.length - 1), step: '1', value: String(list.indexOf(start)) });
+    const shown = el('output', '', money(start, round.currency));
+    const move = (): void => { const n = list[Number(range.value)]!; shown.textContent = money(n, round.currency); range.setAttribute('aria-valuetext', shown.textContent); set(n); said.textContent = ''; paint(); };
+    range.setAttribute('aria-valuetext', money(start, round.currency));
+    range.addEventListener('input', move);
+    dials.push(() => { range.value = String(list.indexOf(start)); move(); });
+    return el('label', 'dial', el('span', '', name), shown, range);
+  };
+  putBack.addEventListener('click', () => { for (const d of dials) d(); });
+  useThese.addEventListener('click', async () => {
+    const t = now.round.terms;
+    const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: `Use these terms: raise ${money(now.round.target, round.currency)} at a ${money(t.valuation_cap!, round.currency)} ${t.valuation_basis} cap.` } });
+    said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Type the new terms in the chat instead.';
+  });
+  out.append(picture);
+  if (cap) out.append(el('div', 'dials', dial('Raising', round.target, 50_000, 3_000_000, (n) => { now.round.target = n; }), dial('Valuation cap', cap, 1_000_000, 30_000_000, (n) => { now.round.terms.valuation_cap = n; })));
+  out.append(words, said);
+  paint();
+  return out;
+}
+
+const list = (items: unknown): string[] => (Array.isArray(items) ? items.filter((x): x is string => typeof x === 'string') : []);
+function change(d: Json): HTMLElement {
+  const both = d.shares as { before: Share[]; after: Share[] } | undefined;
+  const said = (d.changes as { sentence: string }[]).map((c) => c.sentence);
+  return el('section', '', el('p', 'headline', said.length ? 'What changes' : 'Nothing changes'),
+    ...(said.length ? [el('ul', 'lines', ...said.map((s) => el('li', '', s)))] : []),
+    ...(both?.after.length ? [el('p', 'label', 'Before'), bar(both.before), el('p', 'label', 'After'), bar(both.after), legend(both.after, both.before)] : []));
+}
+
+function waitingFor(d: Json): HTMLElement {
+  const s = d.summary as { what: string; who_sees: string; changed: string[]; undo: string };
+  const open = el('button', 'main', 'Read and decide on seed.vc');
+  const note = el('p', 'said');
+  open.addEventListener('click', async () => {
+    const ok = 'openLinks' in can ? await ask('ui/open-link', { url: d.url }) : undefined;
+    if (!ok) note.replaceChildren('Open this address: ', el('strong', '', String(d.url)));
+  });
+  const row = (name: string, ...v: (string | Node)[]): HTMLElement => el('div', '', el('dt', '', name), el('dd', '', ...v));
+  return el('section', 'question', el('p', 'state amber', 'Waiting for a person'), el('p', 'headline', s.what),
+    el('dl', 'answers', row('Who will see it', s.who_sees), row('What changes', el('ul', 'lines', ...list(s.changed).map((c) => el('li', '', c)))), row('Can it be undone?', s.undo)),
+    el('p', 'actions', open), note, el('p', 'quiet', 'Nothing has happened yet. It cannot be approved in this chat.'));
+}
+
+interface Fact { state: string; words?: string; untrusted_text?: string; source?: string; read_at?: string }
+const STATE: Record<string, string> = { proven: 'Proven', claimed: 'Claimed', stale: 'Out of date', missing: 'Not read yet' };
+function facts(items: Fact[]): HTMLElement {
+  const when = (at: string): string => { const h = Math.round((Date.now() - Date.parse(at)) / 3_600_000); return h < 1 ? 'less than an hour ago' : h === 1 ? 'an hour ago' : h < 48 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`; };
+  return el('ul', 'facts', ...items.map((f) => el('li', f.state, el('span', 'mark', STATE[f.state] ?? f.state), el('span', 'fact', f.words ?? f.untrusted_text ?? ''),
+    el('span', 'quiet', f.state === 'claimed' ? 'The founder’s words. Nobody has checked' : [f.source, f.read_at ? when(f.read_at) : ''].filter(Boolean).join(', ')))));
+}
+
+function draw(): void {
+  if (!answer) return;
+  const { data: d } = answer;
+  const parts: (HTMLElement | undefined)[] = [];
+  if (answer.failed) parts.push(el('section', '', el('p', 'headline', 'Something needs fixing'), el('p', 'words', answer.text)));
+  else if (d.status === 'needs_approval' && d.summary) parts.push(waitingFor(d));
+  else if (Array.isArray(d.changes)) parts.push(change(d));
+  else {
+    const text = (typeof d.yaml === 'string' ? d.yaml : input.yaml) as string | undefined;
+    const r = typeof text === 'string' ? parse(text) : undefined;
+    const n = input.next_valuation && input.next_raise ? { valuation: Number(input.next_valuation), raise: Number(input.next_raise), pool: Number(input.next_pool ?? 0) } : undefined;
+    if (typeof d.company === 'string' && d.company !== 'Your Company') parts.push(el('p', 'company', d.company));
+    if (r?.ok) parts.push(ownership(r.file, n));
+    else if (Array.isArray(d.ownership)) parts.push(el('section', '', el('p', 'headline', String(d.round ?? '')), bar(d.ownership as Share[]), legend(d.ownership as Share[])));
+    if (Array.isArray(d.facts)) parts.push(facts(d.facts as Fact[]));
+  }
+  if (!parts.length) parts.push(el('p', 'words', answer.text));
+  root.replaceChildren(...parts.filter((x) => x !== undefined), el('p', 'foot', 'seed.vc does the sums. This is not advice.'));
+  tellSize();
+}
+
+const app = { name: 'seed.vc', version: '1.0.0' };
+// The written standard calls the first field clientInfo and its own library calls it appInfo, so both are sent.
+void ask('ui/initialize', { protocolVersion: '2026-01-26', appInfo: app, clientInfo: app, appCapabilities: { availableDisplayModes: ['inline'] } }).then((r) => {
+  can = (r?.hostCapabilities ?? {}) as Json;
+  dress((r?.hostContext ?? {}) as Json);
+  post({ method: 'ui/notifications/initialized', params: {} });
+  tellSize();
+});

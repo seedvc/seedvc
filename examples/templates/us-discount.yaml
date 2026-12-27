@@ -1,0 +1,11 @@
+# No cap. The investor pays less than the next round's price.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 250000
+  terms:
+    discount: 20 # percent off the price of the next round

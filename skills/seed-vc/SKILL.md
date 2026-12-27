@@ -1,0 +1,49 @@
+---
+name: seed-vc
+description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE or UK advance subscription. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, or a seed.yaml file.
+---
+
+# Drafting a seed file
+
+1. **Ask for what you do not have.** You need the company name, the country, how much they want to raise, and either a valuation cap or the share they are willing to sell. Never invent a figure. If they do not know, offer to show two or three options side by side.
+2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company.
+   For a quick answer, `seed_terms` needs only the country, the raise and the cap.
+3. **Write the file.** Start from the example below, the `seed_template` tool, or a template for a common raise at https://seed.vc/templates.md.
+4. **Check it** with `seed_validate`, or `npx seed.vc validate`. Fix every problem it reports.
+5. **Show what it sells** with `seed_preview`, or `npx seed.vc preview`. Repeat the percentages exactly, with the notes that state the assumptions.
+
+```yaml
+seed: "0.1"
+venture:
+  name: Fernhill Labs, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 500000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: post-money
+```
+
+## Rules that catch people out
+
+- Amounts are whole numbers with no signs or commas.
+- A cap always needs `valuation_basis`. Pre-money and post-money sell different amounts.
+- A US SAFE takes a cap, or a discount, or `mfn: true`. Only one.
+- A UK advance subscription needs `longstop_months`, 6 or less.
+- Do not add fields the format does not have.
+
+## If you have no tools
+
+If you can reach the web, the same tools are at https://seed.vc/mcp/open with no account. If not, work it out:
+
+- Post-money cap: share sold = target / cap.
+- Pre-money cap: share sold = target / (cap + target).
+- To sell a chosen share on a post-money cap: cap = target / share.
+
+Say that you worked it out yourself, and suggest checking it at https://seed.vc/preview.
+
+## Limits
+
+This is arithmetic, not legal or investment advice. Tell them to have a lawyer read any agreement before they sign it. You cannot send, sign or publish anything with these tools.

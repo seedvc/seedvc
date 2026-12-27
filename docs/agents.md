@@ -1,0 +1,68 @@
+# Use it with an AI assistant
+
+There are three ways in. Start with the first: it needs no account and nothing to install.
+
+| | What it can reach | What it needs |
+| --- | --- | --- |
+| [Open server](#open-server) | Nothing. It works out sums from what you tell it | An address |
+| [Sandbox](../docs/sandbox.md) | A practice raise, for a day | One request |
+| [Your venture](https://seed.vc/agents) | Your drafts and proven facts, as far as you allow | An account |
+
+## Open server
+
+In your assistant's settings, add a custom connector with this address:
+
+```
+https://seed.vc/mcp/open
+```
+
+Leave any sign-in fields empty. Then ask in your own words:
+
+- "What do we give up if we raise $750,000 at a $6 million cap?"
+- "We already took $150,000 at a $3 million cap. Add that."
+- "Now show me what is left after a $3 million round at $12 million."
+
+In Claude, and in other apps that can show interactive tools, the answer comes with a picture of who owns what. Move the sliders, then press **Use these terms** to put the new figures in the chat.
+
+In Claude Code:
+
+```
+claude mcp add --transport http seedvc https://seed.vc/mcp/open
+```
+
+### What it can do
+
+| Tool | What it does |
+| --- | --- |
+| `seed_terms` | Works out who owns what from a raise and a cap. The quickest answer |
+| `seed_template` | Gives a valid file to start from |
+| `seed_validate` | Finds problems and says how to fix them |
+| `seed_preview` | Works out ownership for a whole file, now or after a later round |
+| `seed_compare` | Compares two versions in plain English |
+| `seed_link` | Makes a link that opens the file in the calculator |
+
+### What it cannot do
+
+It cannot send, sign, publish or contact anyone. We do not store what your assistant sends it. Your assistant's own app decides what happens to your conversation, so check its settings if the figures are private.
+
+## On your own computer
+
+The same six tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine.
+
+```
+claude mcp add seed -- npx -y seed.vc mcp
+```
+
+In other assistants that support MCP, add this to the settings:
+
+```
+{
+  "mcpServers": {
+    "seed": { "command": "npx", "args": ["-y", "seed.vc", "mcp"] }
+  }
+}
+```
+
+## No server at all
+
+An assistant that can read web pages can start from [llms.txt](https://seed.vc/llms.txt). It lists the format, the rules and plain-text versions of these pages. There is also a [skill file](../skills/seed-vc/SKILL.md) you can give it.

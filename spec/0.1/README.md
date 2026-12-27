@@ -1,0 +1,115 @@
+# The seed file
+
+`seed.yaml` is an open format for describing a company and the money it is raising. It is one file that people can read, software can check and assistants can draft. The format and tools are open source under Apache 2.0, so your file works without us.
+
+```yaml
+seed: "0.1"
+venture:
+  name: Fernhill Labs, Inc.
+  country: US
+  website: https://fernhill.example
+  summary: Booking software for independent vet practices.
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 500000
+  minimum_ticket: 1000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: post-money
+outstanding:
+  - amount: 150000
+    valuation_cap: 3000000
+    valuation_basis: post-money
+facts:
+  - id: revenue
+    metric: revenue.monthly
+    from: stripe
+  - id: team
+    statement: Team of four, two of them engineers.
+checks:
+  - id: revenue-10k
+    when: revenue.monthly >= 10000
+```
+
+Fernhill Labs is made up.
+
+## Rules
+
+- Amounts are plain whole numbers. No currency signs, commas or pennies.
+- A cap must say whether it is `pre-money` or `post-money`.
+- A field the format does not know is an error, so a typing slip is never ignored.
+- The file is plain YAML. Tags, anchors and repeated fields are refused.
+
+## venture
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `name` | Yes | The company's name |
+| `country` | Yes | Two letters, such as `US` or `GB` |
+| `entity` | | The type of company, such as `delaware-c-corp` |
+| `registration` | | Its registration number |
+| `website` | | Starts with `https://` |
+| `summary` | | One line, up to 200 characters |
+
+## round
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `template` | Yes | `us-post-money-safe` or `uk-advance-subscription` |
+| `currency` | Yes | Three letters, such as `USD` or `GBP` |
+| `target` | Yes | How much you are raising |
+| `minimum_ticket` | | The smallest investment you will take |
+| `terms` | Yes | See below |
+
+## terms
+
+| Field | What it is |
+| --- | --- |
+| `valuation_cap` | The highest value the money converts at |
+| `valuation_basis` | `pre-money` or `post-money`. Needed with a cap |
+| `discount` | Percentage off the next round's price, 1 to 99 |
+| `mfn` | `true` if the investor gets the best terms you give later |
+| `longstop_months` | Months until it must turn into shares. UK only |
+
+**A US post-money SAFE takes one of three:** a cap, a discount, or `mfn`. That matches the official forms.
+
+**A UK advance subscription** takes a cap, a discount or both, and a `longstop_months` of 6 or less.
+
+## outstanding
+
+Earlier agreements that have not turned into shares yet. Each has an `amount`, a `valuation_cap` and `valuation_basis: post-money`.
+
+## facts
+
+Each fact has an `id` and is one of two kinds:
+
+- **Read from a source.** It has a `metric`, such as `revenue.monthly`, and says where it comes `from`, such as `stripe`.
+- **Stated by a person.** It has a `statement`.
+
+The two are never mixed. Someone reading the file can always tell what was read from a system and what is the founder's word. Format 0.1 records facts. It does not fetch them.
+
+## checks
+
+A check has an `id` and a `when`, which compares facts with whole numbers:
+
+```
+revenue.monthly >= 10000 and customers.paying >= 20
+```
+
+A check can use `>=`, `<=`, `==`, `>`, `<` and `and`. Nothing in it is ever run as code. If a fact is only stated, or is out of date, the answer is "unknown". It can never pass.
+
+## cap_table
+
+`file` points to a cap table in the [Open Cap Table Format](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF).
+
+## For people building tools
+
+- [JSON Schema](https://seed.vc/schema/0.1/seed.json) for the structure
+- [Conformance cases](https://seed.vc/schema/0.1/conformance.json): files that should pass or fail, for testing your own reader
+
+The schema cannot express three rules, so check them yourself: a check may only use a metric that a fact in the file reads, ids must be unique within their list, and YAML shortcuts are refused.
+
+## Changes to the format
+
+Proposed changes are open for comment for 14 days. A published version never changes, and later tools keep reading it.

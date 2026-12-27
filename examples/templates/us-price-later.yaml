@@ -1,0 +1,11 @@
+# No price yet. The investor gets the best terms you give anyone after them.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 50000
+  terms:
+    mfn: true # most favoured nation

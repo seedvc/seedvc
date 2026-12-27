@@ -1,0 +1,68 @@
+# How each number is measured
+
+This page gives the exact rule behind every proven number. If a number on a page surprises you, start here.
+
+The name in small type is the one to use in a seed file.
+
+Every source is read when it is connected. After that, we read it again when someone opens the page, if the last reading is more than a day old. Each reading gets a signed receipt with the time on it. When a source stops answering, the last number stays on the page, marked as out of date.
+
+## Stripe
+
+We ask for a restricted key that can read charges and nothing else. A key that could move money is refused.
+
+| Fact | The rule |
+| --- | --- |
+| Revenue, last 30 days `revenue.monthly` | Payments that succeeded, less refunds. Disputed payments are left out |
+| Revenue, the 30 days before `revenue.previous` | The same rule for days 31 to 60 |
+| Largest customer `revenue.largest_share` | The biggest payer in the last 30 days, as a percentage of revenue |
+| Paying customers `customers.paying` | Different customers who paid something in the last 30 days |
+
+Things to know:
+
+- It is money received, not monthly recurring revenue. A yearly payment counts in full on the day it is paid.
+- Only the currency with the most revenue is counted. The receipt says when others were left out.
+- Sales tax and VAT are included if the customer paid them. Stripe's fees are not taken off.
+- Whole units only. $6,240.99 is shown as $6,240.
+- A customer is a Stripe customer. If a payment has none, we use the email address, then the card. One person with two emails counts twice.
+- The receipt shows the name customers see on their card statements, when Stripe gives us one.
+- We can read up to 4,000 payments from the last 60 days. Above that we stop and say so.
+
+We keep the totals. We do not keep the payments or who made them.
+
+## GitHub
+
+| Fact | The rule |
+| --- | --- |
+| Weeks with new code `shipping.weeks` | How many of the last 12 weeks have at least one change on the main branch |
+| Code changes `shipping.commits` | The number of changes on the main branch in the last 12 weeks, up to 2,000 |
+
+To show the repository is yours, you add a small file called `.seedvc` with a code we give you.
+
+We count changes and never read the code. The person who makes a change can set its date, so treat this as a sign and not as evidence.
+
+## Website
+
+| Fact | The rule |
+| --- | --- |
+| Website `website.controlled` | A code we gave the founder is on the site, or in its DNS settings |
+
+It shows control of the address on that day. It says nothing about what the site claims.
+
+## Companies House
+
+For UK companies only.
+
+| Fact | The rule |
+| --- | --- |
+| Company record `company.active` | The company number is on the public register, and its status is active |
+
+It shows that the company exists. It does not show that the person asking works there.
+
+## Four words, and what they mean
+
+- **Proven.** The source gave this number at the time on the receipt.
+- **Out of date.** It was proven, but we have not been able to read the source again.
+- **Claimed.** The founder wrote it. Nobody has checked it.
+- **Not read yet.** The file asks for this number, but no source is connected.
+
+None of them means that a company is a good investment. [How a founder could fool this page](https://seed.vc/guides/fooling-this-page) covers what these rules miss.

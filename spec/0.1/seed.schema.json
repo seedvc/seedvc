@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seed.vc/schema/0.1/seed.json",
+  "title": "seed.vc file format 0.1",
+  "description": "One file that describes a company and the money it is raising.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seed",
+    "venture",
+    "round"
+  ],
+  "properties": {
+    "seed": {
+      "const": "0.1",
+      "description": "Format version."
+    },
+    "venture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "country"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "Two-letter country code, such as US or GB."
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "registration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https://\\S+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template",
+        "currency",
+        "target",
+        "terms"
+      ],
+      "properties": {
+        "template": {
+          "enum": [
+            "us-post-money-safe",
+            "uk-advance-subscription"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000,
+          "description": "How much the round is raising, in whole currency units."
+        },
+        "minimum_ticket": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+        },
+        "terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "valuation_cap": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000000
+            },
+            "valuation_basis": {
+              "enum": [
+                "pre-money",
+                "post-money"
+              ],
+              "description": "Whether the cap is before or after the new money. Required with a cap."
+            },
+            "discount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99,
+              "description": "Percentage off the next round's price."
+            },
+            "mfn": {
+              "const": true
+            },
+            "longstop_months": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "dependentRequired": {
+            "valuation_cap": [
+              "valuation_basis"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "us-post-money-safe"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "properties": {
+                  "valuation_basis": {
+                    "const": "post-money"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "valuation_cap"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "discount"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "mfn"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "uk-advance-subscription"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "required": [
+                  "longstop_months"
+                ],
+                "properties": {
+                  "longstop_months": {
+                    "maximum": 6
+                  },
+                  "mfn": false
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "valuation_cap"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "discount"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outstanding": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Earlier agreements that have not turned into shares yet.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "valuation_cap",
+          "valuation_basis"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "valuation_cap": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "valuation_basis": {
+            "const": "post-money"
+          }
+        }
+      }
+    },
+    "cap_table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "maxLength": 60
+          },
+          "metric": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z]+(\\.[a-z_]+)+$"
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "metric",
+              "from"
+            ],
+            "not": {
+              "required": [
+                "statement"
+              ]
+            }
+          },
+          {
+            "required": [
+              "statement"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "from"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "when"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "maxLength": 60
+          },
+          "when": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*[a-z]+(\\.[a-z_]+)+\\s*(>=|<=|==|>|<)\\s*\\d{1,15}(\\s+and\\s+[a-z]+(\\.[a-z_]+)+\\s*(>=|<=|==|>|<)\\s*\\d{1,15})*\\s*$",
+            "description": "Compares facts with whole numbers, such as: revenue.monthly >= 10000"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+seed: "0.1"
+venture:
+  name: Fernhill Labs Ltd
+  country: GB
+  registration: "00000000"
+round:
+  template: uk-advance-subscription
+  currency: GBP
+  target: 250000
+  minimum_ticket: 1000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: pre-money
+    discount: 15
+    longstop_months: 6

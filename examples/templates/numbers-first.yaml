@@ -1,0 +1,32 @@
+# The terms, with the numbers an investor will ask about and the lines you want to cross.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 750000
+  terms:
+    valuation_cap: 7500000
+    valuation_basis: post-money
+facts:
+  - id: revenue
+    metric: revenue.monthly # read from Stripe, never typed
+    from: stripe
+  - id: customers
+    metric: customers.paying
+    from: stripe
+  - id: largest-customer
+    metric: revenue.largest_share
+    from: stripe
+  - id: shipping
+    metric: shipping.weeks
+    from: github
+  - id: team
+    statement: Three founders, all full time. # your word, and marked as claimed
+checks:
+  - id: revenue-10k
+    when: revenue.monthly >= 10000
+  - id: not-one-customer
+    when: revenue.largest_share <= 30

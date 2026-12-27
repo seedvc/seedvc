@@ -1,0 +1,13 @@
+# A first raise in the US, on one set of terms.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 500000
+  minimum_ticket: 10000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: post-money # the cap already includes this money

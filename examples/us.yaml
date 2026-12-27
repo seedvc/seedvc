@@ -1,0 +1,28 @@
+seed: "0.1"
+venture:
+  name: Fernhill Labs, Inc.
+  country: US
+  entity: delaware-c-corp
+  website: https://fernhill.example
+  summary: Booking software for independent vet practices.
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 500000
+  minimum_ticket: 1000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: post-money
+outstanding:
+  - amount: 150000
+    valuation_cap: 3000000
+    valuation_basis: post-money
+facts:
+  - id: revenue
+    metric: revenue.monthly
+    from: stripe
+  - id: team
+    statement: Team of four, two of them engineers.
+checks:
+  - id: revenue-10k
+    when: revenue.monthly >= 10000

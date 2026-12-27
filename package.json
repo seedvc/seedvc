@@ -1,0 +1,49 @@
+{
+  "name": "seed.vc",
+  "version": "0.4.0",
+  "description": "Your raise, in one file. Validate it, preview who owns what, and compare versions.",
+  "license": "Apache-2.0",
+  "homepage": "https://seed.vc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seedvc/seedvc.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "seed": "dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./schema": "./spec/0.1/seed.schema.json"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "examples",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json && node scripts/build-view.mjs",
+    "action": "node scripts/build-action.mjs",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "check": "npm test",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "yaml": "2.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.3",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,11 @@
+name: Check a seed file
+description: Checks seed.yaml on every change, and shows in plain English what the change does to who owns what.
+author: seed.vc
+branding: { icon: check-square, color: green }
+inputs:
+  file:
+    description: The file to check.
+    default: seed.yaml
+runs:
+  using: node24
+  main: action/index.mjs

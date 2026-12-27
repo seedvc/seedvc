@@ -1,0 +1,14 @@
+# A first raise in the UK, sized to the most a company can raise under SEIS.
+seed: "0.1"
+venture:
+  name: Your Company Ltd
+  country: GB
+round:
+  template: uk-advance-subscription
+  currency: GBP
+  target: 250000
+  minimum_ticket: 5000
+  terms:
+    valuation_cap: 2000000
+    valuation_basis: pre-money # the new money goes on top
+    longstop_months: 6

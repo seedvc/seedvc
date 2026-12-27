@@ -1,0 +1,70 @@
+import { money, moneyShort } from './format.js';
+import { preview, type NextRound } from './preview.js';
+import type { SeedFile } from './types.js';
+import { TEMPLATES } from './validate.js';
+
+export interface Change { path: string; label: string; before: string; after: string; sentence: string }
+export interface Diff { changes: Change[]; effects: string[] }
+
+const LABELS: Record<string, string> = {
+  'venture.name': 'Company name', 'venture.country': 'Country', 'venture.entity': 'Company type', 'venture.registration': 'Registration',
+  'venture.website': 'Website', 'venture.summary': 'Summary', 'round.template': 'Agreement', 'round.currency': 'Currency',
+  'round.target': 'Target', 'round.minimum_ticket': 'Smallest investment', 'round.terms.valuation_cap': 'Valuation cap',
+  'round.terms.valuation_basis': 'Cap basis', 'round.terms.discount': 'Discount', 'round.terms.mfn': 'Best later terms',
+  'round.terms.longstop_months': 'Longstop', 'cap_table.file': 'Cap table file',
+};
+const MONEY = new Set(['round.target', 'round.minimum_ticket', 'round.terms.valuation_cap']);
+
+/** Compares two versions in plain English, then says what the change does to ownership, now or after a next round. */
+export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
+  const changes: Change[] = [];
+  for (const [path, label] of Object.entries(LABELS)) {
+    const x = read(a, path);
+    const y = read(b, path);
+    if (x === y) continue;
+    const before = show(path, x, a);
+    const after = show(path, y, b);
+    const up = typeof x === 'number' && typeof y === 'number' ? (y > x ? ' up' : ' down') : '';
+    const sentence = x === undefined ? `${label} added: ${after}.` : y === undefined ? `${label} removed. It was ${before}.` : `${label}${up || ' changed'} from ${before} to ${after}.`;
+    changes.push({ path, label, before, after, sentence });
+  }
+  for (const [key, label] of [['outstanding', 'earlier agreement'], ['facts', 'fact'], ['checks', 'check']] as const) {
+    const x = a[key] ?? [];
+    const y = b[key] ?? [];
+    if (JSON.stringify(x) === JSON.stringify(y)) continue;
+    const n = y.length - x.length;
+    const many = (k: number) => `${k} ${label}${k === 1 ? '' : 's'}`;
+    const plural = label[0]!.toUpperCase() + label.slice(1) + 's';
+    changes.push({ path: key, label: plural, before: String(x.length), after: String(y.length), sentence: n > 0 ? `${many(n)} added.` : n < 0 ? `${many(-n)} removed.` : `${plural} edited.` });
+  }
+
+  const effects: string[] = [];
+  const p = preview(a, next);
+  const q = preview(b, next);
+  if (p.holders && q.holders) {
+    for (const [who, words] of [['new', 'New investors hold'], ['earlier', 'Earlier investors hold'], ['existing', 'You and existing holders keep']] as const) {
+      const x = p.holders.find((h) => h.who === who)?.share;
+      const y = q.holders.find((h) => h.who === who)?.share;
+      if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.percent()}% instead of ${x.percent()}%.`);
+    }
+    if (p.tenThousand && q.tenThousand && a.round.currency === b.round.currency && p.tenThousand.percent(3) !== q.tenThousand.percent(3)) {
+      effects.push(`${money(10_000, b.round.currency)} buys ${q.tenThousand.percent(3)}% instead of ${p.tenThousand.percent(3)}%.`);
+    }
+  }
+  return { changes, effects };
+}
+
+function read(file: SeedFile, path: string): string | number | boolean | undefined {
+  let v: unknown = file;
+  for (const k of path.split('.')) v = (v as Record<string, unknown> | undefined)?.[k];
+  return v as string | number | boolean | undefined;
+}
+
+function show(path: string, v: string | number | boolean | undefined, file: SeedFile): string {
+  if (v === undefined) return 'not set';
+  if (MONEY.has(path)) return moneyShort(v as number, file.round.currency);
+  if (path === 'round.terms.discount') return `${v}%`;
+  if (path === 'round.terms.longstop_months') return `${v} months`;
+  if (path === 'round.template') return TEMPLATES[v as keyof typeof TEMPLATES].name;
+  return v === true ? 'yes' : String(v);
+}

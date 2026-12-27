@@ -1,0 +1,27 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npm run check
+      - run: node test/simulation-cases.mjs | python3 test/simulation.py
+      - run: pip install --quiet jsonschema==4.23.0 pyyaml==6.0.2 && python3 test/schema_agrees.py
+      # The check, used the way anyone else would use it.
+      - uses: ./
+        with:
+          file: examples/us.yaml

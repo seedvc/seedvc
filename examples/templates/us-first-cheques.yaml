@@ -1,0 +1,13 @@
+# The first money in: a few small cheques from people who know you.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 100000
+  minimum_ticket: 5000
+  terms:
+    valuation_cap: 2500000
+    valuation_basis: post-money

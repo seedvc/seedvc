@@ -1,0 +1,50 @@
+# seed.vc
+
+Your raise, in one file.
+
+`seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
+
+```
+$ npx seed.vc init
+$ npx seed.vc preview
+
+  Your Company
+  Raising $500,000 at a $5 million post-money cap
+
+  New investors              10.00%
+  You and existing holders   90.00%
+
+  $10,000 buys 0.200%
+```
+
+It covers a US post-money SAFE and a UK advance subscription.
+
+## Use it
+
+| Where | How |
+| --- | --- |
+| Terminal | `npx seed.vc preview`. [All commands](docs/commands.md) |
+| GitHub | A [check on every pull request](docs/github.md) that says what a change does to who owns what |
+| Claude, ChatGPT and others | An [open agent server](docs/agents.md) with no account, or the same six tools on your own computer. They only read and calculate |
+| Your own code | `import { parse, preview, diff } from 'seed.vc'` |
+
+## The sums
+
+Ownership is worked out with whole-number fractions, never with decimals that round. A second program, written separately in Python, works out about 400 cases another way and compares them. [How ownership works](docs/ownership.md)
+
+This is arithmetic. It is not legal, tax or investment advice.
+
+## The format
+
+The [specification](spec/0.1/README.md) is short, and there is a [JSON Schema](spec/0.1/seed.schema.json). Version 0.1 can still change. Changes to it stay open for comment for 14 days.
+
+## Working on it
+
+```
+npm install
+npm run check
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem to hello@seed.vc, not in a public issue.
+
+Apache 2.0. The hosted product at seed.vc is separate and is not in this repository.

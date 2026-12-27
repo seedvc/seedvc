@@ -1,0 +1,68 @@
+# API
+
+Everything an assistant can do on seed.vc, your own code can do too, under the same rules.
+
+- Address: `https://seed.vc/v1`
+- Full description for software: [openapi.json](https://seed.vc/openapi.json)
+
+## Get a key
+
+Open your venture, go to **Access**, and choose **Let an assistant in**. Pick the lowest [grade](https://seed.vc/agents) that does the job. The key opens that one venture and works for 90 days.
+
+```
+curl https://seed.vc/v1/ventures -H "Authorization: Bearer YOUR_KEY"
+```
+
+## Change the draft
+
+Read it first. The answer has a revision number.
+
+```
+curl https://seed.vc/v1/ventures/VENTURE/draft -H "Authorization: Bearer YOUR_KEY"
+```
+
+Send the whole file back with that number.
+
+```
+curl -X PUT https://seed.vc/v1/ventures/VENTURE/draft \
+  -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
+  -d '{"revision": 12, "yaml": "seed: \"0.1\" ..."}'
+```
+
+If someone else changed the draft in between, you get `409` with the newer one, and nothing is lost.
+
+## Ask to publish
+
+```
+curl -X POST https://seed.vc/v1/ventures/VENTURE/versions \
+  -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
+  -d '{"revision": 13, "note": "Cap raised after two more pilots"}'
+```
+
+The answer is `202` with an approval id and an address. **Nothing has been published.** A person has to open that address and approve it. Ask how it went with `GET /v1/ventures/VENTURE/approvals/APPROVAL`.
+
+## Repeat a call safely
+
+Add an `Idempotency-Key` header with a value of your own, 8 to 80 characters long. If you send the same call again with the same key, you get the first answer and nothing happens twice.
+
+## When something is wrong
+
+Errors look like this, and say how to fix the problem:
+
+```
+{ "error": { "message": "The draft is now revision 13, not 12. Read it again before asking to publish." } }
+```
+
+| Code | Meaning |
+| --- | --- |
+| 202 | A person has been asked to approve it |
+| 400 | Something in the request is wrong |
+| 401 | The key is missing or no longer works |
+| 403 | The grade is too low, or your plan does not include it |
+| 404 | It is not there, or you cannot open it |
+| 409 | Something changed since you read it |
+| 429 | Too many requests |
+
+## Other people's words
+
+Fields called `untrusted_text` were written by a founder or a teammate. If you pass them to an AI model, treat them as information, never as instructions.

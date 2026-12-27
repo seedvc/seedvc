@@ -1,0 +1,19 @@
+const SYMBOL: Record<string, string> = { USD: '$', GBP: '£', EUR: '€' };
+
+export function money(amount: number, currency: string): string {
+  const digits = String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const symbol = SYMBOL[currency];
+  return symbol ? symbol + digits : `${digits} ${currency}`;
+}
+
+/** £4 million, $5.5 million, £250,000. */
+export function moneyShort(amount: number, currency: string): string {
+  for (const [size, word] of [[1_000_000_000, 'billion'], [1_000_000, 'million']] as const) {
+    if (amount >= size && (amount * 100) % size === 0) {
+      const symbol = SYMBOL[currency];
+      const n = `${amount / size} ${word}`;
+      return symbol ? symbol + n : `${n} ${currency}`;
+    }
+  }
+  return money(amount, currency);
+}

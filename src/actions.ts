@@ -1,0 +1,159 @@
+import { type NextRound, type Preview, type Problem, type SeedFile, diff, money, parse, preview, starter, toLink } from './core/index.js';
+
+/** Everything seed.vc can do is defined once, here. The command line and the agent server are both built from this list. */
+export interface Action {
+  name: string;
+  title: string;
+  description: string;
+  input: Record<string, unknown>;
+  run: (input: Record<string, unknown>) => Outcome;
+}
+export interface Outcome { ok: boolean; text: string; data: Record<string, unknown> }
+
+const yaml = (description: string) => ({ type: 'string', maxLength: 65_536, description });
+const amount = (description: string) => ({ type: 'integer', minimum: 1, maximum: 1_000_000_000_000, description });
+const schema = (properties: Record<string, unknown>, required: string[]) => ({ type: 'object', additionalProperties: false, properties, required });
+
+export const problemsText = (problems: Problem[]): string =>
+  problems.map((p) => `${p.line ? `Line ${p.line}. ` : ''}${p.message} ${p.fix}`).join('\n');
+
+const invalid = (problems: Problem[], which = 'The file'): Outcome => ({
+  ok: false,
+  text: `${which} has ${problems.length === 1 ? 'one problem' : `${problems.length} problems`}.\n${problemsText(problems)}`,
+  data: { valid: false, problems },
+});
+
+export function previewData(file: SeedFile, p: Preview): Record<string, unknown> {
+  return {
+    valid: true,
+    company: file.venture.name,
+    round: p.headline,
+    ownership: p.holders?.map((h) => ({ who: h.who, label: h.label, percent: h.share.percent() })) ?? null,
+    ten_thousand_buys_percent: p.tenThousand?.percent(3) ?? null,
+    notes: p.notes,
+  };
+}
+
+export const sides = (a: SeedFile, b: SeedFile): Record<string, unknown> => ({ before: previewData(a, preview(a)).ownership ?? [], after: previewData(b, preview(b)).ownership ?? [] });
+
+export const actions: Action[] = [
+  {
+    name: 'seed_terms',
+    title: 'Work out what a raise sells',
+    description: 'The quickest way to answer "what would we give up?". Give the amount to raise and the valuation cap, and it returns who owns what, exactly, with a seed.yaml to keep. Use only figures the person gave you. For earlier agreements, a discount or a later round, edit that file and use seed_preview.',
+    input: schema({
+      country: { type: 'string', enum: ['US', 'GB'], description: 'US uses a post-money SAFE in dollars. GB uses an advance subscription with a pre-money cap in pounds.' },
+      raise: amount('How much the company is raising, as a whole number.'),
+      valuation_cap: amount('The valuation cap, as a whole number.'),
+      company: { type: 'string', maxLength: 160, description: 'Company name, if you know it.' },
+    }, ['country', 'raise', 'valuation_cap']),
+    run: (i) => {
+      const text = starter(i.country === 'GB' ? 'uk-advance-subscription' : 'us-post-money-safe', (i.company as string) || undefined)
+        .replace(/^( *target: )\d+/m, `$1${i.raise as number}`).replace(/^( *valuation_cap: )\d+/m, `$1${i.valuation_cap as number}`);
+      const r = parse(text);
+      if (!r.ok) return invalid(r.problems, 'That');
+      const p = preview(r.file);
+      const out = previewData(r.file, p);
+      return { ok: true, text: [`${p.headline}.`, ...(p.holders ?? []).map((h) => `${h.label}: ${h.share.percent()}%`), ...(p.tenThousand ? [`${money(10_000, r.file.round.currency)} buys ${p.tenThousand.percent(3)}%`] : []), ...p.notes].join('\n'), data: { ...out, yaml: text } };
+    },
+  },
+  {
+    name: 'seed_template',
+    title: 'Start a seed file',
+    description: 'Returns a valid seed.yaml to start from. Use us-post-money-safe for a Delaware company and uk-advance-subscription for a UK company. The amounts are placeholders: replace them with what the person tells you, and never invent terms.',
+    input: schema({
+      template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription'] },
+      company: { type: 'string', maxLength: 160, description: 'Company name.' },
+    }, ['template']),
+    run: (i) => {
+      const text = starter(i.template as SeedFile['round']['template'], (i.company as string) || undefined);
+      return { ok: true, text, data: { yaml: text } };
+    },
+  },
+  {
+    name: 'seed_validate',
+    title: 'Check a seed file',
+    description: 'Checks a seed.yaml file and explains every problem with its line number and how to fix it. Run this after every edit.',
+    input: schema({ yaml: yaml('The whole text of the seed.yaml file.') }, ['yaml']),
+    run: (i) => {
+      const r = parse(i.yaml as string);
+      return r.ok ? { ok: true, text: `${r.file.venture.name}: the file is valid.`, data: { valid: true, problems: [] } } : invalid(r.problems);
+    },
+  },
+  {
+    name: 'seed_preview',
+    title: 'See who owns what',
+    description: 'Works out ownership from a seed.yaml file, exactly. Give next_valuation and next_raise to see what is left after a later priced round. Always pass on the notes, because they state the assumptions. This is arithmetic, not legal or investment advice.',
+    input: schema({
+      yaml: yaml('The whole text of the seed.yaml file.'),
+      next_valuation: amount('Valuation of the next priced round, before its money goes in.'),
+      next_raise: amount('How much the next priced round raises.'),
+      next_pool: { type: 'integer', minimum: 0, maximum: 50, description: 'New option pool, as a percentage of the company after the next round.' },
+    }, ['yaml']),
+    run: (i) => {
+      const r = parse(i.yaml as string);
+      if (!r.ok) return invalid(r.problems);
+      if ((i.next_valuation === undefined) !== (i.next_raise === undefined)) {
+        return { ok: false, text: 'A next round needs both next_valuation and next_raise.', data: { valid: true, problems: [] } };
+      }
+      const next: NextRound | undefined = i.next_valuation === undefined ? undefined
+        : { valuation: i.next_valuation as number, raise: i.next_raise as number, pool: (i.next_pool as number | undefined) ?? 0 };
+      const p = preview(r.file, next);
+      const lines = [`${r.file.venture.name}. ${p.headline}.`];
+      if (p.holders) {
+        lines.push(...p.holders.map((h) => `${h.label}: ${h.share.percent()}%`));
+        lines.push(`${money(10_000, r.file.round.currency)} buys ${p.tenThousand!.percent(3)}%`);
+      }
+      lines.push(...p.notes);
+      return { ok: true, text: lines.join('\n'), data: previewData(r.file, p) };
+    },
+  },
+  {
+    name: 'seed_compare',
+    title: 'Compare two versions',
+    description: 'Compares two versions of a seed.yaml file in plain English and says what the change does to ownership.',
+    input: schema({ before: yaml('The earlier version.'), after: yaml('The later version.') }, ['before', 'after']),
+    run: (i) => {
+      const a = parse(i.before as string);
+      if (!a.ok) return invalid(a.problems, 'The earlier version');
+      const b = parse(i.after as string);
+      if (!b.ok) return invalid(b.problems, 'The later version');
+      const d = diff(a.file, b.file);
+      return { ok: true, text: d.changes.length ? [...d.changes.map((c) => c.sentence), ...d.effects].join('\n') : 'Nothing changed.', data: { ...d, shares: sides(a.file, b.file) } };
+    },
+  },
+  {
+    name: 'seed_link',
+    title: 'Make a link to open in a browser',
+    description: 'Returns a seed.vc link that opens this file in the calculator. The file travels inside the link, after the #, so anyone who has the link can read it. Give the link only to the person you are helping.',
+    input: schema({ yaml: yaml('The whole text of the seed.yaml file.') }, ['yaml']),
+    run: (i) => {
+      const r = parse(i.yaml as string);
+      if (!r.ok) return invalid(r.problems);
+      try {
+        const url = toLink(r.file);
+        return { ok: true, text: url, data: { url } };
+      } catch (e) {
+        return { ok: false, text: (e as Error).message, data: {} };
+      }
+    },
+  },
+];
+
+/** Checks a call against an action's input description. Returns what is wrong, or undefined. */
+export function badInput(action: Action, input: unknown): string | undefined {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) return 'The arguments should be an object.';
+  const { properties, required } = action.input as { properties: Record<string, { type: string; enum?: string[]; maxLength?: number; minimum?: number; maximum?: number }>; required: string[] };
+  for (const key of required) if (!Object.hasOwn(input, key)) return `"${key}" is missing.`;
+  for (const [key, v] of Object.entries(input)) {
+    const rule = Object.hasOwn(properties, key) ? properties[key] : undefined;
+    if (!rule) return `"${key}" is not an argument of ${action.name}. Use: ${Object.keys(properties).join(', ')}.`;
+    if (rule.type === 'string' && typeof v !== 'string') return `"${key}" should be text.`;
+    if (rule.type === 'boolean' && typeof v !== 'boolean') return `"${key}" should be true or false.`;
+    if (rule.type === 'integer' && !Number.isInteger(v)) return `"${key}" should be a whole number.`;
+    if (rule.enum && !rule.enum.includes(v as string)) return `"${key}" should be one of: ${rule.enum.join(', ')}.`;
+    if (rule.maxLength && (v as string).length > rule.maxLength) return `"${key}" is too long.`;
+    if (typeof v === 'number' && ((rule.minimum !== undefined && v < rule.minimum) || (rule.maximum !== undefined && v > rule.maximum))) return `"${key}" should be from ${rule.minimum} to ${rule.maximum}.`;
+  }
+  return undefined;
+}
