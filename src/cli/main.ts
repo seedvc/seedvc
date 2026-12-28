@@ -1,26 +1,28 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { parseDocument } from 'yaml';
 import { previewData, problemsText } from '../actions.js';
 import {
-  type NextRound, type Preview, type Receipt, type SeedFile, TEMPLATES, diff, money, parse, preview, starter, toLink, verifyReceipt,
+  type NextRound, type Preview, type Receipt, type SeedFile, TEMPLATES, capTableWords, diff, money, parse, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
 } from '../core/index.js';
 import { VERSION } from '../version.js';
 
-const HELP = `seed.vc ${VERSION}. Your raise, in one file.
+const HELP = `seed.vc ${VERSION}. The open file format behind a seed raise.
 
   seed init [file]            Start a seed.yaml          --template us | uk, --name "Company"
   seed validate [file]        Check it, with line numbers
   seed preview [file]         See who owns what          --next-valuation, --next-raise, --next-pool
   seed diff <before> <after>  Compare two versions
   seed link [file]            Print a link that opens it in the calculator
+  seed import <captable>      Bring in earlier SAFEs from an Open Cap Table export  --to seed.yaml
   seed verify <receipt>       Check a signed receipt     --key <public key>
   seed mcp                    Run the local agent server
 
   With an account, and a key in SEEDVC_KEY:
   seed pull [file]            Get the draft from seed.vc
   seed push [file]            Send it, and ask to publish  --note "Why it changed"
-  seed status                 See what is published, proven and waiting
+  seed status                 See what is published, read and waiting
 
   The file is seed.yaml unless you name another. Use - to read standard input.
   --json gives output for software. Docs: https://seed.vc/docs
@@ -80,7 +82,7 @@ async function main(argv: string[]): Promise<void> {
       args: argv, allowPositionals: true,
       options: {
         json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
-        note: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' },
+        note: { type: 'string' }, to: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' },
         'next-valuation': { type: 'string' }, 'next-raise': { type: 'string' }, 'next-pool': { type: 'string' },
       },
     });
@@ -126,6 +128,23 @@ async function main(argv: string[]): Promise<void> {
       if (v.json) return out(JSON.stringify(d, null, 2));
       if (!d.changes.length) return out('Nothing changed.');
       return out(['', ...d.changes.map((c) => `  ${c.sentence}`), ...(d.effects.length ? ['', ...d.effects.map((e) => `  ${bold(e)}`)] : []), ''].join('\n'));
+    }
+    case 'import': {
+      if (!first) throw new Stop('Name the export: seed import captable.ocf.zip', 2);
+      const target = v.to ?? 'seed.yaml';
+      const file = load(target);
+      let table;
+      try {
+        const raw = readFileSync(first);
+        const zip = raw[0] === 0x50 && raw[1] === 0x4b;
+        table = readCapTable(zip ? await unzip(new Uint8Array(raw)) : [{ name: first, text: raw.toString('utf8') }], file.round.currency);
+      } catch (e) { throw new Stop((e as NodeJS.ErrnoException).code === 'ENOENT' ? `There is no ${first} here.` : (e as Error).message, 1); }
+      if (table.agreements.length) {
+        const doc = parseDocument(text(target));
+        doc.set('outstanding', doc.createNode(table.agreements));
+        writeFileSync(target, doc.toString({ lineWidth: 0 }));
+      }
+      return out(v.json ? JSON.stringify(table, null, 2) : `${capTableWords(table)}${table.agreements.length ? ` ${target} is updated. See what it does: seed preview ${target}` : ''}`);
     }
     case 'link': {
       const url = toLink(load(path));

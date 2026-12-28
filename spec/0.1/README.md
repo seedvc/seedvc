@@ -27,6 +27,7 @@ facts:
     from: stripe
   - id: team
     statement: Team of four, two of them engineers.
+    about: team
 checks:
   - id: revenue-10k
     when: revenue.monthly >= 10000
@@ -85,7 +86,7 @@ Earlier agreements that have not turned into shares yet. Each has an `amount`, a
 Each fact has an `id` and is one of two kinds:
 
 - **Read from a source.** It has a `metric`, such as `revenue.monthly`, and says where it comes `from`, such as `stripe`.
-- **Stated by a person.** It has a `statement`.
+- **Stated by a person.** It has a `statement`. It can also say what it is `about`: `team`, `customers`, `product`, `market` or `risk`. Use `risk` for what could go wrong.
 
 The two are never mixed. Someone reading the file can always tell what was read from a system and what is the founder's word. Format 0.1 records facts. It does not fetch them.
 

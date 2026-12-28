@@ -26,6 +26,22 @@ round:
     valuation_basis: post-money
 ```
 
+## Say something about the company, not only the money
+
+Investors at seed look at the team, the customers, the product, the market and the risk. If the person tells you about any of these, add a statement for each, in their own words, and say what it is `about`. Never write one they did not give you.
+
+```yaml
+facts:
+  - id: team
+    about: team
+    statement: Priya ran a vet practice for eight years.
+  - id: risk
+    about: risk
+    statement: A practice system we connect to could build this itself.
+```
+
+`about` is one of `team`, `customers`, `product`, `market` or `risk`. A statement is the founder's word, and is always shown as that. Numbers such as revenue belong to a source, not a statement.
+
 ## Rules that catch people out
 
 - Amounts are whole numbers with no signs or commas.

@@ -17,14 +17,14 @@ You get back a venture, a key for your assistant and a link for you:
 }
 ```
 
-The company is Fernhill Labs, which we made up. It is raising $500,000. Its revenue, customers and code are connected to made-up sources, and one investor has a private link.
+The company is Fernhill Labs, which we made up. It is raising $500,000. Its revenue, customers and code are connected to made-up sources. The founder has written about the team, the product, the market and what could go wrong. One investor has a private link.
 
 ## Let your assistant do it
 
 Give this to a coding assistant such as Claude Code, Codex or Cursor:
 
 ```
-Read https://demo.seed.vc/docs/sandbox.md. Open a sandbox, read the raise, and tell me what is proven and what is only claimed. Then draft a version with a $6 million cap, ask to publish it, and give me the link to decide.
+Read https://demo.seed.vc/docs/sandbox.md. Open a sandbox, read the raise, and tell me what was read from a source and what is only the founder's word. Then draft a version with a $6 million cap, ask to publish it, and give me the link to decide.
 ```
 
 Your assistant can do all of that except the last step. It gets an address, not a yes. You open the address, read what will change and who will see it, and decide. Then ask your assistant what happened.

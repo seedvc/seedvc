@@ -45,10 +45,10 @@ export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
     for (const [who, words] of [['new', 'New investors hold'], ['earlier', 'Earlier investors hold'], ['existing', 'You and existing holders keep']] as const) {
       const x = p.holders.find((h) => h.who === who)?.share;
       const y = q.holders.find((h) => h.who === who)?.share;
-      if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.percent()}% instead of ${x.percent()}%.`);
+      if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.short()}% instead of ${x.short()}%.`);
     }
     if (p.tenThousand && q.tenThousand && a.round.currency === b.round.currency && p.tenThousand.percent(3) !== q.tenThousand.percent(3)) {
-      effects.push(`${money(10_000, b.round.currency)} buys ${q.tenThousand.percent(3)}% instead of ${p.tenThousand.percent(3)}%.`);
+      effects.push(`${money(10_000, b.round.currency)} buys ${q.tenThousand.short(3)}% instead of ${p.tenThousand.short(3)}%.`);
     }
   }
   return { changes, effects };

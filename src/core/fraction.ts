@@ -46,6 +46,9 @@ export class Fraction {
     return `${neg && q ? '-' : ''}${whole}${places ? '.' + rest : ''}`;
   }
 
+  /** The way a person would write it: 10 and not 10.00, but still 33.33. */
+  short(places = 2): string { const p = this.percent(places); return p.includes('.') ? p.replace(/\.?0+$/, '') : p; }
+
   /** Only for drawing bars. Never feed this back into a calculation. */
   toNumber(): number { return Number((this.n * 1_000_000_000n) / this.d) / 1e9; }
 }

@@ -87,6 +87,14 @@ export function preview(file: SeedFile, next?: NextRound): Preview {
   return { holders, tenThousand: fresh.mul(new Fraction(10_000)).div(target), headline, notes };
 }
 
+/** Who owns what before this round's money: the existing holders, and the earlier agreements as if they had converted at their caps. */
+export function today(file: SeedFile): Holder[] | null {
+  const earlier = (file.outstanding ?? []).reduce((sum, o) => sum.add(new Fraction(o.amount).div(new Fraction(o.valuation_cap))), Fraction.zero);
+  const existing = Fraction.one.sub(earlier);
+  if (existing.cmp(Fraction.zero) <= 0) return null;
+  return [...(earlier.cmp(Fraction.zero) > 0 ? [{ who: 'earlier' as const, label: 'Earlier investors', share: earlier }] : []), { who: 'existing', label: 'You and existing holders', share: existing }];
+}
+
 /** "Raising $500,000 at a $5 million post-money cap" */
 export function describe(file: SeedFile): string {
   const { round } = file;

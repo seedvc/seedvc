@@ -1,7 +1,7 @@
 {
   "name": "seed.vc",
   "version": "0.4.0",
-  "description": "Your raise, in one file. Validate it, preview who owns what, and compare versions.",
+  "description": "The open file format behind seed.vc. Check a raise, see who owns what, and compare versions.",
   "license": "Apache-2.0",
   "homepage": "https://seed.vc",
   "repository": {

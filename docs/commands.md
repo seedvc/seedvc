@@ -8,6 +8,7 @@ Every command reads `seed.yaml` unless you name another file. Use `-` to read fr
 | `seed validate` | Checks the file. Every problem has a line number and a fix |
 | `seed preview` | Shows who owns what |
 | `seed diff before.yaml after.yaml` | Compares two versions in plain English |
+| `seed import captable.zip --to seed.yaml` | Fills in earlier SAFEs from a cap table export in the Open Cap Table Format. Says what it left out, and why |
 | `seed link` | Prints a link that opens the file in the calculator |
 | `seed verify receipt.json --key KEY` | Checks a signed [receipt](../spec/0.1/receipts.md) |
 | `seed mcp` | Runs the local [agent server](../docs/agents.md) |
@@ -20,9 +21,9 @@ These three talk to seed.vc. Everything else works offline and sends nothing.
 | --- | --- |
 | `seed pull` | Gets your draft from seed.vc |
 | `seed push --note "Why"` | Sends your file, asks to publish it, and prints the address where you approve it |
-| `seed status` | Shows what is published, proven and waiting |
+| `seed status` | Shows what is published, what was read from a source and what is waiting |
 
-Make a key on your venture's Access page, at the **Prepare** grade, and put it in `SEEDVC_KEY`. If someone else changed the draft, nothing is sent until you have seen it. A small file called `.seedvc.json` remembers which draft you have.
+Make a key under **Team and assistants** in your venture, at the **Prepare** grade, and put it in `SEEDVC_KEY`. If someone else changed the draft, nothing is sent until you have seen it. A small file called `.seedvc.json` remembers which draft you have.
 
 ## Without installing
 
@@ -43,9 +44,9 @@ $ seed diff before.yaml after.yaml
 
   Valuation cap up from $4 million to $5 million.
 
-  New investors hold 10.00% instead of 12.50%.
-  You and existing holders keep 85.00% instead of 82.50%.
-  $10,000 buys 0.200% instead of 0.250%.
+  New investors hold 10% instead of 12.5%.
+  You and existing holders keep 85% instead of 82.5%.
+  $10,000 buys 0.2% instead of 0.25%.
 ```
 
 ## Exit codes

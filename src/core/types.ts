@@ -28,9 +28,12 @@ export interface SeedFile {
   };
   outstanding?: { amount: number; valuation_cap: number; valuation_basis: 'post-money' }[];
   cap_table?: { file?: string };
-  facts?: ({ id: string; metric: string; from: string } | { id: string; statement: string })[];
+  facts?: ({ id: string; metric: string; from: string } | { id: string; statement: string; about?: About })[];
   checks?: { id: string; when: string }[];
 }
+
+/** The part of the company a statement is about. `risk` is what could go wrong. */
+export type About = 'team' | 'customers' | 'product' | 'market' | 'risk';
 
 /** One thing wrong with a file: where it is, what is wrong, and how to put it right. */
 export interface Problem {

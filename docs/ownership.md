@@ -36,6 +36,12 @@ A priced round sets a real price per share, and every agreement converts at whic
 
 New round investors get what they put in, divided by the valuation plus the raise. The new option pool comes out of everyone who was there before the round.
 
+## Start from your cap table
+
+Many cap table tools can export the [Open Cap Table Format](https://opencaptablecoalition.com), a shared standard. Open that `.zip` or `.json` file in the [calculator](https://seed.vc/preview), or use `seed import`, and your earlier post-money SAFEs are filled in.
+
+SAFEs that were cancelled, converted or transferred are left out. So are loan notes, pre-money caps, and SAFEs with both a cap and a discount, because this page cannot work them out. You are told about each one.
+
 ## What it leaves out
 
 - Interest, side letters and rights to join later rounds

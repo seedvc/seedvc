@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse as readYaml } from 'yaml';
+import * as core from '../dist/core/index.js';
 import {
-  Fraction, canonicalise, diff, fingerprint, fromLink, moneyShort, parse, preview, runCheck, signReceipt, starter, toLink, validate, verifyReceipt,
+  Fraction, canonicalise, diff, fingerprint, fromLink, moneyShort, parse, preview, runCheck, signReceipt, starter, toLink, today, validate, verifyReceipt,
 } from '../dist/core/index.js';
 
 const text = (n) => readFileSync(new URL(`../examples/${n}.yaml`, import.meta.url), 'utf8');
@@ -101,7 +102,7 @@ test('starters are valid', () => { good(starter('us-post-money-safe')); good(sta
 test('compare: cap up from 4 to 5 million', () => {
   const d = diff(edit(us, { 'round.terms.valuation_cap': 4_000_000 }), us);
   assert.equal(d.changes[0].sentence, 'Valuation cap up from $4 million to $5 million.');
-  assert.ok(d.effects.includes('New investors hold 10.00% instead of 12.50%.'));
+  assert.ok(d.effects.includes('New investors hold 10% instead of 12.5%.'));
 });
 test('compare: earlier agreements are counted in words', () => {
   const more = { ...us, outstanding: [...(us.outstanding ?? []), { amount: 100_000, valuation_cap: 3_000_000, valuation_basis: 'post-money' }] };
@@ -110,7 +111,7 @@ test('compare: earlier agreements are counted in words', () => {
 });
 test('compare: effects follow the next round when there is one', () => {
   const next = { valuation: 8_000_000, raise: 2_000_000, pool: 10 };
-  const after = preview(edit(us, { 'round.target': 400_000 }), next).holders.find((h) => h.who === 'new').share.percent();
+  const after = preview(edit(us, { 'round.target': 400_000 }), next).holders.find((h) => h.who === 'new').share.short();
   assert.ok(diff(us, edit(us, { 'round.target': 400_000 }), next).effects[0].includes(`${after}%`));
 });
 test('one misspelt field gives one problem', () => {
@@ -158,4 +159,53 @@ test('every template is a valid file that nobody has to correct', () => {
   const names = readdirSync(dir);
   assert.equal(names.length, 8);
   for (const n of names) { const r = parse(readFileSync(new URL(n, dir), 'utf8')); assert.ok(r.ok, `${n}: ${JSON.stringify(r.problems)}`); }
+});
+
+test('a share reads the way a person would write it', () => {
+  assert.equal(new Fraction(1n, 10n).short(), '10');
+  assert.equal(new Fraction(1n, 8n).short(), '12.5');
+  assert.equal(new Fraction(1n, 3n).short(), '33.33');
+  assert.equal(new Fraction(1n).short(), '100');
+});
+test('today is the company before this round', () => {
+  const h = today(us);
+  assert.deepEqual(h.map((x) => [x.who, x.share.percent()]), [['earlier', '5.00'], ['existing', '95.00']]);
+  assert.equal(today({ ...us, outstanding: [{ amount: 4_000_000, valuation_cap: 3_000_000, valuation_basis: 'post-money' }] }), null);
+});
+
+// ---- cap tables in the open format ----
+const safe = (id, amount, cap, over = {}, how = {}) => ({ object_type: 'TX_CONVERTIBLE_ISSUANCE', id, security_id: id, custom_id: id, date: '2025-03-01', stakeholder_id: 's', security_law_exemptions: [], convertible_type: 'SAFE', seniority: 1, investment_amount: { amount, currency: 'USD' }, conversion_triggers: [{ trigger_id: 't', type: 'AUTOMATIC_ON_CONDITION', trigger_condition: 'x', conversion_right: { type: 'CONVERTIBLE_CONVERSION_RIGHT', conversion_mechanism: { type: 'SAFE_CONVERSION', conversion_mfn: false, conversion_timing: 'POST_MONEY', ...(cap ? { conversion_valuation_cap: { amount: cap, currency: 'USD' } } : {}), ...how } } }], ...over });
+const ocf = (items) => [{ name: 'Manifest.ocf.json', text: JSON.stringify({ file_type: 'OCF_MANIFEST_FILE', issuer: { legal_name: 'Fernhill Labs, Inc.' } }) }, { name: 'Transactions.ocf.json', text: JSON.stringify({ file_type: 'OCF_TRANSACTIONS_FILE', items }) }];
+test('a cap table export gives the SAFEs that still stand, and says why the others are left out', () => {
+  const r = core.readCapTable(ocf([
+    safe('SAFE-1', '150000.00', '3000000'), safe('SAFE-2', '50000', '4000000'),
+    safe('SAFE-3', '10000', '3000000'), { object_type: 'TX_CONVERTIBLE_CONVERSION', id: 'c', security_id: 'SAFE-3', date: '2025-06-01' },
+    safe('SAFE-4', '10000', undefined), safe('SAFE-5', '10000', '3000000', {}, { conversion_timing: 'PRE_MONEY' }), safe('SAFE-6', '10000.50', '3000000'),
+    safe('NOTE-1', '10000', '3000000', { convertible_type: 'NOTE' }), safe('SAFE-7', '10000', '3000000', {}, { conversion_discount: '0.2' }), safe('SAFE-8', '1', '2', { investment_amount: { amount: '1', currency: 'GBP' } }),
+  ]), 'USD');
+  assert.deepEqual(r.agreements, [{ amount: 150000, valuation_cap: 3000000, valuation_basis: 'post-money' }, { amount: 50000, valuation_cap: 4000000, valuation_basis: 'post-money' }]);
+  assert.equal(r.company, 'Fernhill Labs, Inc.');
+  assert.deepEqual(r.skipped.map((x) => x.name), ['SAFE-3', 'SAFE-4', 'SAFE-5', 'SAFE-6', 'NOTE-1', 'SAFE-7', 'SAFE-8']);
+  assert.ok(r.skipped.every((x) => x.why.endsWith('.')));
+  assert.match(core.capTableWords(r), /^2 earlier agreements read from the cap table of Fernhill Labs, Inc\. 7 left out/);
+  assert.throws(() => core.readCapTable([{ name: 'a.json', text: '{"hello":1}' }], 'USD'), /Open Cap Table Format/);
+});
+test('a zipped cap table is unpacked without any help, and a bad one is refused', async () => {
+  const { deflateRawSync } = await import('node:zlib');
+  const pack = (files, method = 8) => {
+    const [body, index] = [[], []];
+    let at = 0;
+    for (const { name, text } of files) {
+      const n = Buffer.from(name); const raw = Buffer.from(text); const d = method ? deflateRawSync(raw) : raw;
+      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(method, 8); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26);
+      const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(method, 10); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
+      body.push(h, n, d); index.push(c, n); at += 30 + n.length + d.length;
+    }
+    const dir = Buffer.concat(index); const e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(dir.length, 12); e.writeUInt32LE(at, 16);
+    return new Uint8Array(Buffer.concat([...body, dir, e]));
+  };
+  for (const m of [0, 8]) assert.equal(core.readCapTable(await core.unzip(pack(ocf([safe('SAFE-1', '150000', '3000000')]), m)), 'USD').agreements.length, 1);
+  assert.equal((await core.unzip(pack([{ name: 'readme.txt', text: 'x' }]))).length, 0, 'only json is unpacked');
+  await assert.rejects(core.unzip(new Uint8Array([1, 2, 3])), /not a zip/);
+  await assert.rejects(core.unzip(pack([{ name: 'big.json', text: ' '.repeat(21_000_000) }])), /larger than 20 MB/);
 });

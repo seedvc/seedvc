@@ -1,5 +1,7 @@
 # Quickstart
 
+seed.vc has two halves. The product gives you one private page for your raise, which you keep current for the investors you invite. [Keep a raise live](../docs/raise.md) walks through it. Underneath is an open file format that anyone can use without an account, and this page starts there.
+
 A seed file is one text file, `seed.yaml`, that describes your company and the money you are raising. You can write it by hand, use the [calculator](https://seed.vc/preview), or ask your assistant to draft it.
 
 ## Try it in the browser
@@ -29,8 +31,11 @@ The first command writes a `seed.yaml` with placeholder terms. The second shows 
 
 ## Next
 
+- [Keep a raise live](../docs/raise.md): the product, from the first sentence to the second version
 - [How ownership is worked out](../docs/ownership.md), with the words explained
+- [How each number is measured](../docs/facts.md)
 - [All commands](../docs/commands.md)
 - [Check every change on GitHub](../docs/github.md)
 - [Use it with an AI assistant](../docs/agents.md)
+- [Tell your own tools when something changes](../docs/webhooks.md)
 - [The file format](../spec/0.1/README.md)

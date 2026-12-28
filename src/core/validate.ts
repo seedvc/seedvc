@@ -1,4 +1,4 @@
-import type { Problem, SeedFile } from './types.js';
+import type { About, Problem, SeedFile } from './types.js';
 import { parseCheck } from './check.js';
 
 export const TEMPLATES = {
@@ -89,6 +89,9 @@ class Checker {
   }
 }
 
+/** The parts of a company a founder can say something about. */
+export const ABOUT: readonly About[] = ['team', 'customers', 'product', 'market', 'risk'];
+
 const join = (path: string, key: string | number): string => (path ? `${path}.${key}` : String(key));
 
 /** Checks a file that has already been read into plain values. Every problem comes with a way to fix it. */
@@ -146,7 +149,7 @@ export function validate(data: unknown): { file?: SeedFile; problems: Problem[] 
   if ('facts' in root) {
     const seen = new Set<string>();
     list(c, root.facts, 'facts', (item, path) => {
-      const f = c.object(item, path, ['id', 'metric', 'from', 'statement'], ['id']);
+      const f = c.object(item, path, ['id', 'metric', 'from', 'statement', 'about'], ['id']);
       if (!f) return;
       id(c, f, path, seen);
       const sourced = 'metric' in f || 'from' in f;
@@ -160,6 +163,8 @@ export function validate(data: unknown): { file?: SeedFile; problems: Problem[] 
       c.text(f, 'metric', path, 80, /^[a-z]+(\.[a-z_]+)+$/, 'revenue.monthly');
       c.text(f, 'from', path, 40, /^[a-z][a-z0-9-]*$/, 'stripe');
       c.text(f, 'statement', path, 240);
+      if ('about' in f && sourced) c.add(join(path, 'about'), `${join(path, 'about')} is only for statements.`, 'Remove it. A fact read from a source already says what it measures.');
+      else c.choice(f, 'about', path, ABOUT);
       if (typeof f.metric === 'string') metrics.add(f.metric);
     });
   }

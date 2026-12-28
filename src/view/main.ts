@@ -46,8 +46,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...inside: 
   e.append(...inside.filter((x) => x !== undefined));
   return e;
 };
+const ORDER = ['existing', 'pool', 'earlier', 'new', 'next'];
 interface Share { who: string; label: string; percent: string }
-const sharesOf = (p: Preview): Share[] => (p.holders ?? []).map((h) => ({ who: h.who, label: h.label, percent: h.share.percent() }));
+const sharesOf = (p: Preview): Share[] => ORDER.flatMap((who) => (p.holders ?? []).filter((h) => h.who === who)).map((h) => ({ who: h.who, label: h.label, percent: h.share.short() }));
 
 function bar(list: Share[]): HTMLElement {
   const b = el('div', 'bar', ...list.map((h) => { const s = el('i', h.who); s.style.flexGrow = String(Math.max(0.2, Number(h.percent))); return s; }));
@@ -79,7 +80,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
     const moved = now.round.target !== round.target || now.round.terms.valuation_cap !== cap;
     picture.replaceChildren(el('p', 'headline', p.headline), ...(next ? [el('p', 'quiet', `And after a later round: ${money(next.raise, round.currency)} raised at a ${money(next.valuation, round.currency)} valuation${next.pool ? `, with a ${next.pool}% option pool` : ''}.`)] : []), ...(list.length ? [bar(list), legend(list, moved ? first : undefined)] : []));
     words.replaceChildren(
-      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.percent(3)}%.`), ' ', p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
+      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.short(3)}%.`), ' ', p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
       ...(moved ? [el('p', 'actions', useThese, putBack)] : []),
     );
   };
@@ -136,11 +137,11 @@ function waitingFor(d: Json): HTMLElement {
 }
 
 interface Fact { state: string; words?: string; untrusted_text?: string; source?: string; read_at?: string }
-const STATE: Record<string, string> = { proven: 'Proven', claimed: 'Claimed', stale: 'Out of date', missing: 'Not read yet' };
+const STATE: Record<string, string> = { proven: 'Read from the source', claimed: 'The founder’s word', stale: 'Out of date', missing: 'Not read yet' };
 function facts(items: Fact[]): HTMLElement {
   const when = (at: string): string => { const h = Math.round((Date.now() - Date.parse(at)) / 3_600_000); return h < 1 ? 'less than an hour ago' : h === 1 ? 'an hour ago' : h < 48 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`; };
   return el('ul', 'facts', ...items.map((f) => el('li', f.state, el('span', 'mark', STATE[f.state] ?? f.state), el('span', 'fact', f.words ?? f.untrusted_text ?? ''),
-    el('span', 'quiet', f.state === 'claimed' ? 'The founder’s words. Nobody has checked' : [f.source, f.read_at ? when(f.read_at) : ''].filter(Boolean).join(', ')))));
+    el('span', 'quiet', f.state === 'claimed' ? 'Nobody has checked this' : [f.source, f.read_at ? when(f.read_at) : ''].filter(Boolean).join(', ')))));
 }
 
 function draw(): void {

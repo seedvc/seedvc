@@ -1,8 +1,8 @@
 # seed.vc
 
-Your raise, in one file.
+The open file format behind [seed.vc](https://seed.vc), and the tools that read it.
 
-`seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
+`seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. A fact is either read from a source or stated by a person, and a statement can say if it is about the team, the customers, the product, the market or what could go wrong. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
 
 ```
 $ npx seed.vc init
@@ -47,4 +47,4 @@ npm run check
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem to hello@seed.vc, not in a public issue.
 
-Apache 2.0. The hosted product at seed.vc is separate and is not in this repository.
+Apache 2.0. The hosted product at seed.vc gives a founder one private page for their raise, which they keep current for the investors they invite. It is separate and is not in this repository.

@@ -23,6 +23,7 @@ facts:
     from: stripe
   - id: team
     statement: Team of four, two of them engineers.
+    about: team
 checks:
   - id: revenue-10k
     when: revenue.monthly >= 10000

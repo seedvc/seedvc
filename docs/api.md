@@ -7,7 +7,7 @@ Everything an assistant can do on seed.vc, your own code can do too, under the s
 
 ## Get a key
 
-Open your venture, go to **Access**, and choose **Let an assistant in**. Pick the lowest [grade](https://seed.vc/agents) that does the job. The key opens that one venture and works for 90 days.
+Open your venture, go to **Team and assistants**, and choose **Let an assistant in**. Pick the lowest [grade](https://seed.vc/agents) that does the job. The key opens that one venture and works for 90 days.
 
 ```
 curl https://seed.vc/v1/ventures -H "Authorization: Bearer YOUR_KEY"
@@ -62,6 +62,10 @@ Errors look like this, and say how to fix the problem:
 | 404 | It is not there, or you cannot open it |
 | 409 | Something changed since you read it |
 | 429 | Too many requests |
+
+## Be told instead of asking
+
+You do not have to keep checking for changes. [Webhooks](../docs/webhooks.md) tell your system when a version is published, someone confirms a fact, or a person is needed.
 
 ## Other people's words
 

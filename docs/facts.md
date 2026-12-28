@@ -1,6 +1,8 @@
 # How each number is measured
 
-This page gives the exact rule behind every proven number. If a number on a page surprises you, start here.
+This page gives the exact rule behind every number that seed.vc reads from a source. If a number on a page surprises you, start here.
+
+Numbers are only part of a page. The founder also writes a sentence or two about the team, the customers, the product, the market and what could go wrong. Those are marked as their word. [How the page is put together](../docs/raise.md)
 
 The name in small type is the one to use in a seed file.
 
@@ -59,11 +61,14 @@ For UK companies only.
 
 It shows that the company exists. It does not show that the person asking works there.
 
-## Four words, and what they mean
+## Five states, and what they mean
 
-- **Proven.** The source gave this number at the time on the receipt.
-- **Out of date.** It was proven, but we have not been able to read the source again.
-- **Claimed.** The founder wrote it. Nobody has checked it.
-- **Not read yet.** The file asks for this number, but no source is connected.
+| On the page | In the data | What it means |
+| --- | --- | --- |
+| Read from the source | `proven` | The source gave this number at the time on the receipt |
+| Confirmed by someone else | `confirmed` | The founder wrote it, and a person they asked says it is true. [What we check, and what we do not](../docs/raise.md#3-ask-someone-who-knows) |
+| The founder's word | `claimed` | The founder wrote it. Nobody has checked it |
+| Out of date | `stale` | It was read once, but we have not been able to read the source again |
+| Not read yet | `missing` | The file asks for this number, but no source is connected. Investors do not see it |
 
 None of them means that a company is a good investment. [How a founder could fool this page](https://seed.vc/guides/fooling-this-page) covers what these rules miss.

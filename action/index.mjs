@@ -7455,6 +7455,11 @@ var Fraction = class _Fraction {
     const rest = (q % scale).toString().padStart(places, "0");
     return `${neg && q ? "-" : ""}${whole}${places ? "." + rest : ""}`;
   }
+  /** The way a person would write it: 10 and not 10.00, but still 33.33. */
+  short(places = 2) {
+    const p = this.percent(places);
+    return p.includes(".") ? p.replace(/\.?0+$/, "") : p;
+  }
   /** Only for drawing bars. Never feed this back into a calculation. */
   toNumber() {
     return Number(this.n * 1000000000n / this.d) / 1e9;
@@ -7607,6 +7612,7 @@ var Checker = class {
     );
   }
 };
+var ABOUT = ["team", "customers", "product", "market", "risk"];
 var join = (path, key) => path ? `${path}.${key}` : String(key);
 function validate(data) {
   const c = new Checker();
@@ -7659,7 +7665,7 @@ function validate(data) {
   if ("facts" in root) {
     const seen = /* @__PURE__ */ new Set();
     list(c, root.facts, "facts", (item, path) => {
-      const f = c.object(item, path, ["id", "metric", "from", "statement"], ["id"]);
+      const f = c.object(item, path, ["id", "metric", "from", "statement", "about"], ["id"]);
       if (!f) return;
       id(c, f, path, seen);
       const sourced = "metric" in f || "from" in f;
@@ -7673,6 +7679,8 @@ function validate(data) {
       c.text(f, "metric", path, 80, /^[a-z]+(\.[a-z_]+)+$/, "revenue.monthly");
       c.text(f, "from", path, 40, /^[a-z][a-z0-9-]*$/, "stripe");
       c.text(f, "statement", path, 240);
+      if ("about" in f && sourced) c.add(join(path, "about"), `${join(path, "about")} is only for statements.`, "Remove it. A fact read from a source already says what it measures.");
+      else c.choice(f, "about", path, ABOUT);
       if (typeof f.metric === "string") metrics.add(f.metric);
     });
   }
@@ -7793,10 +7801,10 @@ function diff(a, b, next) {
     for (const [who, words] of [["new", "New investors hold"], ["earlier", "Earlier investors hold"], ["existing", "You and existing holders keep"]]) {
       const x = p.holders.find((h) => h.who === who)?.share;
       const y = q.holders.find((h) => h.who === who)?.share;
-      if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.percent()}% instead of ${x.percent()}%.`);
+      if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.short()}% instead of ${x.short()}%.`);
     }
     if (p.tenThousand && q.tenThousand && a.round.currency === b.round.currency && p.tenThousand.percent(3) !== q.tenThousand.percent(3)) {
-      effects.push(`${money(1e4, b.round.currency)} buys ${q.tenThousand.percent(3)}% instead of ${p.tenThousand.percent(3)}%.`);
+      effects.push(`${money(1e4, b.round.currency)} buys ${q.tenThousand.short(3)}% instead of ${p.tenThousand.short(3)}%.`);
     }
   }
   return { changes, effects };

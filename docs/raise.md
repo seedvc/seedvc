@@ -1,0 +1,66 @@
+# Keep a raise live
+
+This is the whole product in one page: what a founder does, what an investor sees, and what happens when something changes.
+
+## 1. Say what matters
+
+Investors at seed look at the whole company. So the page has a place for each part of it:
+
+| Part | What goes there |
+| --- | --- |
+| Team | Who you are, and what you have done before |
+| Customers | Who uses it, and who has promised to |
+| Revenue | Read from Stripe. Leave it empty if there is none yet |
+| Product | What works today, and how often it changes |
+| Market | How many people have the problem |
+| What could go wrong | The risk an investor will ask about. Say it first |
+| Company | Your website, and your company number in the UK |
+
+Open **Evidence**, pick a part, and write one or two sentences. Investors see an empty circle beside them, which means they are your word. A part with nothing in it is left off their page.
+
+## 2. Back it up
+
+Connect Stripe, GitHub or your website on the same screen. Numbers from a source get a full circle and a signed receipt. Nobody can edit one, including you. [How each number is measured](../docs/facts.md)
+
+## 3. Ask someone who knows
+
+Most of an early company cannot be read from a source. So under **Evidence**, choose one of your sentences and ask a customer, an old colleague or your accountant if it is true.
+
+They get an email with a link to that one sentence. It names the company, and says that people thinking of investing will read their answer. It does not show your page or your terms. They can say yes or no, and take a yes back later. Investors then see a half circle, their name, how they know the company, the part of their address after the @, and if they have a stake.
+
+If you change the sentence, the confirmation ends, because they agreed to the old words.
+
+## 4. Set the terms
+
+Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
+
+Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier post-money SAFEs are filled in, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
+
+## 5. Decide
+
+Press **Review and publish**. You see what changes, what it does to your share and who will see it. Nothing leaves until you confirm with your fingerprint, face or PIN, or a code sent by email. An assistant can prepare all of this. It can never say yes.
+
+## 6. Invite
+
+Under **Investors**, add one named person at a time. They must be someone you already know. Their link opens only with a code sent to their email, and only after they confirm what the law asks.
+
+## 7. Keep it live
+
+When something moves, change it and publish again. Everyone you invited sees the new version at the same address. If they have been before, the page starts with **Changed since you looked**, and lists what is different.
+
+An investor can ask to be told by email or in their own chat tool. You can have the same in yours, under **Connections**. [Webhooks](../docs/webhooks.md)
+
+**Overview** shows who has read which version, so you know who is up to date.
+
+## What an investor can do
+
+They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, and write to you. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
+
+## The circles
+
+- **Full.** Read from the source in the last day, with a receipt.
+- **Half.** Someone the founder asked says it is true. We checked that the question reached their address, and not who they are.
+- **Empty.** The founder's word. Nobody has checked it.
+- **Broken, in orange.** It was read once, but the source has not answered in the last day.
+
+None of them means that a company is a good investment.

@@ -6,7 +6,7 @@ There are three ways in. Start with the first: it needs no account and nothing t
 | --- | --- | --- |
 | [Open server](#open-server) | Nothing. It works out sums from what you tell it | An address |
 | [Sandbox](../docs/sandbox.md) | A practice raise, for a day | One request |
-| [Your venture](https://seed.vc/agents) | Your drafts and proven facts, as far as you allow | An account |
+| [Your venture](https://seed.vc/agents) | Your draft, your evidence and your versions, as far as you allow | An account |
 
 ## Open server
 
