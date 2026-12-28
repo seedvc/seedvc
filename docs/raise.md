@@ -24,6 +24,8 @@ Open **Evidence**, pick a part, and write one or two sentences. Investors see an
 
 Connect Stripe, GitHub or your website on the same screen. Numbers from a source get a full circle and a signed receipt. Nobody can edit one, including you. [How each number is measured](../docs/facts.md)
 
+Want to use a number somewhere else, such as a deck or an application form? Make a [proof link](https://seed.vc/docs/proof).
+
 ## 3. Ask someone who knows
 
 Most of an early company cannot be read from a source. So under **Evidence**, choose one of your sentences and ask a customer, an old colleague or your accountant if it is true.
@@ -34,7 +36,7 @@ If you change the sentence, the confirmation ends, because they agreed to the ol
 
 ### Say what comes next
 
-Under **What you said, and what you did**, write a goal and the day you will do it by. When the day comes, open it and say what happened: you did it, it did not happen, or you chose to stop.
+Under **Goals**, write a goal and the day you will do it by. When the day comes, open it and say what happened: you did it, it did not happen, or you chose to stop.
 
 The page keeps the first day you gave. If you move it, investors see both days. If you take a goal out after you published it, they see that it went. So write down three or four that matter, and only what you mean. A late goal with a reason does less harm than a missing one.
 

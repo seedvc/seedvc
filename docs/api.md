@@ -49,6 +49,14 @@ curl -X POST https://seed.vc/v1/ventures/VENTURE/versions \
 
 The answer is `202` with an approval id and an address. **Nothing has been published.** A person has to open that address and approve it. Ask how it went with `GET /v1/ventures/VENTURE/approvals/APPROVAL`.
 
+## Read a proof link
+
+A [proof link](https://seed.vc/docs/proof) needs no key. Add `.json` to its address and you get the numbers with their signed receipts.
+
+```
+curl https://seed.vc/p/PROOF.json
+```
+
 ## Repeat a call safely
 
 Add an `Idempotency-Key` header with a value of your own, 8 to 80 characters long. If you send the same call again with the same key, you get the first answer and nothing happens twice.
