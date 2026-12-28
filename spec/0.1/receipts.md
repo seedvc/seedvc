@@ -7,7 +7,7 @@ A receipt is a signed record that a source gave a figure at a time. Anyone can c
   "v": 1,
   "subject": "tidewaiter",
   "metric": "revenue.monthly",
-  "value": 6240,
+  "value": 18400,
   "currency": "USD",
   "source": "stripe",
   "method": "read-only key",
@@ -39,4 +39,13 @@ seed verify receipt.json --key PUBLIC_KEY
 
 The key is the signer's raw 32-byte Ed25519 public key in base64. If one digit has changed, the check fails.
 
-seed.vc does not issue receipts yet. The format is published first so that others can read it, and issue their own.
+1. Remove `signature` from the receipt.
+2. Write what is left as described above.
+3. Decode the key and the signature from base64.
+4. Verify the signature over those bytes.
+
+## Where our keys are
+
+seed.vc signs a receipt for every reading. Its public keys are at [seed.vc/.well-known/seedvc-keys.json](https://seed.vc/.well-known/seedvc-keys.json). The `key` field says which one was used. The demo signs with a different key, so a demo receipt never passes for a real one.
+
+The format is open. Anyone can issue receipts with a key of their own.

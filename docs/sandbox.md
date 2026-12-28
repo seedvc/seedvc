@@ -17,7 +17,7 @@ You get back a venture, a key for your assistant and a link for you:
 }
 ```
 
-The company is Tidewaiter, which we made up. It checks customs filings for mistakes, and it is raising $750,000. Its revenue, customers and code are connected to made-up sources. The founder has written about the team, the product, the market and what could go wrong. One investor has a private link.
+The company is Tidewaiter, which we made up. It checks customs entries for mistakes, and it is raising $750,000. Its revenue, customers and code are connected to made-up sources. The founder has written about the team, the product, the market and what could go wrong. One investor has a private link.
 
 ## Let your assistant do it
 

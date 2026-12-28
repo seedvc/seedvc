@@ -13,10 +13,10 @@ Ask for what you do not know. Never invent a figure.
 - A valuation cap, or the share they are willing to sell. If they have neither, show two or three options side by side
 - Any SAFEs or advance subscriptions they have already signed
 
-Work out who owns what with the open tools. They need no key, keep nothing and change nothing:
+Work out who owns what with the open tools. They need no key, keep nothing and change nothing. The address is `https://seed.vc/mcp/open`. In Claude Code:
 
 ```
-https://seed.vc/mcp/open
+claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
 ```
 
 If you cannot add a server, send the same calls yourself, or do the sums in the [skill file](../skills/seed-vc/SKILL.md). Give the founder the link from `seed_link`. It opens their terms in the calculator, and the figures stay in the link.
@@ -44,7 +44,7 @@ Connect to `https://seed.vc/mcp`. In Claude Code:
 claude mcp add --transport http seedvc https://seed.vc/mcp
 ```
 
-A browser window opens. The founder signs in with their email, names the company and chooses what you may do. There is no form to fill in first and nothing to pay. Then:
+The founder then types `/mcp`, picks `seedvc` and chooses to sign in. A browser window opens. They sign in with their email and name the company. Ask them to leave **Prepare** chosen, because the lower grades cannot save a draft. If they do not see the tools, they start a new session. There is no form to fill in first and nothing to pay. Then:
 
 1. `draft_get` returns the draft and its `revision`.
 2. `draft_update` saves your file.
@@ -55,7 +55,7 @@ A browser window opens. The founder signs in with their email, names the company
 
 Publishing, inviting and approving always wait for a person, on seed.vc. Never open an approval address yourself.
 
-Inviting investors opens with [early access](https://seed.vc/early), one company at a time. If you get a `403` with `early_access`, tell the founder and give them that address. Everything else works now.
+Tell the founder this before you start: they can build the page today, and sending it is not open to everyone yet. Private links to investors in the US open with [early access](https://seed.vc/early), one company at a time. Links to investors in the UK are off until a UK lawyer has approved the wording they sign. The same goes for anything else that emails someone outside the team, such as asking a customer to confirm a fact. If you get a `403` with `early_access`, give the founder that address.
 
 ## Try it on a made-up raise
 

@@ -8,7 +8,7 @@ venture:
   name: Tidewaiter, Inc.
   country: US
   website: https://tidewaiter.example
-  summary: Checks customs filings for mistakes before they are sent.
+  summary: Checks customs entries for mistakes before they are sent.
 round:
   template: us-post-money-safe
   currency: USD

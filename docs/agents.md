@@ -29,7 +29,7 @@ In Claude, and in other apps that can show interactive tools, the answer comes w
 In Claude Code:
 
 ```
-claude mcp add --transport http seedvc https://seed.vc/mcp/open
+claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
 ```
 
 ### What it can do

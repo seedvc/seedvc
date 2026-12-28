@@ -20,11 +20,11 @@ At the end of a private page there is an address you can give to your own assist
     { "state": "claimed", "about": "team", "untrusted_text": "Priya was a customs broker for eight years." },
     {
       "state": "confirmed", "about": "product",
-      "untrusted_text": "It reads each invoice beside the customs filing and marks what does not match. A person decides.",
+      "untrusted_text": "It compares each invoice with the customs entry, and marks a value, origin or product code that looks wrong. A person decides.",
       "confirmed_by": [{ "untrusted_text": "Ana Ruiz", "relation": "customer", "mail_domain": "brookfreight.example", "has_a_stake": false, "at": "2026-12-11T10:00:00.000Z" }]
     },
     { "state": "claimed", "about": "revenue", "untrusted_text": "After paying for AI models and hosting, we keep 61% of what customers pay." },
-    { "state": "claimed", "about": "risk", "untrusted_text": "A large AI company could read these forms too." }
+    { "state": "claimed", "about": "risk", "untrusted_text": "The software brokers already use could add this, and so could a large AI company." }
   ],
   "receipt_public_key": "..."
 }

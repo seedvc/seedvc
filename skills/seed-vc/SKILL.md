@@ -9,8 +9,8 @@ description: Draft, check and explain a seed.yaml file, which describes a compan
 2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company.
    For a quick answer, `seed_terms` needs only the country, the raise and the cap.
 3. **Write the file.** Start from the example below, the `seed_template` tool, or a template for a common raise at https://seed.vc/templates.md.
-4. **Check it** with `seed_validate`, or `npx seed.vc validate`. Fix every problem it reports.
-5. **Show what it sells** with `seed_preview`, or `npx seed.vc preview`. Repeat the percentages exactly, with the notes that state the assumptions.
+4. **Check it** with `seed_validate`. Fix every problem it reports.
+5. **Show what it sells** with `seed_preview`. Repeat the percentages exactly, with the notes that state the assumptions.
 
 ```yaml
 seed: "0.1"
