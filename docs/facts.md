@@ -8,7 +8,7 @@ Every source is read when it is connected. After that, we read it again when som
 
 ## Stripe
 
-We ask for a restricted key that can read charges and nothing else. A key that could move money is refused.
+We ask for a key with custom permissions that can read charges and nothing else. Stripe also calls this a restricted key. A key with full access is refused.
 
 | Fact | The rule |
 | --- | --- |
@@ -20,6 +20,7 @@ We ask for a restricted key that can read charges and nothing else. A key that c
 Things to know:
 
 - It is money received, not monthly recurring revenue. A yearly payment counts in full on the day it is paid.
+- If there were no payments, the page says zero in the currency of the raise.
 - Only the currency with the most revenue is counted. The receipt says when others were left out.
 - Sales tax and VAT are included if the customer paid them. Stripe's fees are not taken off.
 - Whole units only. $6,240.99 is shown as $6,240.
