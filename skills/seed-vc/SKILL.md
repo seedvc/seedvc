@@ -15,7 +15,7 @@ description: Draft, check and explain a seed.yaml file, which describes a compan
 ```yaml
 seed: "0.1"
 venture:
-  name: Fernhill Labs, Inc.
+  name: Tidewaiter, Inc.
   country: US
 round:
   template: us-post-money-safe
@@ -34,13 +34,13 @@ Investors at seed look at the team, the customers, the product, the market and t
 facts:
   - id: team
     about: team
-    statement: Priya ran a vet practice for eight years.
+    statement: Priya was a customs broker for eight years.
   - id: risk
     about: risk
-    statement: A practice system we connect to could build this itself.
+    statement: A large AI company could read these forms too.
 ```
 
-`about` is one of `team`, `customers`, `product`, `market` or `risk`. A statement is the founder's word, and is always shown as that. Numbers such as revenue belong to a source, not a statement.
+`about` is one of `team`, `customers`, `revenue`, `product`, `market` or `risk`. A statement is the founder's word, and is always shown as that. How much came in belongs to a source, not a statement. What is left after costs can be a statement about `revenue`. If the product runs on AI models, ask for it, because investors will.
 
 ## Rules that catch people out
 

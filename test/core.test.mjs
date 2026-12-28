@@ -92,7 +92,7 @@ test('unsafe or unreadable YAML is refused', () => {
     assert.ok(r.problems[0].fix);
   }
 });
-test('a company called "R&D *Labs" is not a YAML shortcut', () => good(text('us').replace('Fernhill Labs, Inc.', '"R&D *Labs"')));
+test('a company called "R&D *Labs" is not a YAML shortcut', () => good(text('us').replace('Tidewaiter, Inc.', '"R&D *Labs"')));
 test('field names from Object do not slip through', () => {
   assert.equal(validate(JSON.parse('{"__proto__":{},"seed":"0.1"}')).file, undefined);
   assert.equal(runCheck('constructor.name >= 1', {}), 'unknown');
@@ -142,7 +142,7 @@ test('checks compare and never run code', () => {
 test('receipts: one changed digit fails', async () => {
   const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
   const pub = Buffer.from(await crypto.subtle.exportKey('raw', pair.publicKey)).toString('base64');
-  const r = await signReceipt({ v: 1, subject: 'fernhill-labs', metric: 'revenue.monthly', value: 6240, currency: 'USD', source: 'stripe', method: 'read-only key', read_at: '2027-01-12T09:12:00Z', key: 'test' }, pair.privateKey);
+  const r = await signReceipt({ v: 1, subject: 'tidewaiter', metric: 'revenue.monthly', value: 6240, currency: 'USD', source: 'stripe', method: 'read-only key', read_at: '2027-01-12T09:12:00Z', key: 'test' }, pair.privateKey);
   assert.equal(await verifyReceipt(r, pub), true);
   assert.equal(await verifyReceipt({ ...r, value: 62400 }, pub), false);
   assert.equal(await verifyReceipt(r, 'nonsense'), false);
@@ -175,7 +175,7 @@ test('today is the company before this round', () => {
 
 // ---- cap tables in the open format ----
 const safe = (id, amount, cap, over = {}, how = {}) => ({ object_type: 'TX_CONVERTIBLE_ISSUANCE', id, security_id: id, custom_id: id, date: '2025-03-01', stakeholder_id: 's', security_law_exemptions: [], convertible_type: 'SAFE', seniority: 1, investment_amount: { amount, currency: 'USD' }, conversion_triggers: [{ trigger_id: 't', type: 'AUTOMATIC_ON_CONDITION', trigger_condition: 'x', conversion_right: { type: 'CONVERTIBLE_CONVERSION_RIGHT', conversion_mechanism: { type: 'SAFE_CONVERSION', conversion_mfn: false, conversion_timing: 'POST_MONEY', ...(cap ? { conversion_valuation_cap: { amount: cap, currency: 'USD' } } : {}), ...how } } }], ...over });
-const ocf = (items) => [{ name: 'Manifest.ocf.json', text: JSON.stringify({ file_type: 'OCF_MANIFEST_FILE', issuer: { legal_name: 'Fernhill Labs, Inc.' } }) }, { name: 'Transactions.ocf.json', text: JSON.stringify({ file_type: 'OCF_TRANSACTIONS_FILE', items }) }];
+const ocf = (items) => [{ name: 'Manifest.ocf.json', text: JSON.stringify({ file_type: 'OCF_MANIFEST_FILE', issuer: { legal_name: 'Tidewaiter, Inc.' } }) }, { name: 'Transactions.ocf.json', text: JSON.stringify({ file_type: 'OCF_TRANSACTIONS_FILE', items }) }];
 test('a cap table export gives the SAFEs that still stand, and says why the others are left out', () => {
   const r = core.readCapTable(ocf([
     safe('SAFE-1', '150000.00', '3000000'), safe('SAFE-2', '50000', '4000000'),
@@ -184,10 +184,10 @@ test('a cap table export gives the SAFEs that still stand, and says why the othe
     safe('NOTE-1', '10000', '3000000', { convertible_type: 'NOTE' }), safe('SAFE-7', '10000', '3000000', {}, { conversion_discount: '0.2' }), safe('SAFE-8', '1', '2', { investment_amount: { amount: '1', currency: 'GBP' } }),
   ]), 'USD');
   assert.deepEqual(r.agreements, [{ amount: 150000, valuation_cap: 3000000, valuation_basis: 'post-money' }, { amount: 50000, valuation_cap: 4000000, valuation_basis: 'post-money' }]);
-  assert.equal(r.company, 'Fernhill Labs, Inc.');
+  assert.equal(r.company, 'Tidewaiter, Inc.');
   assert.deepEqual(r.skipped.map((x) => x.name), ['SAFE-3', 'SAFE-4', 'SAFE-5', 'SAFE-6', 'NOTE-1', 'SAFE-7', 'SAFE-8']);
   assert.ok(r.skipped.every((x) => x.why.endsWith('.')));
-  assert.match(core.capTableWords(r), /^2 earlier agreements read from the cap table of Fernhill Labs, Inc\. 7 left out/);
+  assert.match(core.capTableWords(r), /^2 earlier agreements read from the cap table of Tidewaiter, Inc\. 7 left out/);
   assert.throws(() => core.readCapTable([{ name: 'a.json', text: '{"hello":1}' }], 'USD'), /Open Cap Table Format/);
 });
 test('a zipped cap table is unpacked without any help, and a bad one is refused', async () => {

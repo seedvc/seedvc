@@ -1,10 +1,10 @@
 seed: "0.1"
 venture:
-  name: Fernhill Labs, Inc.
+  name: Tidewaiter, Inc.
   country: US
   entity: delaware-c-corp
-  website: https://fernhill.example
-  summary: Booking software for independent vet practices.
+  website: https://tidewaiter.example
+  summary: Checks customs filings for mistakes before they are sent.
 round:
   template: us-post-money-safe
   currency: USD

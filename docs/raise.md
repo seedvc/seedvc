@@ -10,7 +10,7 @@ Investors at seed look at the whole company. So the page has a place for each pa
 | --- | --- |
 | Team | Who you are, and what you have done before |
 | Customers | Who uses it, and who has promised to |
-| Revenue | Read from Stripe. Leave it empty if there is none yet |
+| Revenue | Read from Stripe. Add one sentence on what you keep after costs, such as AI models and hosting. Leave it empty if there is none yet |
 | Product | What works today, and how often it changes |
 | Market | How many people have the problem |
 | What could go wrong | The risk an investor will ask about. Say it first |

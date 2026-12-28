@@ -7612,7 +7612,7 @@ var Checker = class {
     );
   }
 };
-var ABOUT = ["team", "customers", "product", "market", "risk"];
+var ABOUT = ["team", "customers", "revenue", "product", "market", "risk"];
 var join = (path, key) => path ? `${path}.${key}` : String(key);
 function validate(data) {
   const c = new Checker();

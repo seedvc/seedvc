@@ -33,7 +33,7 @@ export interface SeedFile {
 }
 
 /** The part of the company a statement is about. `risk` is what could go wrong. */
-export type About = 'team' | 'customers' | 'product' | 'market' | 'risk';
+export type About = 'team' | 'customers' | 'revenue' | 'product' | 'market' | 'risk';
 
 /** One thing wrong with a file: where it is, what is wrong, and how to put it right. */
 export interface Problem {

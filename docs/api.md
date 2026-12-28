@@ -58,7 +58,7 @@ Errors look like this, and say how to fix the problem:
 | 202 | A person has been asked to approve it |
 | 400 | Something in the request is wrong |
 | 401 | The key is missing or no longer works |
-| 403 | The grade is too low, or a limit has been reached |
+| 403 | The grade is too low, a limit has been reached, or this opens with [early access](https://seed.vc/early). Then the answer has `early_access` |
 | 404 | It is not there, or you cannot open it |
 | 409 | Something changed since you read it |
 | 429 | Too many requests |

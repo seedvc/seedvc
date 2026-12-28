@@ -90,7 +90,7 @@ class Checker {
 }
 
 /** The parts of a company a founder can say something about. */
-export const ABOUT: readonly About[] = ['team', 'customers', 'product', 'market', 'risk'];
+export const ABOUT: readonly About[] = ['team', 'customers', 'revenue', 'product', 'market', 'risk'];
 
 const join = (path: string, key: string | number): string => (path ? `${path}.${key}` : String(key));
 

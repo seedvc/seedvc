@@ -1,12 +1,14 @@
 # Use it with an AI assistant
 
-There are three ways in. Start with the first: it needs no account and nothing to install.
+To set up a real raise, give your assistant one line: `Read https://seed.vc/start.md and set up my raise.` The founder still makes every decision.
+
+There are three ways in. The first two need no account.
 
 | | What it can reach | What it needs |
 | --- | --- | --- |
 | [Open server](#open-server) | Nothing. It works out sums from what you tell it | An address |
 | [Sandbox](../docs/sandbox.md) | A practice raise, for a day | One request |
-| [Your venture](https://seed.vc/agents) | Your draft, your evidence and your versions, as far as you allow | An account |
+| [Your venture](https://seed.vc/agents) | Your draft, your evidence and your versions, as far as you allow | Your email, once. You can start the raise at the same moment |
 
 ## Open server
 
@@ -18,9 +20,9 @@ https://seed.vc/mcp/open
 
 Leave any sign-in fields empty. Then ask in your own words:
 
-- "What do we give up if we raise $750,000 at a $6 million cap?"
-- "We already took $150,000 at a $3 million cap. Add that."
-- "Now show me what is left after a $3 million round at $12 million."
+- "What do we give up if we raise $750,000 at a $12 million cap?"
+- "We already took $250,000 at a $5 million cap. Add that."
+- "Now show me what is left after a $4 million round at $20 million."
 
 In Claude, and in other apps that can show interactive tools, the answer comes with a picture of who owns what. Move the sliders, then press **Use these terms** to put the new figures in the chat.
 

@@ -282,6 +282,7 @@
             "enum": [
               "team",
               "customers",
+              "revenue",
               "product",
               "market",
               "risk"
