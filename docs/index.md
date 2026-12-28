@@ -32,6 +32,7 @@ The first command writes a `seed.yaml` with placeholder terms. The second shows 
 ## Next
 
 - [Keep a raise live](../docs/raise.md): the product, from the first sentence to the second version
+- [Connect with seed.vc](https://seed.vc/docs/connect): for accelerators, funds, networks and platforms
 - [How ownership is worked out](../docs/ownership.md), with the words explained
 - [How each number is measured](../docs/facts.md)
 - [All commands](../docs/commands.md)

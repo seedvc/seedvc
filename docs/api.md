@@ -58,10 +58,14 @@ Errors look like this, and say how to fix the problem:
 | 202 | A person has been asked to approve it |
 | 400 | Something in the request is wrong |
 | 401 | The key is missing or no longer works |
-| 403 | The grade is too low, or your plan does not include it |
+| 403 | The grade is too low, or a limit has been reached |
 | 404 | It is not there, or you cannot open it |
 | 409 | Something changed since you read it |
 | 429 | Too many requests |
+
+## For a firm
+
+An accelerator, a fund or a platform has a key of its own. It reads the evidence of every company that said yes, and nothing else. [Connect with seed.vc](https://seed.vc/docs/connect)
 
 ## Be told instead of asking
 

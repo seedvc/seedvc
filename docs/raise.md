@@ -52,6 +52,31 @@ An investor can ask to be told by email or in their own chat tool. You can have 
 
 **Overview** shows who has read which version, so you know who is up to date.
 
+## 8. Close the round
+
+When money arrives, open **Investors** and record it: who, how much, and the day it arrived. The investor gets an email with one question. Is this right? They can say yes or no, and you cannot answer for them. seed.vc does not move the money or check your bank.
+
+When everyone is in, press **Close the round**. You see what will happen before you confirm:
+
+- the page says that the round has closed, what it raised and from how many investors
+- investors who put money in keep the page for 12 months, and see their own amount
+- links to everyone else stop
+- nobody sees who else invested
+
+You can close with an answer still missing. You cannot close while someone says that their record is wrong.
+
+After that, each version you publish is an update to your investors.
+
+## 9. Raise again
+
+Press **Start the next round**. The agreements from the last one are added to your draft, so the sums already count them. Change the amount and the cap. Your investors see the closed round until you publish.
+
+An investment with no cap has no share that can be worked out yet, so it is left out, and you are told.
+
+## Share evidence with an accelerator or a fund
+
+A firm can send you an address that starts with `seed.vc/connect`. If you say yes, it reads your evidence from then on, and it never sees your terms. [What it sees](https://seed.vc/docs/connect). You can stop it under **Connections**.
+
 ## What an investor can do
 
 They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, and write to you. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
