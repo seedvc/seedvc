@@ -1,6 +1,6 @@
-# Connect with seed.vc
+# Read a company's live page
 
-For accelerators, funds, networks and platforms that work with many early companies. Each founder says yes once. After that you see their latest evidence, and nobody fills in the same form twice.
+For accelerators, funds, networks and platforms. To ask all your companies the same questions, whether or not they have a page, see [Ask for updates](https://seed.vc/docs/updates). This page is about companies that keep a live page and let you read it. Each founder says yes once. After that you see their latest evidence, and nobody fills in the same form twice.
 
 ## What you see, and what you do not
 
@@ -9,7 +9,8 @@ For accelerators, funds, networks and platforms that work with many early compan
 | What the company does | Its terms, or how much it is raising |
 | Each number, with its source and signed receipt | Who owns what |
 | The founder's own sentences, and who confirmed them | Who invested, and what they put in |
-| What changed since you last looked | Drafts, comments and history |
+| Its goals, and what happened to them | Drafts, comments and history |
+| What changed since you last looked | |
 
 The page is evidence that a founder chose to share. It is not an offer to invest. To show terms, a founder sends a [private link](../docs/raise.md#6-invite) to one named person.
 
@@ -25,7 +26,7 @@ The company is then on your list. **New since you looked** means that it has pub
 
 ## Read it as data
 
-Make a key on your firm's page. It is shown once.
+Make a key under **People and keys**. It is shown once.
 
 ```
 curl https://seed.vc/v1/connected -H "Authorization: Bearer seedorg_..."

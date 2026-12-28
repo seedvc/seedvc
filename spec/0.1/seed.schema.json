@@ -333,6 +333,76 @@
         ]
       }
     },
+    "goals": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "goal",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "maxLength": 60
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "description": "The day the company said it would be done by"
+          },
+          "result": {
+            "enum": [
+              "met",
+              "missed",
+              "dropped"
+            ],
+            "description": "What happened. Leave it out while the goal is open"
+          },
+          "on": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+            "description": "The day it was met"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "if": {
+          "properties": {
+            "result": {
+              "const": "met"
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "then": {
+          "required": [
+            "on"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "on"
+            ]
+          }
+        }
+      }
+    },
     "checks": {
       "type": "array",
       "maxItems": 200,

@@ -209,3 +209,20 @@ test('a zipped cap table is unpacked without any help, and a bad one is refused'
   await assert.rejects(core.unzip(new Uint8Array([1, 2, 3])), /not a zip/);
   await assert.rejects(core.unzip(pack([{ name: 'big.json', text: ' '.repeat(21_000_000) }])), /larger than 20 MB/);
 });
+
+test('goals keep the first day that was said, and nothing disappears', () => {
+  const g = (goals) => ({ ...us, goals });
+  const v = [
+    { number: 1, file: g([{ id: 'a', goal: 'Sign a pilot', by: '2027-01-31' }, { id: 'b', goal: 'Hire two people', by: '2027-02-28' }, { id: 'c', goal: 'Open in Leeds', by: '2027-03-31' }]) },
+    { number: 2, file: g([{ id: 'a', goal: 'Sign a paid pilot', by: '2027-03-31' }, { id: 'b', goal: 'Hire two people', by: '2027-02-28' }]) },
+    { number: 3, file: g([{ id: 'a', goal: 'Sign a paid pilot', by: '2027-03-31', result: 'met', on: '2027-02-10' }, { id: 'b', goal: 'Hire two people', by: '2027-02-28' }]) },
+  ];
+  const kept = Object.fromEntries(core.goalsKept(v, '2027-03-02').map((k) => [k.id, k]));
+  assert.deepEqual([kept.a.state, kept.a.first, kept.a.was, kept.a.days], ['met', '2027-01-31', 'Sign a pilot', 10], 'late against the first day, however early it is against the new one');
+  assert.equal(kept.b.state, 'late');
+  assert.deepEqual([kept.c.state, kept.c.since], ['gone', 1]);
+  const said = (x, y) => diff(x.file, y.file).changes.find((c) => c.path === 'goals').sentence;
+  assert.match(said(v[0], v[1]), /now says “Sign a paid pilot”.*moved from 31st January 2027 to 31st March 2027.*“Open in Leeds” was taken out/);
+  assert.match(said(v[1], v[2]), /“Sign a paid pilot” was met on 10th February 2027/);
+  assert.equal(diff(v[1].file, v[1].file).changes.length, 0);
+});

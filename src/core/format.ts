@@ -17,3 +17,10 @@ export function moneyShort(amount: number, currency: string): string {
   }
   return money(amount, currency);
 }
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2027-03-31" as people write it: 31st March 2027. */
+export function dayWords(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return `${d}${d > 3 && d < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][d % 10] ?? 'th'} ${MONTHS[m - 1]} ${y}`;
+}

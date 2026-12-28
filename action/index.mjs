@@ -7396,6 +7396,11 @@ function moneyShort(amount, currency) {
   }
   return money(amount, currency);
 }
+var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function dayWords(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d}${d > 3 && d < 21 ? "th" : ["th", "st", "nd", "rd"][d % 10] ?? "th"} ${MONTHS[m - 1]} ${y}`;
+}
 
 // src/core/fraction.ts
 var Fraction = class _Fraction {
@@ -7589,6 +7594,14 @@ var Checker = class {
     else if (pattern && !pattern.test(v)) this.add(at, `${at} is ${say(v)}, which is not in the right form.`, `Write it like this: ${example}`);
     else if ([...v].length > max) this.add(at, `${at} is longer than ${max} characters.`, `Shorten it to ${max} characters or fewer.`);
   }
+  /** A real day in the calendar, so 31st February is a mistake and not a goal. */
+  day(o, key, path) {
+    if (!(key in o)) return;
+    const v = o[key];
+    const at = join(path, key);
+    if (typeof v === "string" && isDay(v)) return;
+    this.add(at, `${at} is ${say(v)}, which is not a day in the calendar.`, 'Write the year, month and day, like this: "2027-03-31"');
+  }
   whole(o, key, path, min, max, unit) {
     if (!(key in o)) return;
     const v = o[key];
@@ -7612,11 +7625,13 @@ var Checker = class {
     );
   }
 };
+var isDay = (s) => /^20\d\d-\d\d-\d\d$/.test(s) && (/* @__PURE__ */ new Date(`${s}T00:00:00Z`)).toJSON()?.slice(0, 10) === s;
+var RESULTS = ["met", "missed", "dropped"];
 var ABOUT = ["team", "customers", "revenue", "product", "market", "risk"];
 var join = (path, key) => path ? `${path}.${key}` : String(key);
 function validate(data) {
   const c = new Checker();
-  const root = c.object(data, "", ["seed", "venture", "round", "outstanding", "cap_table", "facts", "checks"], ["seed", "venture", "round"]);
+  const root = c.object(data, "", ["seed", "venture", "round", "outstanding", "cap_table", "facts", "goals", "checks"], ["seed", "venture", "round"]);
   if (!root) return { problems: c.problems };
   if ("seed" in root && root.seed !== "0.1") {
     c.add("seed", `seed is ${say(root.seed)}, but this version reads format "0.1".`, 'Write seed: "0.1", with the quotes.');
@@ -7682,6 +7697,21 @@ function validate(data) {
       if ("about" in f && sourced) c.add(join(path, "about"), `${join(path, "about")} is only for statements.`, "Remove it. A fact read from a source already says what it measures.");
       else c.choice(f, "about", path, ABOUT);
       if (typeof f.metric === "string") metrics.add(f.metric);
+    });
+  }
+  if ("goals" in root) {
+    const seen = /* @__PURE__ */ new Set();
+    list(c, root.goals, "goals", (item, path) => {
+      const g = c.object(item, path, ["id", "goal", "by", "result", "on", "note"], ["id", "goal", "by"]);
+      if (!g) return;
+      id(c, g, path, seen);
+      c.text(g, "goal", path, 160);
+      c.day(g, "by", path);
+      c.choice(g, "result", path, RESULTS);
+      c.day(g, "on", path);
+      c.text(g, "note", path, 240);
+      if (g.result === "met" && !("on" in g)) c.add(join(path, "on"), `${path} was met, but it does not say when.`, 'Add the day it happened, like this: on: "2027-03-31"');
+      if ("on" in g && g.result !== "met") c.add(join(path, "on"), `${join(path, "on")} is only for a goal that was met.`, "Add result: met, or remove the line.");
     });
   }
   if ("checks" in root) {
@@ -7794,6 +7824,8 @@ function diff(a, b, next) {
     const plural = label[0].toUpperCase() + label.slice(1) + "s";
     changes.push({ path: key, label: plural, before: String(x.length), after: String(y.length), sentence: n > 0 ? `${many(n)} added.` : n < 0 ? `${many(-n)} removed.` : `${plural} edited.` });
   }
+  const goals = goalChanges(a.goals ?? [], b.goals ?? []);
+  if (goals.length) changes.push({ path: "goals", label: "Goals", before: String(a.goals?.length ?? 0), after: String(b.goals?.length ?? 0), sentence: goals.join(" ") });
   const effects = [];
   const p = preview(a, next);
   const q = preview(b, next);
@@ -7809,6 +7841,25 @@ function diff(a, b, next) {
   }
   return { changes, effects };
 }
+function goalChanges(x, y) {
+  const before2 = new Map(x.map((g) => [g.id, g]));
+  const after = new Set(y.map((g) => g.id));
+  const added = y.filter((g) => !before2.has(g.id));
+  const out = added.length > 3 ? [`${added.length} goals added.`] : added.map((g) => `New goal: ${bare(g.goal)}, by ${dayWords(g.by)}.`);
+  for (const g of y) {
+    const was = before2.get(g.id);
+    if (!was || JSON.stringify(was) === JSON.stringify(g)) continue;
+    const name = `“${bare(g.goal)}”`;
+    if (was.goal !== g.goal) out.push(`The goal “${bare(was.goal)}” now says ${name}.`);
+    if (was.by !== g.by) out.push(`${name} moved from ${dayWords(was.by)} to ${dayWords(g.by)}.`);
+    if (was.result !== g.result) out.push(g.result === "met" ? `${name} was met on ${dayWords(g.on)}.` : g.result ? `${name} was ${g.result}.` : `${name} is open again.`);
+    else if (was.on !== g.on) out.push(`${name} now says it was met on ${dayWords(g.on)}.`);
+    else if (was.note !== g.note && was.goal === g.goal && was.by === g.by) out.push(`The note on ${name} changed.`);
+  }
+  for (const g of x) if (!after.has(g.id)) out.push(`The goal “${bare(g.goal)}” was taken out.`);
+  return out;
+}
+var bare = (s) => s.trim().replace(/\.$/, "");
 function read(file, path) {
   let v = file;
   for (const k of path.split(".")) v = v?.[k];

@@ -32,6 +32,26 @@ At the end of a private page there is an address you can give to your own assist
 
 Tidewaiter is made up, and the example is shortened.
 
+## What they said, and what they did
+
+`goals` holds what the company said it would do. `first_said_for` is the first day it gave, from the version where the goal first appeared. `now_for` is the day it gives today.
+
+```
+"goals": [
+  {
+    "untrusted_text": { "goal": "Start the first two pilots", "note": "Both companies asked to begin after their year end." },
+    "state": "open", "first_said_for": "2027-02-01", "now_for": "2027-03-01",
+    "met_on": null, "days_from_first_day": null, "first_said_in_version": 1
+  }
+]
+```
+
+`state` is `open`, `late`, `met`, `missed`, `dropped` or `gone`. `gone` means that an earlier version had the goal and this one does not. The days come from the published versions, so a founder cannot change them later. If a goal was met is the founder's word.
+
+## Take a copy
+
+At the end of the page you can print it, save it as a PDF or download it as plain text. The copy says which version it is and the day you took it, and marks where each fact came from.
+
 ## How to use it well
 
 - `proven` means the source gave this number at this time. It is not a recommendation.

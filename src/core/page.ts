@@ -1,5 +1,5 @@
 import { isMap, parseDocument } from 'yaml';
-import { money } from './format.js';
+import { dayWords, money } from './format.js';
 import { parse } from './parse.js';
 import { preview } from './preview.js';
 import { starter } from './starter.js';
@@ -75,6 +75,7 @@ export function drawPage(file: SeedFile, terms = true): string {
     const words = [...x.said.flatMap((s) => wrap(s, WIDE - left)), ...(x.waits.length ? wrap(`Numbers from ${x.waits.join(' and ')}, once connected`, WIDE - left) : [])];
     (words.length ? words : ['(empty)']).forEach((w, i) => lines.push(`${(i ? '' : x.title).padEnd(left)}${w}`));
   }
+  (file.goals ?? []).filter((g) => !g.result).slice(0, 4).flatMap((g) => wrap(`${g.goal.replace(/\.$/, '')}, by ${dayWords(g.by)}`, WIDE - left)).forEach((w, i) => lines.push(`${(i ? '' : 'What comes next').padEnd(left)}${w}`));
   lines.push('─'.repeat(WIDE));
   if (!terms) return [...lines, `${'The terms'.padEnd(left)}(not set yet)`].join('\n');
   lines.push(...wrap(p.headline, WIDE), ...wrap(agreement(file), WIDE));

@@ -1,5 +1,5 @@
 {
-  "about": "Any program that reads seed.yaml can use these. `patch` is applied to the named example. `schema` is what the JSON Schema alone should say; `valid` also applies the three rules the schema cannot express: checks must use a fact in the file, ids must be unique, and no YAML shortcuts.",
+  "about": "Any program that reads seed.yaml can use these. `patch` is applied to the named example. `schema` is what the JSON Schema alone should say; `valid` also applies the four rules the schema cannot express: a day must be in the calendar, checks must use a fact in the file, ids must be unique, and no YAML shortcuts.",
   "cases": [
     { "name": "US example", "base": "us", "patch": {}, "schema": true, "valid": true },
     { "name": "UK example", "base": "uk", "patch": {}, "schema": true, "valid": true },
@@ -36,6 +36,13 @@
     { "name": "two comparisons in a check", "base": "us", "patch": { "checks.0.when": "revenue.monthly >= 5000 and revenue.monthly < 9000" }, "schema": true, "valid": true },
     { "name": "check on a fact nobody reads", "base": "us", "patch": { "checks.0.when": "customers.paying >= 20" }, "schema": true, "valid": false, "path": "checks.0.when" },
     { "name": "two facts with one id", "base": "us", "patch": { "facts.1.id": "revenue" }, "schema": true, "valid": false, "path": "facts.1.id" },
-    { "name": "facts not a list", "base": "us", "patch": { "facts": "revenue" }, "schema": false, "valid": false, "path": "facts" }
+    { "name": "facts not a list", "base": "us", "patch": { "facts": "revenue" }, "schema": false, "valid": false, "path": "facts" },
+    { "name": "an open goal", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31" }] }, "schema": true, "valid": true },
+    { "name": "a goal that was met", "base": "uk", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "met", "on": "2027-03-12", "note": "Signed with a freight company in Leeds." }] }, "schema": true, "valid": true },
+    { "name": "a goal that was missed", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "missed" }] }, "schema": true, "valid": true },
+    { "name": "a goal that was met with no day", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "met" }] }, "schema": false, "valid": false, "path": "goals.0.on" },
+    { "name": "an open goal with the day it was met", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "on": "2027-03-12" }] }, "schema": false, "valid": false, "path": "goals.0.on" },
+    { "name": "a goal by a day that does not exist", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-02-30" }] }, "schema": true, "valid": false, "path": "goals.0.by" },
+    { "name": "a goal with a result nobody knows", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "nearly" }] }, "schema": false, "valid": false, "path": "goals.0.result" }
   ]
 }

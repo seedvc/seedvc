@@ -1,6 +1,6 @@
-import { money, moneyShort } from './format.js';
+import { dayWords, money, moneyShort } from './format.js';
 import { preview, type NextRound } from './preview.js';
-import type { SeedFile } from './types.js';
+import type { Goal, SeedFile } from './types.js';
 import { TEMPLATES } from './validate.js';
 
 export interface Change { path: string; label: string; before: string; after: string; sentence: string }
@@ -38,6 +38,9 @@ export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
     changes.push({ path: key, label: plural, before: String(x.length), after: String(y.length), sentence: n > 0 ? `${many(n)} added.` : n < 0 ? `${many(-n)} removed.` : `${plural} edited.` });
   }
 
+  const goals = goalChanges(a.goals ?? [], b.goals ?? []);
+  if (goals.length) changes.push({ path: 'goals', label: 'Goals', before: String(a.goals?.length ?? 0), after: String(b.goals?.length ?? 0), sentence: goals.join(' ') });
+
   const effects: string[] = [];
   const p = preview(a, next);
   const q = preview(b, next);
@@ -53,6 +56,27 @@ export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
   }
   return { changes, effects };
 }
+
+/** Says what happened to each goal, because "1 goal edited" would hide the day that moved. */
+function goalChanges(x: Goal[], y: Goal[]): string[] {
+  const before = new Map(x.map((g) => [g.id, g]));
+  const after = new Set(y.map((g) => g.id));
+  const added = y.filter((g) => !before.has(g.id));
+  const out = added.length > 3 ? [`${added.length} goals added.`] : added.map((g) => `New goal: ${bare(g.goal)}, by ${dayWords(g.by)}.`);
+  for (const g of y) {
+    const was = before.get(g.id);
+    if (!was || JSON.stringify(was) === JSON.stringify(g)) continue;
+    const name = `“${bare(g.goal)}”`;
+    if (was.goal !== g.goal) out.push(`The goal “${bare(was.goal)}” now says ${name}.`);
+    if (was.by !== g.by) out.push(`${name} moved from ${dayWords(was.by)} to ${dayWords(g.by)}.`);
+    if (was.result !== g.result) out.push(g.result === 'met' ? `${name} was met on ${dayWords(g.on!)}.` : g.result ? `${name} was ${g.result}.` : `${name} is open again.`);
+    else if (was.on !== g.on) out.push(`${name} now says it was met on ${dayWords(g.on!)}.`);
+    else if (was.note !== g.note && was.goal === g.goal && was.by === g.by) out.push(`The note on ${name} changed.`);
+  }
+  for (const g of x) if (!after.has(g.id)) out.push(`The goal “${bare(g.goal)}” was taken out.`);
+  return out;
+}
+const bare = (s: string): string => s.trim().replace(/\.$/, '');
 
 function read(file: SeedFile, path: string): string | number | boolean | undefined {
   let v: unknown = file;

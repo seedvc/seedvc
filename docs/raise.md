@@ -32,6 +32,14 @@ They get an email with a link to that one sentence. It names the company, and sa
 
 If you change the sentence, the confirmation ends, because they agreed to the old words.
 
+### Say what comes next
+
+Under **What you said, and what you did**, write a goal and the day you will do it by. When the day comes, open it and say what happened: you did it, it did not happen, or you chose to stop.
+
+The page keeps the first day you gave. If you move it, investors see both days. If you take a goal out after you published it, they see that it went. So write down three or four that matter, and only what you mean. A late goal with a reason does less harm than a missing one.
+
+This is your word. Nobody checks it.
+
 ## 4. Set the terms
 
 Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
@@ -75,13 +83,17 @@ Press **Start the next round**. The agreements from the last one are added to yo
 
 An investment with no cap has no share that can be worked out yet, so it is left out, and you are told.
 
+## Answer an accelerator or a fund
+
+If a firm asks how your company is doing, you get a private link to a short page. You need no account, and you leave out what you do not want to say. [How updates work](https://seed.vc/docs/updates#if-you-are-the-founder). Everything you told anyone is at [What you have told people](https://seed.vc/updates).
+
 ## Share evidence with an accelerator or a fund
 
 A firm can send you an address that starts with `seed.vc/connect`. If you say yes, it reads your evidence from then on, and it never sees your terms. [What it sees](https://seed.vc/docs/connect). You can stop it under **Connections**.
 
 ## What an investor can do
 
-They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, and write to you. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
+They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, and write to you. They can print the page, save it as a PDF or download it as plain text. A copy says which version it is, and does not change when the page does. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
 
 ## The circles
 

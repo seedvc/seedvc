@@ -90,6 +90,20 @@ Each fact has an `id` and is one of two kinds:
 
 The two are never mixed. Someone reading the file can always tell what was read from a system and what is the founder's word. Format 0.1 records facts. It does not fetch them.
 
+## goals
+
+What the company said it would do, and what happened. Each goal has an `id`, a `goal` in words and a day it is due `by`.
+
+| Field | What it is |
+| --- | --- |
+| `goal` | What you will do, in up to 160 characters |
+| `by` | The day you said, such as `"2027-03-31"` |
+| `result` | `met`, `missed` or `dropped`. Leave it out while the goal is open |
+| `on` | The day it was met. Needed when the result is `met` |
+| `note` | What happened, in your own words |
+
+A result is the founder's word. A tool that keeps earlier versions should show the first day that was given beside any later one, and should say when a goal was taken out.
+
 ## checks
 
 A check has an `id` and a `when`, which compares facts with whole numbers:
@@ -109,7 +123,7 @@ A check can use `>=`, `<=`, `==`, `>`, `<` and `and`. Nothing in it is ever run 
 - [JSON Schema](https://seed.vc/schema/0.1/seed.json) for the structure
 - [Conformance cases](https://seed.vc/schema/0.1/conformance.json): files that should pass or fail, for testing your own reader
 
-The schema cannot express three rules, so check them yourself: a check may only use a metric that a fact in the file reads, ids must be unique within their list, and YAML shortcuts are refused.
+The schema cannot express four rules, so check them yourself: a day must exist in the calendar, a check may only use a metric that a fact in the file reads, ids must be unique within their list, and YAML shortcuts are refused.
 
 ## Changes to the format
 

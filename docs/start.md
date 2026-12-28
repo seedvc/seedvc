@@ -126,6 +126,15 @@ The founder types `/mcp`, chooses `seedvc` and signs in. If the tools do not app
 - `draft_update` saves a change, and returns the page as it now looks.
 - `version_publish` asks to publish. You get an address. Give it to the founder.
 
+Once the page is right, one more question is worth asking: what will they do in the next six months, and by when? Add two or three as goals, with the days they gave you:
+
+```
+goals:
+  - { id: pilots, goal: "Start the first two pilots", by: "2027-03-01" }
+```
+
+Investors see the first day that was given, even if it moves later. Tell the founder that before you add one.
+
 ## What needs the founder
 
 Publishing, inviting and approving always wait for a person, on seed.vc. Never open an approval address yourself. Never ask for a key, a password or a code in the chat. Stripe and GitHub are connected on the Evidence page, by the founder.

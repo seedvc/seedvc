@@ -67,6 +67,15 @@ class Checker {
     else if ([...v].length > max) this.add(at, `${at} is longer than ${max} characters.`, `Shorten it to ${max} characters or fewer.`);
   }
 
+  /** A real day in the calendar, so 31st February is a mistake and not a goal. */
+  day(o: Obj, key: string, path: string): void {
+    if (!(key in o)) return;
+    const v = o[key];
+    const at = join(path, key);
+    if (typeof v === 'string' && isDay(v)) return;
+    this.add(at, `${at} is ${say(v)}, which is not a day in the calendar.`, 'Write the year, month and day, like this: "2027-03-31"');
+  }
+
   whole(o: Obj, key: string, path: string, min: number, max: number, unit: string): void {
     if (!(key in o)) return;
     const v = o[key];
@@ -89,6 +98,10 @@ class Checker {
   }
 }
 
+export const isDay = (s: string): boolean => /^20\d\d-\d\d-\d\d$/.test(s) && new Date(`${s}T00:00:00Z`).toJSON()?.slice(0, 10) === s;
+/** What can have happened to a goal. A goal with none of these is still open. */
+export const RESULTS = ['met', 'missed', 'dropped'] as const;
+
 /** The parts of a company a founder can say something about. */
 export const ABOUT: readonly About[] = ['team', 'customers', 'revenue', 'product', 'market', 'risk'];
 
@@ -97,7 +110,7 @@ const join = (path: string, key: string | number): string => (path ? `${path}.${
 /** Checks a file that has already been read into plain values. Every problem comes with a way to fix it. */
 export function validate(data: unknown): { file?: SeedFile; problems: Problem[] } {
   const c = new Checker();
-  const root = c.object(data, '', ['seed', 'venture', 'round', 'outstanding', 'cap_table', 'facts', 'checks'], ['seed', 'venture', 'round']);
+  const root = c.object(data, '', ['seed', 'venture', 'round', 'outstanding', 'cap_table', 'facts', 'goals', 'checks'], ['seed', 'venture', 'round']);
   if (!root) return { problems: c.problems };
 
   if ('seed' in root && root.seed !== '0.1') {
@@ -166,6 +179,22 @@ export function validate(data: unknown): { file?: SeedFile; problems: Problem[] 
       if ('about' in f && sourced) c.add(join(path, 'about'), `${join(path, 'about')} is only for statements.`, 'Remove it. A fact read from a source already says what it measures.');
       else c.choice(f, 'about', path, ABOUT);
       if (typeof f.metric === 'string') metrics.add(f.metric);
+    });
+  }
+
+  if ('goals' in root) {
+    const seen = new Set<string>();
+    list(c, root.goals, 'goals', (item, path) => {
+      const g = c.object(item, path, ['id', 'goal', 'by', 'result', 'on', 'note'], ['id', 'goal', 'by']);
+      if (!g) return;
+      id(c, g, path, seen);
+      c.text(g, 'goal', path, 160);
+      c.day(g, 'by', path);
+      c.choice(g, 'result', path, RESULTS);
+      c.day(g, 'on', path);
+      c.text(g, 'note', path, 240);
+      if (g.result === 'met' && !('on' in g)) c.add(join(path, 'on'), `${path} was met, but it does not say when.`, 'Add the day it happened, like this: on: "2027-03-31"');
+      if ('on' in g && g.result !== 'met') c.add(join(path, 'on'), `${join(path, 'on')} is only for a goal that was met.`, 'Add result: met, or remove the line.');
     });
   }
 
