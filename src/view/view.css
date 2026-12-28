@@ -23,3 +23,10 @@ button { font: inherit; cursor: pointer; min-height: 40px; } .main { background:
 .words { white-space: pre-wrap; }
 @media (max-width: 460px) { .answers div, .facts li { grid-template-columns: 1fr; } .facts .quiet { grid-column: 1; } #view { padding: 14px 14px 10px; } }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+.page { display: grid; gap: 14px; } .page header { display: grid; gap: 2px; } .page header p + p { color: var(--color-text-secondary, var(--soft)); } .name { font: 500 1.75rem/1.1 Newsreader, ui-serif, Georgia, serif; letter-spacing: -0.02em; }
+.parts { border-top: 1px solid var(--line); } .parts > div { display: grid; grid-template-columns: 138px 1fr; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); } .parts dt { color: var(--color-text-secondary, var(--soft)); font-size: 0.875rem; padding-top: 1px; } .parts .empty dd { color: var(--color-text-secondary, var(--soft)); font-style: italic; }
+.line { position: relative; padding-left: 19px; } .line + .line { margin-top: 5px; } .line::before { content: ""; position: absolute; left: 0; top: 6px; width: 11px; height: 11px; border: 1.8px solid var(--go); border-radius: 50%; } .line.proven::before { background: var(--go); } .line.confirmed::before { background: linear-gradient(90deg, var(--go) 50%, transparent 50%); } .line.stale::before { border-color: var(--wait); border-style: dashed; } .line.missing { color: var(--color-text-secondary, var(--soft)); } .line.missing::before { border-color: var(--line); }
+.round > p:first-child { font-weight: 600; } .round .bar { height: 36px; margin: 8px 0 10px; } .round .shares dd { font-size: 1rem; letter-spacing: 0; } .round .shares { gap: 6px 24px; } .round .shares > div { display: flex; gap: 8px; align-items: baseline; }
+.second { background: none; border: 1px solid var(--color-border-primary, var(--line)); color: inherit; padding: 0 16px; font-weight: 600; border-radius: 8px; } .main, .second { min-height: 44px; }
+@media (max-width: 460px) { .parts > div { grid-template-columns: 1fr; } .page .actions > button { width: 100%; } }
+.round > .quiet { margin-top: 10px; }

@@ -4,10 +4,10 @@ export const VIEW_TYPE = 'text/html;profile=mcp-app';
 export const EXTENSION = { 'io.modelcontextprotocol/ui': { mimeTypes: [VIEW_TYPE] } };
 
 /** Tools worth a picture. The rest answer in words, so a conversation does not fill up with cards. */
-const PICTURED = new Set(['seed_terms', 'seed_preview', 'seed_compare', 'venture_get', 'version_diff', 'facts_get', 'version_publish', 'link_create', 'member_invite']);
+const PICTURED = new Set(['seed_page', 'draft_update', 'seed_terms', 'seed_preview', 'seed_compare', 'venture_get', 'version_diff', 'facts_get', 'version_publish', 'link_create', 'member_invite']);
 export const pictured = (tool: string): { _meta?: { ui: { resourceUri: string } } } => (PICTURED.has(tool) ? { _meta: { ui: { resourceUri: VIEW } } } : {});
 
-const about = { uri: VIEW, name: 'seed.vc', title: 'Ownership, facts and approvals', description: 'Draws the answer: who owns what, what is proven, or what is waiting for a person.', mimeType: VIEW_TYPE };
+const about = { uri: VIEW, name: 'seed.vc', title: 'The page, ownership and approvals', description: 'Draws the answer: the page so far, who owns what, or what is waiting for a person.', mimeType: VIEW_TYPE };
 /** It asks for no network and no permissions, so it cannot send anything anywhere. */
 const _meta = { ui: { csp: { connectDomains: [], resourceDomains: [] }, prefersBorder: true } };
 

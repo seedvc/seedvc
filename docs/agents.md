@@ -36,6 +36,7 @@ claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
 
 | Tool | What it does |
 | --- | --- |
+| `seed_page` | Draws the page so far, says which parts are empty, and gives the founder a link to check it and keep it |
 | `seed_terms` | Works out who owns what from a raise and a cap. The quickest answer |
 | `seed_template` | Gives a valid file to start from |
 | `seed_validate` | Finds problems and says how to fix them |
@@ -49,7 +50,7 @@ It cannot send, sign, publish or contact anyone. We do not store what your assis
 
 ## On your own computer
 
-The same six tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine.
+The same seven tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine.
 
 ```
 claude mcp add seed -- npx -y seed.vc mcp

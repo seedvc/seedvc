@@ -5,6 +5,14 @@ Everything an assistant can do on seed.vc, your own code can do too, under the s
 - Address: `https://seed.vc/v1`
 - Full description for software: [openapi.json](https://seed.vc/openapi.json)
 
+## Send a draft, with no account
+
+```
+curl -s https://seed.vc/v1/keep --data-binary @seed.yaml
+```
+
+The answer is the page drawn as text, the parts that are still empty, a private link for the founder, and an address for changes. Send the file there with `PUT` and the link stays the same, or `DELETE` to remove it. The first draft can leave out the round. Add `-H "Accept: application/json"` to get the same as data. We hold the draft for three days, and nothing is published. [What to tell your assistant](https://seed.vc/start.md)
+
 ## Get a key
 
 Open your venture, go to **Team and assistants**, and choose **Let an assistant in**. Pick the lowest [grade](https://seed.vc/agents) that does the job. The key opens that one venture and works for 90 days.

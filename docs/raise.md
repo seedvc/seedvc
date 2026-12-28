@@ -2,6 +2,8 @@
 
 This is the whole product in one page: what a founder does, what an investor sees, and what happens when something changes.
 
+Starting from nothing? [Let your assistant draft it](https://seed.vc/docs/start), or sign in and begin here.
+
 ## 1. Say what matters
 
 Investors at seed look at the whole company. So the page has a place for each part of it:

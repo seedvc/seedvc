@@ -21,7 +21,7 @@ test('a current client: discover, list, call', () => {
   );
   assert.deepEqual(d.result.supportedVersions, ['2026-07-28']);
   assert.equal(d.result.resultType, 'complete');
-  assert.equal(l.result.tools.length, 6);
+  assert.equal(l.result.tools.length, 7);
   assert.equal(l.result.cacheScope, 'public');
   assert.ok(l.result.tools.every((t) => t.annotations.readOnlyHint && /^[\w.-]+$/.test(t.name)));
   assert.equal(c.result.structuredContent.ownership[0].percent, '10.00');

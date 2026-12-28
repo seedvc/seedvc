@@ -1,4 +1,4 @@
-import { type NextRound, type Preview, type Problem, type SeedFile, diff, money, parse, preview, starter, toLink } from './core/index.js';
+import { type NextRound, type Preview, type Problem, type SeedFile, TERMS_ASKED, agreement, diff, drawPage, money, pageOf, parse, parseDraft, preview, starter, toLink } from './core/index.js';
 
 /** Everything seed.vc can do is defined once, here. The command line and the agent server are both built from this list. */
 export interface Action {
@@ -34,6 +34,11 @@ export function previewData(file: SeedFile, p: Preview): Record<string, unknown>
   };
 }
 
+/** The page as data: what each part says, and the questions that would fill the empty ones. */
+export const pageData = (file: SeedFile, terms = true): Record<string, unknown> => {
+  const { parts, missing } = pageOf(file);
+  return { summary: file.venture.summary ?? null, agreement: terms ? agreement(file) : null, parts: parts.map(({ title, about, said, waits }) => ({ title, ...(about ? { about } : {}), lines: [...said.map((untrusted_text) => ({ state: 'claimed', untrusted_text })), ...waits.map((source) => ({ state: 'missing', words: `Numbers from ${source}, once connected` }))] })), missing: terms ? missing : [TERMS_ASKED, ...missing] };
+};
 export const sides = (a: SeedFile, b: SeedFile): Record<string, unknown> => ({ before: previewData(a, preview(a)).ownership ?? [], after: previewData(b, preview(b)).ownership ?? [] });
 
 export const actions: Action[] = [
@@ -120,6 +125,22 @@ export const actions: Action[] = [
       if (!b.ok) return invalid(b.problems, 'The later version');
       const d = diff(a.file, b.file);
       return { ok: true, text: d.changes.length ? [...d.changes.map((c) => c.sentence), ...d.effects].join('\n') : 'Nothing changed.', data: { ...d, shares: sides(a.file, b.file) } };
+    },
+  },
+  {
+    name: 'seed_page',
+    title: 'See the page so far',
+    description: 'Draws the page a founder would keep on seed.vc, from a seed.yaml file: what each part of the company says, which parts are still empty, and who owns what. The round can be left out at first, to show the company before the terms. Once they are in, it also returns a link the founder can open to check the page and keep it as a private draft. The file travels inside the link, so give it only to the founder. Nothing is published or sent.',
+    input: schema({ yaml: yaml('The whole text of the seed.yaml file.') }, ['yaml']),
+    run: (i) => {
+      const r = parseDraft(i.yaml as string);
+      if (!r.ok) return invalid(r.problems);
+      const page = pageData(r.file, r.terms);
+      const missing = page.missing as { title: string; ask: string }[];
+      let url: string | undefined;
+      // A link with terms nobody chose would look like a decision, so there is none until they are set.
+      if (r.terms) try { url = toLink(r.file, 'https://seed.vc/keep'); } catch { /* Too long for a link. The page is still worth seeing. */ }
+      return { ok: true, text: [drawPage(r.file, r.terms), '', ...(missing.length ? ['Still empty:', ...missing.map((m) => `- ${m.title}: ${m.ask}`), ''] : []), url ? `The founder can check it and keep it here: ${url}` : r.terms ? 'The file is too long for a link. The founder can paste it at https://seed.vc/keep' : 'Add the terms to get a link the founder can open.'].join('\n'), data: { ...(r.terms ? previewData(r.file, preview(r.file)) : { valid: true, company: r.file.venture.name, round: null, ownership: null }), page, ...(url ? { url } : {}) } };
     },
   },
   {

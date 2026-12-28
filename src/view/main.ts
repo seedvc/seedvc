@@ -1,4 +1,4 @@
-import { type Preview, type SeedFile, money, parse, preview } from '../core/index.js';
+import { type Preview, type SeedFile, money, pageOf, parse, preview } from '../core/index.js';
 
 /**
  * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
@@ -137,20 +137,59 @@ function waitingFor(d: Json): HTMLElement {
 }
 
 interface Fact { state: string; words?: string; untrusted_text?: string; source?: string; read_at?: string }
-const STATE: Record<string, string> = { proven: 'Read from the source', claimed: 'The founder’s word', stale: 'Out of date', missing: 'Not read yet' };
+const STATE: Record<string, string> = { proven: 'Read from the source', confirmed: 'Confirmed by someone else', claimed: 'The founder’s word', stale: 'Out of date', missing: 'Not read yet' };
 function facts(items: Fact[]): HTMLElement {
   const when = (at: string): string => { const h = Math.round((Date.now() - Date.parse(at)) / 3_600_000); return h < 1 ? 'less than an hour ago' : h === 1 ? 'an hour ago' : h < 48 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`; };
   return el('ul', 'facts', ...items.map((f) => el('li', f.state, el('span', 'mark', STATE[f.state] ?? f.state), el('span', 'fact', f.words ?? f.untrusted_text ?? ''),
     el('span', 'quiet', f.state === 'claimed' ? 'Nobody has checked this' : [f.source, f.read_at ? when(f.read_at) : ''].filter(Boolean).join(', ')))));
 }
 
+interface Line { state: string; words?: string; untrusted_text?: string; source?: string }
+interface Page { summary?: string | null; agreement?: string | null; parts: { title: string; about?: string; lines: Line[] }[]; missing: { title: string; ask: string }[] }
+/** The page so far: each part in one or two lines, the round as a bar, and at most two things to press. */
+function company(name: string, page: Page, shares: Share[] | undefined, round: string, url: string | undefined): HTMLElement {
+  const said = el('p', 'said');
+  said.setAttribute('role', 'status');
+  const buttons: HTMLElement[] = [];
+  if (url) {
+    const open = el('button', 'main', url.includes('/keep') ? 'Open it, and keep it' : 'Open it on seed.vc');
+    open.addEventListener('click', async () => { if (!('openLinks' in can) || !await ask('ui/open-link', { url })) said.replaceChildren('Open this address: ', el('strong', '', url)); });
+    buttons.push(open);
+  }
+  if (page.missing.length) {
+    const fill = el('button', 'second', page.missing.length === 1 ? 'Fill the empty part' : `Fill the ${page.missing.length} empty parts`);
+    fill.addEventListener('click', async () => {
+      const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: `Help me fill what is still empty: ${page.missing.map((m) => m.title.toLowerCase()).join(', ')}. Ask me one short question for each.` } });
+      said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Ask your assistant to fill the empty parts.';
+    });
+    buttons.push(fill);
+  }
+  return el('section', 'page', el('header', '', el('p', 'name', name), page.summary ? el('p', '', page.summary) : undefined),
+    el('dl', 'parts', ...page.parts.map((p) => el('div', p.lines.length ? '' : 'empty', el('dt', '', p.title), el('dd', '', ...(p.lines.length ? p.lines.map((l) => { const s = el('p', `line ${l.state}`, l.words ?? l.untrusted_text ?? ''); s.title = STATE[l.state] ?? ''; return s; }) : ['Nothing yet']))))),
+    shares?.length ? el('div', 'round', el('p', '', round), bar(shares), legend(shares), page.agreement ? el('p', 'quiet', page.agreement) : undefined) : round ? el('p', 'round', round) : undefined,
+    buttons.length ? el('p', 'actions', ...buttons) : undefined, said);
+}
+/** While the answer is on its way, the page can already be drawn from what the assistant sent. */
+const fromInput = (): HTMLElement | undefined => {
+  const r = typeof input.yaml === 'string' ? parse(input.yaml) : undefined;
+  if (!r?.ok) return undefined;
+  const { parts } = pageOf(r.file);
+  const p = preview(r.file);
+  return company(r.file.venture.name, { summary: r.file.venture.summary ?? null, missing: [], parts: parts.map((x) => ({ title: x.title, lines: [...x.said.map((t) => ({ state: 'claimed', untrusted_text: t })), ...x.waits.map((w) => ({ state: 'missing', words: `Numbers from ${w}, once connected` }))] })) }, sharesOf(p), p.headline, undefined);
+};
+
 function draw(): void {
-  if (!answer) return;
+  if (!answer) {
+    const early = fromInput();
+    if (early) { root.replaceChildren(early); tellSize(); }
+    return;
+  }
   const { data: d } = answer;
   const parts: (HTMLElement | undefined)[] = [];
   if (answer.failed) parts.push(el('section', '', el('p', 'headline', 'Something needs fixing'), el('p', 'words', answer.text)));
   else if (d.status === 'needs_approval' && d.summary) parts.push(waitingFor(d));
   else if (Array.isArray(d.changes)) parts.push(change(d));
+  else if (d.page && typeof d.company === 'string') parts.push(company(d.company, d.page as Page, Array.isArray(d.ownership) ? ORDER.flatMap((who) => (d.ownership as Share[]).filter((h) => h.who === who)).map((h) => ({ ...h, percent: String(Number(h.percent)) })) : undefined, String(d.round ?? ''), typeof d.url === 'string' ? d.url : undefined));
   else {
     const text = (typeof d.yaml === 'string' ? d.yaml : input.yaml) as string | undefined;
     const r = typeof text === 'string' ? parse(text) : undefined;

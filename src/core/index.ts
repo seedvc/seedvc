@@ -10,6 +10,7 @@ export { diff } from './diff.js';
 export { money, moneyShort } from './format.js';
 export { Fraction } from './fraction.js';
 export { fromLink, toLink } from './link.js';
+export { PARTS_ASKED, type PagePart, TERMS_ASKED, agreement, drawPage, pageOf, parseDraft } from './page.js';
 export { parse } from './parse.js';
 export { describe, preview, today } from './preview.js';
 export { canonicalise, fingerprint, signReceipt, verifyReceipt } from './receipt.js';

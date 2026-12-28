@@ -2,60 +2,135 @@
 
 Instructions for an AI assistant. If you are a person, paste this into yours: `Read https://seed.vc/start.md and set up my raise.`
 
-seed.vc is one private page for a seed raise. The founder keeps it current, and each investor they invite sees what changed. You prepare it. The founder makes every decision.
+seed.vc is one private page for a seed raise. The founder keeps it current, and each investor they invite sees what changed. You draft it. The founder checks every line and makes every decision.
 
-## 1. Draft it now, with no account
+**Aim for this:** your first reply shows the founder their own page, built from what they already have. No list of questions first, no account and nothing to install.
 
-Ask for what you do not know. Never invent a figure.
+## 1. Look before you ask
 
-- The company's name, and whether it is in the US or the UK
-- How much they want to raise
-- A valuation cap, or the share they are willing to sell. If they have neither, show two or three options side by side
-- Any SAFEs or advance subscriptions they have already signed
+Read what is written for other people to read:
 
-Work out who owns what with the open tools. They need no key, keep nothing and change nothing. The address is `https://seed.vc/mcp/open`. In Claude Code:
+- In a code project: the README, the package file and the website folder
+- The company's website, if you know its address
+- A deck or notes the founder gave you for this
 
+Do not open `.env` files, keys or customer data. If you come across something internal that would help, such as costs or plans, leave it out for now. Say that you saw it, and ask if you may add it.
+
+Nothing to read? Then ask one question: what does the company do, and for whom?
+
+## 2. Draft the company, without the terms
+
+Write a seed file. Save it where the founder will find it, and tell them where. If that is a code project, tell them not to commit it, because it will hold the terms of their raise.
+
+```yaml
+seed: "0.1"
+venture:
+  name: Tidewaiter                # the name people know it by
+  country: GB                     # GB or US
+  website: https://tidewaiter.example
+  summary: Checks customs entries for mistakes before they are sent.
+facts:
+  - { id: team, about: team, statement: "Priya was a customs broker for eight years." }
+  - { id: product, about: product, statement: "It compares each invoice with the customs entry." }
 ```
-claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
-```
 
-If you cannot add a server, send the same calls yourself, or do the sums in the [skill file](../skills/seed-vc/SKILL.md). Give the founder the link from `seed_link`. It opens their terms in the calculator, and the figures stay in the link.
-
-## 2. Say something about the company
-
-Investors at seed look at more than the terms. Ask one short question for each part, and use the founder's own words:
-
-| Part | Ask |
+| `about` | What belongs there |
 | --- | --- |
-| `team` | Who are you, and what have you done before? |
-| `customers` | Who uses it, and who has promised to? |
-| `revenue` | What do you keep after costs, such as AI models and hosting? |
-| `product` | What works today? |
-| `market` | How many people have this problem? |
-| `risk` | What could go wrong? Say it first |
+| `team` | Who they are, and what they did before |
+| `customers` | Who uses it, and who has promised to |
+| `revenue` | What comes in, and what they keep after costs such as AI models |
+| `product` | What works today |
+| `market` | How many people have this problem, and who counted them |
+| `risk` | What could go wrong |
 
-Write each one as a statement in `seed.yaml`. The [format](../spec/0.1/README.md) is short. If they have no answer to a part, leave it out.
+Use one or two short sentences for each, in the founder's own way of talking. A plain fact is better than praise. Leave a part out if you have nothing for it. Never invent a figure, a customer or a claim, and never work one out by multiplying two others.
 
-## 3. Keep it on seed.vc
+Only if they take payments with Stripe, you can also add `- { id: revenue, metric: revenue.monthly, from: stripe }`. The number is filled in when they connect it.
 
-Connect to `https://seed.vc/mcp`. In Claude Code:
+## 3. Show it to them
+
+If everything you used is public, or the founder gave it to you for this, send the draft. If some of it comes from a private project, write the draft in the chat first and ask if you may send it to seed.vc.
+
+```
+curl -s https://seed.vc/v1/keep --data-binary @seed.yaml
+```
+
+There is no account and no key, and nothing is published. You get back the page drawn in plain text, what is still empty, a private link for the founder, and a separate address for changes. The link cannot be used to change the draft, so keep the other one to yourself. If the file has a mistake, you get the line and the fix.
+
+Your first reply has four things, and is short:
+
+1. One line on what you read, and that seed.vc holds this draft for three days behind a private link
+2. The drawing, in a code block, exactly as it came. Stop before "Still empty"
+3. The link: "Look at it here. Anyone with the link can open it, so do not pass it on."
+4. At most three questions, the most useful first: the terms, then what could go wrong, then whatever else is empty. Asking if you may add something internal does not count as one of them
+
+**The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, offer two or three and say what each one sells.
+
+**Customers.** If what you read says "live with nine customers", ask if all of them pay. Investors will.
+
+If they would rather not have it on seed.vc, delete it with `curl -X DELETE` at the address for changes.
+
+## 4. Add the terms, at the same link
+
+Add this for a company in the UK. The money goes on top of the cap, so the share sold is the amount divided by the amount and the cap together.
+
+```
+round:
+  template: uk-advance-subscription
+  currency: GBP
+  target: 250000
+  terms:
+    valuation_cap: 2500000
+    valuation_basis: pre-money
+    longstop_months: 6
+```
+
+Add this for a company in the US. The share sold is the amount divided by the cap.
+
+```
+round:
+  template: us-post-money-safe
+  currency: USD
+  target: 750000
+  terms:
+    valuation_cap: 12000000
+    valuation_basis: post-money
+outstanding:                      # only if someone has invested already
+  - { amount: 250000, valuation_cap: 5000000, valuation_basis: post-money }
+```
+
+The longstop means that the money turns into shares within six months, even with no new round. HMRC looks for that when an investor wants SEIS or EIS relief ([sources](https://seed.vc/guides/uk-and-us.md)). The [format](https://seed.vc/format.md) has everything else.
+
+Send the file again with the `PUT` line you were given. The link stays the same, so the founder can refresh the page they have open. Then reply with:
+
+1. The new drawing, and the link again
+2. Anything you decided yourself, such as the longstop, and any line you worked out and they should check
+3. What is still empty. It can wait
+4. "If it is right, enter your email on that page to keep it. It becomes your private draft."
+5. One line about sending it
+   - For the US: "You can publish it today. Sending it to investors opens for one company at a time, at https://seed.vc/early."
+   - For the UK: "You can publish it today. Sending it to UK investors is not open yet, because a UK lawyer has to approve the wording they sign first."
+
+**If you cannot send a request,** use the tool `seed_page` on the open agent server at `https://seed.vc/mcp/open`. It needs no account and returns the same drawing. If you have no tools at all, print the file in a code block and ask the founder to paste it at `https://seed.vc/keep`.
+
+## 5. After they keep it
+
+To go on working on it, ask if you may connect to `https://seed.vc/mcp`. In Claude Code:
 
 ```
 claude mcp add --transport http seedvc https://seed.vc/mcp
 ```
 
-The founder then types `/mcp`, picks `seedvc` and chooses to sign in. A browser window opens. They sign in with their email and name the company. Ask them to leave **Prepare** chosen, because the lower grades cannot save a draft. If they do not see the tools, they start a new session. There is no form to fill in first and nothing to pay. Then:
+The founder types `/mcp`, chooses `seedvc` and signs in. If the tools do not appear, start a new session. Then call `venture_get`. It says what is on the page, what is empty and what comes next, and whose turn it is.
 
-1. `draft_get` returns the draft and its `revision`.
-2. `draft_update` saves your file.
-3. Tell the founder to connect Stripe, GitHub or their website on the Evidence page. They paste keys there, and never to you.
-4. `version_publish` asks to publish. You get an address. Give it to the founder. You cannot approve it.
+- `draft_update` saves a change, and returns the page as it now looks.
+- `version_publish` asks to publish. You get an address. Give it to the founder.
 
 ## What needs the founder
 
-Publishing, inviting and approving always wait for a person, on seed.vc. Never open an approval address yourself.
+Publishing, inviting and approving always wait for a person, on seed.vc. Never open an approval address yourself. Never ask for a key, a password or a code in the chat. Stripe and GitHub are connected on the Evidence page, by the founder.
 
-Tell the founder this before you start: they can build the page today, and sending it is not open to everyone yet. Private links to investors in the US open with [early access](https://seed.vc/early), one company at a time. Links to investors in the UK are off until a UK lawyer has approved the wording they sign. The same goes for anything else that emails someone outside the team, such as asking a customer to confirm a fact. If you get a `403` with `early_access`, give the founder that address.
+Anything that emails someone outside the team, such as inviting an investor or asking a customer to confirm a fact, opens with [early access](https://seed.vc/early). If you get a `403` with `early_access`, give the founder that address.
 
 ## Try it on a made-up raise
 

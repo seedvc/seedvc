@@ -31,7 +31,7 @@ The first command writes a `seed.yaml` with placeholder terms. The second shows 
 
 ## Next
 
-- [Start with your assistant](https://seed.vc/docs/start): one line to paste, and it drafts your page
+- [Start with your assistant](https://seed.vc/docs/start): one line to paste, and it draws your page in the chat
 - [Keep a raise live](../docs/raise.md): the product, from the first sentence to the second version
 - [Connect with seed.vc](https://seed.vc/docs/connect): for accelerators, funds, networks and platforms
 - [How ownership is worked out](../docs/ownership.md), with the words explained
