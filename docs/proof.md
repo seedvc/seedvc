@@ -8,6 +8,8 @@ A proof link shows a few things about your company that you did not write: numbe
 
 Because anyone can write it, and an assistant can write it very well. The person who reads your deck has no way to tell, and their assistant has no way either. A proof link gives both of them something that you did not write and cannot change.
 
+[Six ways to show revenue](https://seed.vc/guides/show-your-revenue) compares this with a screenshot, a bank statement and a login.
+
 It is also awkward to ask a founder for proof, so many people do not. If the link is already in your deck, nobody has to ask.
 
 And it stays current. A deck keeps the number from the day you made it. The link shows the newest one.
