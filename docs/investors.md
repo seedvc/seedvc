@@ -48,6 +48,24 @@ Tidewaiter is made up, and the example is shortened.
 
 `state` is `open`, `late`, `met`, `missed`, `dropped` or `gone`. `gone` means that an earlier version had the goal and this one does not. The days come from the published versions, so a founder cannot change them later. If a goal was met is the founder's word.
 
+## Loose ends
+
+If the founder shows them, `loose_ends` says how many people were asked what they own, were promised or built, and what is still open.
+
+```
+"loose_ends": {
+  "asked": 5, "say_the_same": 2, "say_something_different": 2, "have_not_answered": 1,
+  "not_asked_yet": 0, "taken_off_after_answering": 0,
+  "open": [
+    { "role": "adviser", "state": "different", "loose_ends": ["different", "promise"],
+      "words": "An adviser says something different from the company, and was promised something that has not been given yet.",
+      "untrusted_text": "We found the email. We will put it in writing before the round closes." }
+  ]
+}
+```
+
+Each person answered before they saw what the company wrote. The company chose who to ask, and there are no names or figures. If `loose_ends` is missing, the founder has not shown them, and that may mean nothing. [How it works](https://seed.vc/docs/loose-ends)
+
 ## Take a copy
 
 At the end of the page you can print it, save it as a PDF or download it as plain text. The copy says which version it is and the day you took it, and marks where each fact came from.

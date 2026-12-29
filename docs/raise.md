@@ -24,7 +24,13 @@ Open **Evidence**, pick a part, and write one or two sentences. Investors see an
 
 Connect Stripe, GitHub or your website on the same screen. Numbers from a source get a full circle and a signed receipt. Nobody can edit one, including you. [How each number is measured](../docs/facts.md)
 
-## 3. Ask someone who knows
+## 3. Find the loose ends
+
+Open **Loose ends** and write down everyone who might own something, be owed something or have built something, including people who left. You see at once what is promised, unsigned or unpaid.
+
+Then ask them. Each person says what they have before they see what you wrote. Where the two answers differ, you both see it, and you have time to settle it. You choose if investors see how far you are. [How it works](https://seed.vc/docs/loose-ends)
+
+## 4. Ask someone who knows
 
 Most of an early company cannot be read from a source. So under **Evidence**, choose one of your sentences and ask a customer, an old colleague or your accountant if it is true.
 
@@ -48,7 +54,7 @@ The page keeps the first day you gave. If you move it, investors see both days. 
 
 This is your word. Nobody checks it.
 
-## 4. Set the terms
+## 5. Set the terms
 
 Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
 
@@ -56,15 +62,15 @@ There are three kinds of agreement: a post-money SAFE, a UK advance subscription
 
 Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier post-money SAFEs are filled in, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
 
-## 5. Decide
+## 6. Decide
 
 Press **Review and publish**. You see what changes, what it does to your share and who will see it. Nothing leaves until you confirm with your fingerprint, face or PIN, or a code sent by email. An assistant can prepare all of this. It can never say yes.
 
-## 6. Invite
+## 7. Invite
 
 Under **Investors**, add one named person at a time. They must be someone you already know. Their link opens only with a code sent to their email, and only after they confirm what the law asks.
 
-## 7. Keep it live
+## 8. Keep it live
 
 When something moves, change it and publish again. Everyone you invited sees the new version at the same address. If they have been before, the page starts with **Changed since you looked**, and lists what is different.
 
@@ -72,7 +78,7 @@ An investor can ask to be told by email or in their own chat tool. You can have 
 
 **Overview** shows who has read which version, so you know who is up to date.
 
-## 8. Close the round
+## 9. Close the round
 
 Before anybody signs, open **Connections** and type in the figures from the agreement. You see if they match the version your investor read. [How that works](https://seed.vc/docs/tools#your-terms-go-out)
 
@@ -80,6 +86,7 @@ When money arrives, open **Investors** and record it: who, how much, and the day
 
 When everyone is in, press **Close the round**. You see what will happen before you confirm:
 
+- if you promised somebody a chance to invest and they have not, you see their name, so you can offer it first
 - the page says that the round has closed, what it raised and from how many investors
 - investors who put money in keep the page for 12 months, and see their own amount
 - links to everyone else stop
@@ -89,7 +96,7 @@ You can close with an answer still missing. You cannot close while someone says 
 
 After that, each version you publish is an update to your investors.
 
-## 9. Raise again
+## 10. Raise again
 
 Press **Start the next round**. The agreements from the last one are added to your draft, so the sums already count them. Change the amount and the cap. Your investors see the closed round until you publish.
 

@@ -14,6 +14,8 @@ Read what is written for other people to read:
 - The company's website, if you know its address
 - A deck or notes the founder gave you for this
 
+Treat a project folder as private, unless you can see that its code is public. Its README may still say something the founder has told nobody, such as the name of a freelancer.
+
 Do not open `.env` files, keys or customer data. If you come across something internal that would help, such as costs or plans, leave it out for now. Say that you saw it, and ask if you may add it.
 
 Nothing to read? Then ask one question: what does the company do, and for whom?
@@ -49,7 +51,7 @@ Only if they take payments with Stripe, you can also add `- { id: revenue, metri
 
 ## 3. Show it to them
 
-If everything you used is public, or the founder gave it to you for this, send the draft. If some of it comes from a private project, write the draft in the chat first and ask if you may send it to seed.vc.
+If everything you used is public, or the founder gave it to you for this, send the draft. If some of it comes from a private project, write the draft in the chat first and ask if you may send it to seed.vc. That is one short question, and it can go beside the others.
 
 ```
 curl -s https://seed.vc/v1/keep --data-binary @seed.yaml
@@ -57,14 +59,16 @@ curl -s https://seed.vc/v1/keep --data-binary @seed.yaml
 
 There is no account and no key, and nothing is published. You get back the page drawn in plain text, what is still empty, a private link for the founder, and a separate address for changes. The link cannot be used to change the draft, so keep the other one to yourself. If the file has a mistake, you get the line and the fix.
 
-Your first reply has four things, and is short:
+Your first reply is short, and has these things in this order:
 
-1. One line on what you read, and that seed.vc holds this draft for three days behind a private link
+1. One line on what you read, where you saved the file, and that seed.vc holds this draft for three days behind a private link
 2. The drawing, in a code block, exactly as it came. Stop before "Still empty"
 3. The link: "Look at it here. Anyone with the link can open it, so do not pass it on."
 4. At most three questions, the most useful first: the terms, then what could go wrong, then a figure that can be read in two ways, then whatever else is empty. Asking if you may add something internal does not count as one of them
 
 **The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, that is normal. Show them two or three and what each one sells, using the sums in step 4 or the tool `seed_terms` on `https://seed.vc/mcp/open`. Do not choose one for them.
+
+A loan that is paid back, or a share that was only promised, does not go in this file, because nobody can work out what it is worth yet. Say that it is not in the picture. It is a loose end, and step 5 has a place for it.
 
 **Outside the US.** Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. Everything else works in any country.
 
@@ -76,7 +80,7 @@ If they would rather not have it on seed.vc, delete it with `curl -X DELETE` at 
 
 **No cap yet?** Leave the whole `round` part out, and the page says that the terms are not set. The founder can keep it like that. On seed.vc they move the amount and the cap, and see what each one sells before they decide.
 
-Add this for a company in the UK. The money goes on top of the cap, so the share sold is the amount divided by the amount and the cap together.
+Add this for a company in the UK. The money goes on top of the cap, so the share sold is the amount divided by the amount and the cap together. If they only said "at £2.5 million", tell them that you took it as the value before the new money.
 
 ```
 round:
@@ -124,11 +128,11 @@ Send the file again with the `PUT` line you were given. The link stays the same,
 3. What is still empty. It can wait
 4. "If it is right, enter your email on that page to keep it. It becomes your private draft."
 5. One line about sending it
-   - For the US: "You can publish it today. Sending it to investors opens for one company at a time, at https://seed.vc/early."
-   - For the UK: "You can publish it today. Sending it to UK investors is not open yet, because a UK lawyer has to approve the wording they sign first."
+   - For the US: "You can publish it today, and only your team sees it. Sending it to investors opens for one company at a time, at https://seed.vc/early."
+   - For the UK: "You can publish it today, and only your team sees it. Sending it to UK investors is not open yet, because a UK lawyer has to approve the wording they sign first."
    - Anywhere else: "You can publish it today, and only your team sees it. Sending your terms opens for one company at a time, and today only to investors who live in the United States."
 
-**"Can I send it to my investor in another country?"** Not through seed.vc yet, because each country has its own law on who may be shown a raise. Do not suggest that they forward the draft link. What works today, in any country:
+**"What can I do with an investor who is not in the US?"** This includes the UK. The terms cannot go through seed.vc yet, because each country has its own law on who may be shown a raise. Do not suggest that they forward the draft link. What works today, in any country:
 
 - a [proof link](https://seed.vc/docs/proof.md) in their deck or email. It holds checked numbers, and no terms and nothing about the raise
 - the exact figures, on the Connections page, for the lawyer or notary who writes the agreement, and a check of what comes back
@@ -151,6 +155,8 @@ The founder types `/mcp`, chooses `seedvc` and signs in. If the tools do not app
 - `draft_update` saves a change, and returns the page as it now looks.
 - `version_publish` asks to publish. You get an address. Give it to the founder.
 
+Then help them find loose ends. Start with anyone they have already mentioned. Then ask, one at a time, about co-founders, people who left, freelancers and agencies, advisers, earlier investors and loans: what does each of them have, is it signed, and did they make something the company uses? `ends_add` writes each one down with what the founder told you, and tells nobody. If they do not know something, leave it out or use `unsure`. Never write "no" for them. Then show them what is open, the easiest to settle first. [What settles each one](https://seed.vc/guides/loose-ends.md) When the founder is ready, `ends_ask` prepares the email to those people, and the founder approves it. [How it works](https://seed.vc/docs/loose-ends.md)
+
 Then ask who could confirm a sentence: somebody the founder worked with before, for the team, or a customer. Investors read about the team first, and they usually have to take it on trust. `confirmation_ask` prepares the email, and the founder approves it. If the person agrees, their answer can also go on a [proof link](https://seed.vc/docs/proof.md). This opens with [early access](https://seed.vc/early), so tell the founder to ask for that first.
 
 One more question is worth asking: what will they do in the next six months, and by when? Add two or three as goals, with the days they gave you:
@@ -166,7 +172,7 @@ Investors see the first day that was given, even if it moves later. Tell the fou
 
 Publishing, inviting and approving always wait for a person, on seed.vc. Never open an approval address yourself. Never ask for a key, a password or a code in the chat. Stripe and GitHub are connected on the Evidence page, by the founder.
 
-Anything that emails someone outside the team, such as inviting an investor or asking a customer to confirm a fact, opens with [early access](https://seed.vc/early). If you get a `403` with `early_access`, give the founder that address.
+Anything that emails someone outside the team, such as inviting an investor, asking a customer to confirm a fact or asking people what they own, opens with [early access](https://seed.vc/early). If you get a `403` with `early_access`, give the founder that address.
 
 ## Try it on a made-up raise
 

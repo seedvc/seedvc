@@ -1,4 +1,4 @@
-import { type NextRound, type Preview, type Problem, type SeedFile, TERMS_ASKED, agreement, diff, drawPage, money, pageOf, parse, parseDraft, preview, starter, templateFor, toLink } from './core/index.js';
+import { type EndRole, LOOSE, type NextRound, type Preview, type Problem, type SeedFile, ROLES, TERMS_ASKED, agreement, compare, diff, drawPage, looseEnds, money, pageOf, parse, parseDraft, preview, readSays, starter, templateFor, toLink } from './core/index.js';
 
 /** Everything seed.vc can do is defined once, here. The command line and the agent server are both built from this list. */
 export interface Action {
@@ -148,6 +148,35 @@ export const actions: Action[] = [
       // A link with terms nobody chose would look like a decision, so there is none until they are set.
       if (r.terms) try { url = toLink(r.file, 'https://seed.vc/keep'); } catch { /* Too long for a link. The page is still worth seeing. */ }
       return { ok: true, text: [drawPage(r.file, r.terms), '', ...(missing.length ? ['Still empty:', ...missing.map((m) => `- ${m.title}: ${m.ask}`), ''] : []), url ? `The founder can check it and keep it here: ${url}` : r.terms ? 'The file is too long for a link. The founder can paste it at https://seed.vc/keep' : 'Add the terms to get a link the founder can open.'].join('\n'), data: { ...(r.terms ? previewData(r.file, preview(r.file)) : { valid: true, company: r.file.venture.name, round: null, ownership: null }), page, ...(url ? { url } : {}) } };
+    },
+  },
+  {
+    name: 'seed_loose_ends',
+    title: 'Find the loose ends in who owns what',
+    description: 'Goes through the people who might own part of a company, be owed something by it, or have built something it uses, and says what is still open: a promise nobody wrote down, work that was never signed over, money owed. It only works out what it is given. It keeps nothing, writes to nobody, gives no score and is not legal advice. Ask the founder about each kind of person first: founders, employees, contractors, advisers, earlier investors and people who left.',
+    input: schema({ people: { type: 'string', maxLength: 32_768, description: `A JSON list, up to 40 people. Each has name, role (${Object.keys(ROLES).join(', ')}) and has (shares, options, promise, money, nothing, or unsure if the founder does not know). "money" is a SAFE or a loan that turns into shares. A loan that is simply paid back goes in owed, as a whole number, with has "nothing". Add what the founder told you: size ("2%" or a number of shares), amount and cap for money in, written (yes, no or unsure: is it signed?), made (true if they made something the company uses) with over (yes, no or unsure: is it signed over to the company?), owed (what the company owes them) and rights (a list: invest, terms, news, seat). If the person has said something themselves, put the same fields under they_say. Never fill in what nobody told you.` }, currency: { type: 'string', pattern: '^[A-Z]{3}$', maxLength: 3, description: 'Such as USD, GBP or EUR.' } }, ['people']),
+    run: (i) => {
+      const currency = /^[A-Z]{3}$/.test(String(i.currency ?? '')) ? String(i.currency) : 'USD';
+      let list: unknown;
+      try { list = JSON.parse(i.people as string); } catch { return { ok: false, text: 'people should be a JSON list, such as [{"name":"Tom","role":"employee","has":"options","size":"2%","written":"no"}].', data: {} }; }
+      if (!Array.isArray(list) || !list.length || list.length > 40) return { ok: false, text: 'people should be a list of 1 to 40 people.', data: {} };
+      const out: { name: string; role: string; loose: string[]; different: { what: string; company: string; person: string }[] }[] = [];
+      const wrong: string[] = [];
+      for (const [n, x] of (list as Record<string, unknown>[]).entries()) {
+        const name = String(x?.name ?? '').trim().slice(0, 120) || `Person ${n + 1}`;
+        if (!Object.hasOwn(ROLES, String(x?.role))) { wrong.push(`${name}: role should be one of ${Object.keys(ROLES).join(', ')}.`); continue; }
+        const ours = readSays(x, true);
+        if (!ours.ok) { wrong.push(`${name}: ${ours.wrong}`); continue; }
+        const said = x.they_say === undefined ? undefined : readSays(x.they_say as Record<string, unknown>);
+        if (said && !said.ok) { wrong.push(`${name}, in they_say: ${said.wrong}`); continue; }
+        const theirs = said?.ok ? said.says : undefined;
+        out.push({ name, role: ROLES[x.role as EndRole], loose: looseEnds(ours.says, theirs, currency).map((l) => LOOSE[l].team), different: theirs ? compare(ours.says, theirs, currency).filter((r) => !r.same).map((r) => ({ what: r.what, company: r.ours, person: r.theirs })) : [] });
+      }
+      if (wrong.length) return { ok: false, text: wrong.join('\n'), data: {} };
+      const open = out.reduce((n, p) => n + p.loose.length, 0);
+      return { ok: true, text: [open ? `${open} loose ${open === 1 ? 'end' : 'ends'} with ${out.filter((p) => p.loose.length).length} of ${out.length} people.` : `No loose ends in what you gave, for ${out.length} ${out.length === 1 ? 'person' : 'people'}.`,
+        ...out.flatMap((p) => [`${p.name}, ${p.role.toLowerCase()}: ${p.loose.length ? p.loose.join('. ') : 'nothing open'}.`, ...p.different.map((d) => `  ${d.what}: the company says ${d.company}, they say ${d.person}`)]),
+        'This is the founder\u2019s side unless they_say was given. On seed.vc each person can be asked directly: https://seed.vc/docs/loose-ends', 'A lawyer says what a signed paper needs to be.'].join('\n'), data: { loose_ends: open, people: out } };
     },
   },
   {

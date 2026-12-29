@@ -1,6 +1,6 @@
 # Quickstart
 
-seed.vc is free software for raising a first round. It helps founders show what is true, and helps investors check it and decide for themselves.
+seed.vc is free software for raising a first round. It helps a founder find [loose ends](https://seed.vc/docs/loose-ends) before an investor does, and keeps investors on one page that is always current.
 
 It has two halves. The product gives you one private page for your raise, which you keep current for the investors you invite. [Keep a raise live](../docs/raise.md) walks through it. Underneath is an open file format that anyone can use without an account, and this page starts there.
 

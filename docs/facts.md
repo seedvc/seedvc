@@ -93,7 +93,7 @@ Form D tells the SEC about a private raise, and it is due within 15 days of the 
 | On the page | In the data | What it means |
 | --- | --- | --- |
 | Read from the source | `proven` | The source gave this number at the time on the receipt |
-| Confirmed by someone else | `confirmed` | The founder wrote it, and a person they asked says it is true. [What we check, and what we do not](../docs/raise.md#3-ask-someone-who-knows) |
+| Confirmed by someone else | `confirmed` | The founder wrote it, and a person they asked says it is true. [What we check, and what we do not](../docs/raise.md#4-ask-someone-who-knows) |
 | The founder's word | `claimed` | The founder wrote it. Nobody has checked it |
 | Out of date | `stale` | It was read once, but we have not been able to read the source again |
 | Not read yet | `missing` | The file asks for this number, but no source is connected. Investors do not see it |

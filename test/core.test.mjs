@@ -226,3 +226,31 @@ test('goals keep the first day that was said, and nothing disappears', () => {
   assert.match(said(v[1], v[2]), /“Sign a paid pilot” was met on 10th February 2027/);
   assert.equal(diff(v[1].file, v[1].file).changes.length, 0);
 });
+
+// ---- loose ends ----
+const said = (o) => { const r = core.readSays(o); assert.ok(r.ok, r.wrong); return r.says; };
+test('two answers about one person are compared line by line, and nothing is guessed', () => {
+  const ours = said({ has: 'options', size: '2 %', written: 'no', made: 'yes', over: 'yes' });
+  const theirs = said({ has: 'options', size: '3%', written: 'no', made: 'yes', over: 'yes' });
+  assert.deepEqual(core.compare(ours, theirs, 'USD').filter((r) => !r.same), [{ what: 'How much', ours: '2%', theirs: '3%', same: false }]);
+  assert.deepEqual(core.looseEnds(ours, theirs, 'USD'), ['different', 'paper']);
+  assert.deepEqual(core.looseEnds(ours, ours, 'USD'), ['paper'], 'agreeing does not sign it');
+  assert.deepEqual(core.looseEnds(said({ has: 'nothing', made: 'yes', over: 'yes' }), undefined, 'USD'), []);
+  assert.ok(core.compare(said({ has: 'shares', size: '2.50%', written: 'yes' }), said({ has: 'shares', size: '2.5%', written: 'yes' }), 'USD').every((r) => r.same), '2.50% and 2.5% are the same');
+  const none = core.compare(said({ has: 'shares', written: 'yes' }), said({ has: 'shares', size: '1%', written: 'yes' }), 'USD').find((r) => r.what === 'How much');
+  assert.equal(none.ours, 'Not given', 'a gap is never zero');
+});
+test('an answer that could be read in two ways is refused, with what to change', () => {
+  for (const [o, why] of [[{ has: 'lots' }, /Choose one/], [{ has: 'shares', size: 'a few', written: 'yes' }, /percentage/], [{ has: 'shares', size: '1,50%', written: 'yes' }, /percentage/], [{ has: 'shares', size: '120%', written: 'yes' }, /percentage/], [{ has: 'money', amount: '25.5k', written: 'yes' }, /whole number/], [{ has: 'nothing', made: 'yes' }, /signed over/], [{ has: 'options' }, /in writing/]]) assert.match(core.readSays(o).wrong, why);
+  const half = core.readSays({ has: 'shares', size: '1%', made: 'yes' }, true);
+  assert.deepEqual(core.looseEnds(half.says, undefined, 'USD'), ['unsigned', 'assigned'], 'not sure is never turned into no');
+  assert.deepEqual(core.looseEnds(said({ has: 'unsure' }), undefined, 'USD'), ['what']);
+  assert.deepEqual(said({ has: 'nothing', size: '5%', cap: '100' }), { has: 'nothing' }, 'what no longer applies is dropped');
+});
+test('a promise to an earlier investor is remembered, and measured against the round that is open', () => {
+  const dana = said({ has: 'money', amount: '250,000', cap: '5,000,000', written: 'yes', rights: 'terms,invest' });
+  const at = (cap) => core.promises(dana, undefined, { cap, currency: 'USD' }).map((p) => p.words).join(' ');
+  assert.match(at(4_000_000), /Your cap is now \$4,000,000, and theirs is \$5,000,000/);
+  assert.match(at(12_000_000), /Check before you offer/);
+  assert.match(at(12_000_000), /Offer it to them before you close/);
+});

@@ -12,7 +12,7 @@ For accelerators, funds, networks and platforms. To ask all your companies the s
 | Its goals, and what happened to them | Drafts, comments and history |
 | What changed since you last looked | |
 
-The page is evidence that a founder chose to share. It is not an offer to invest. To show terms, a founder sends a [private link](../docs/raise.md#6-invite) to one named person.
+The page is evidence that a founder chose to share. It is not an offer to invest. To show terms, a founder sends a [private link](../docs/raise.md#7-invite) to one named person.
 
 Companies are listed by name. seed.vc does not score them, rank them or suggest any.
 

@@ -49,6 +49,16 @@ curl -X POST https://seed.vc/v1/ventures/VENTURE/versions \
 
 The answer is `202` with an approval id and an address. **Nothing has been published.** A person has to open that address and approve it. Ask how it went with `GET /v1/ventures/VENTURE/approvals/APPROVAL`.
 
+## Loose ends
+
+Read and write down who might own something in the company. Asking them, and showing investors, always wait for a person. [The addresses](https://seed.vc/docs/loose-ends#with-an-assistant)
+
+```
+curl -X POST https://seed.vc/v1/ventures/VENTURE/ends \
+  -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
+  -d '{"name": "Idris Cole", "role": "adviser", "has": "promise", "size": "0.5%", "written": "no"}'
+```
+
 ## Read a proof link
 
 A [proof link](https://seed.vc/docs/proof) needs no key. Add `.json` to its address and you get the numbers with their signed receipts, and the answers of the people who agreed to be on it.

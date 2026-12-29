@@ -16,5 +16,6 @@ export { describe, preview, today } from './preview.js';
 export { canonicalise, fingerprint, signReceipt, verifyReceipt } from './receipt.js';
 export { currencyOf, starter, templateFor } from './starter.js';
 export { ABOUT, RESULTS, TEMPLATES, isDay, validate } from './validate.js';
+export { A_ROLE, ASKED, type Asked, type EndRole, HAS, type Has, LOOSE, type Loose, type Promise_, RIGHTS, ROLES, type Right, SURE, type Says, type Side, type Size, compare, looseEnds, promises, readSays, readSize, sizeWords } from './ends.js';
 export { type Match, matchTerms, matchWords, type Written } from './match.js';
 export { type Kept, daysBetween, goalsKept } from './goals.js';
