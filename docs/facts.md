@@ -10,7 +10,7 @@ Every source is read when it is connected. After that, we read it again when som
 
 ## Stripe
 
-We ask for a key with custom permissions that can read charges and nothing else. Stripe also calls this a restricted key. A key with full access is refused.
+The founder connects their own Stripe account, and no money goes through seed.vc. We ask for a key that can read charges and nothing else. A link on the Evidence page opens Stripe's form with that one permission chosen. Stripe calls this a restricted key, and a key with full access is refused.
 
 | Fact | The rule |
 | --- | --- |

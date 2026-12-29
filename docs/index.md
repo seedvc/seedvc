@@ -1,6 +1,8 @@
 # Quickstart
 
-seed.vc has two halves. The product gives you one private page for your raise, which you keep current for the investors you invite. [Keep a raise live](../docs/raise.md) walks through it. Underneath is an open file format that anyone can use without an account, and this page starts there.
+seed.vc is free software for raising a first round. It helps founders show what is true, and helps investors check it and decide for themselves.
+
+It has two halves. The product gives you one private page for your raise, which you keep current for the investors you invite. [Keep a raise live](../docs/raise.md) walks through it. Underneath is an open file format that anyone can use without an account, and this page starts there.
 
 A seed file is one text file, `seed.yaml`, that describes your company and the money you are raising. You can write it by hand, use the [calculator](https://seed.vc/preview), or ask your assistant to draft it.
 
