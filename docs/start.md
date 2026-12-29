@@ -64,13 +64,15 @@ Your first reply has four things, and is short:
 3. The link: "Look at it here. Anyone with the link can open it, so do not pass it on."
 4. At most three questions, the most useful first: the terms, then what could go wrong, then whatever else is empty. Asking if you may add something internal does not count as one of them
 
-**The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, offer two or three and say what each one sells.
+**The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, that is normal. Show them two or three and what each one sells, using the sums in step 4 or the tool `seed_terms` on `https://seed.vc/mcp/open`. Do not choose one for them.
 
 **Customers.** If what you read says "live with nine customers", ask if all of them pay. Investors will.
 
 If they would rather not have it on seed.vc, delete it with `curl -X DELETE` at the address for changes.
 
 ## 4. Add the terms, at the same link
+
+**No cap yet?** Leave the whole `round` part out, and the page says that the terms are not set. The founder can keep it like that. On seed.vc they move the amount and the cap, and see what each one sells before they decide.
 
 Add this for a company in the UK. The money goes on top of the cap, so the share sold is the amount divided by the amount and the cap together.
 
@@ -126,7 +128,9 @@ The founder types `/mcp`, chooses `seedvc` and signs in. If the tools do not app
 - `draft_update` saves a change, and returns the page as it now looks.
 - `version_publish` asks to publish. You get an address. Give it to the founder.
 
-Once the page is right, one more question is worth asking: what will they do in the next six months, and by when? Add two or three as goals, with the days they gave you:
+Then ask who could confirm a sentence: somebody the founder worked with before, for the team, or a customer. Investors read about the team first, and they usually have to take it on trust. `confirmation_ask` prepares the email, and the founder approves it. If the person agrees, their answer can also go on a [proof link](https://seed.vc/docs/proof.md). This opens with [early access](https://seed.vc/early), so tell the founder to ask for that first.
+
+One more question is worth asking: what will they do in the next six months, and by when? Add two or three as goals, with the days they gave you:
 
 ```
 goals:
@@ -143,6 +147,6 @@ Anything that emails someone outside the team, such as inviting an investor or a
 
 ## Try it on a made-up raise
 
-One request opens a made-up raise on the real product, for a day: [the sandbox](../docs/sandbox.md).
+One request opens a made-up raise on the real product, for a day: [the sandbox](https://seed.vc/docs/sandbox.md).
 
 seed.vc does arithmetic and keeps records. It does not give legal or investment advice, and it does not find investors.

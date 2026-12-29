@@ -51,7 +51,7 @@ The answer is `202` with an approval id and an address. **Nothing has been publi
 
 ## Read a proof link
 
-A [proof link](https://seed.vc/docs/proof) needs no key. Add `.json` to its address and you get the numbers with their signed receipts.
+A [proof link](https://seed.vc/docs/proof) needs no key. Add `.json` to its address and you get the numbers with their signed receipts, and the answers of the people who agreed to be on it.
 
 ```
 curl https://seed.vc/p/PROOF.json

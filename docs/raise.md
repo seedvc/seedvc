@@ -24,15 +24,21 @@ Open **Evidence**, pick a part, and write one or two sentences. Investors see an
 
 Connect Stripe, GitHub or your website on the same screen. Numbers from a source get a full circle and a signed receipt. Nobody can edit one, including you. [How each number is measured](../docs/facts.md)
 
-Want to use a number somewhere else, such as a deck or an application form? Make a [proof link](https://seed.vc/docs/proof).
-
 ## 3. Ask someone who knows
 
 Most of an early company cannot be read from a source. So under **Evidence**, choose one of your sentences and ask a customer, an old colleague or your accountant if it is true.
 
-They get an email with a link to that one sentence. It names the company, and says that people thinking of investing will read their answer. It does not show your page or your terms. They can say yes or no, and take a yes back later. Investors then see a half circle, their name, how they know the company, the part of their address after the @, and if they have a stake.
+Start with the team. Many investors read about it first, and they usually have to take it on trust.
+
+The person gets an email with a link to that one sentence. It names the company, and says that people thinking of investing will read their answer. It does not show your page or your terms. They can say yes or no, and take a yes back later.
+
+They also answer two or three short questions. A customer says if they use it, if they pay, and since when. A past colleague says where and when you worked together, and what the job was.
+
+ Investors then see a half circle, their name, how they know the company, the part of their address after the @, and if they have a stake.
 
 If you change the sentence, the confirmation ends, because they agreed to the old words.
+
+Want to show it somewhere else, such as in a deck or an application form? If the person agrees, their answer can go on a [proof link](https://seed.vc/docs/proof), next to your numbers.
 
 ### Say what comes next
 

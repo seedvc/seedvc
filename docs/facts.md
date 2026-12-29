@@ -21,7 +21,7 @@ We ask for a key with custom permissions that can read charges and nothing else.
 
 Things to know:
 
-- It is money received, not monthly recurring revenue. A yearly payment counts in full on the day it is paid.
+- It is money received, not monthly recurring revenue. An invoice that nobody has paid, or that was cancelled, adds nothing. A yearly payment counts in full on the day it is paid.
 - If there were no payments, the page says zero in the currency of the raise.
 - Only the currency with the most revenue is counted. The receipt says when others were left out.
 - Sales tax and VAT are included if the customer paid them. Stripe's fees are not taken off.

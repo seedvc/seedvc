@@ -37,7 +37,7 @@ The first command writes a `seed.yaml` with placeholder terms. The second shows 
 - [Read a company's live page](https://seed.vc/docs/connect): for the same firms, when a founder says yes
 - [How ownership is worked out](../docs/ownership.md), with the words explained
 - [How each number is measured](../docs/facts.md)
-- [Proof links](https://seed.vc/docs/proof): a number from its source, for a deck, a form or an email
+- [Proof links](https://seed.vc/docs/proof): what others can confirm about you, for a deck, a form or an email
 - [All commands](../docs/commands.md)
 - [Check every change on GitHub](../docs/github.md)
 - [Use it with an AI assistant](../docs/agents.md)
