@@ -7481,6 +7481,7 @@ function preview(file, next) {
   const target = new Fraction(round.target);
   const none = (note) => ({ holders: null, tenThousand: null, headline, notes: [note] });
   if (t.mfn) return none("This SAFE takes the best terms you give a later investor, so its share cannot be worked out yet.");
+  if (!t.valuation_cap && !t.discount) return none("There is no price yet, so its share cannot be worked out.");
   if (!t.valuation_cap && !next) return none("A discount alone does not set a price. Add a next round to see what it would buy.");
   let nextShare = Fraction.zero;
   let pool = Fraction.zero;
@@ -7514,6 +7515,7 @@ function preview(file, next) {
     if (pool.cmp(Fraction.zero) > 0) holders.push({ who: "pool", label: "New option pool", share: pool });
   }
   holders.push({ who: "existing", label: "You and existing holders", share: existing });
+  if (round.template === "local-agreement") notes.push("Interest is not counted. If your agreement has any, investors get a little more.");
   if (existing.cmp(new Fraction(1, 2)) < 0) notes.push("You and existing holders would own less than half.");
   notes.push(next ? `Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.` : ASSUMPTION);
   return { holders, tenThousand: fresh.mul(new Fraction(1e4)).div(target), headline, notes };
@@ -7531,7 +7533,9 @@ function describe(file) {
 // src/core/validate.ts
 var TEMPLATES = {
   "us-post-money-safe": { name: "US post-money SAFE", country: "US", currency: "USD" },
-  "uk-advance-subscription": { name: "UK advance subscription", country: "GB", currency: "GBP" }
+  "uk-advance-subscription": { name: "UK advance subscription", country: "GB", currency: "GBP" },
+  // Any other agreement, in any country: whoever writes it decides what it is called. The sums need only the cap and the discount.
+  "local-agreement": { name: "An agreement written where the company is", country: "", currency: "" }
 };
 var MAX_MONEY = 1e12;
 var isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -7781,6 +7785,7 @@ function terms(c, r) {
     if (!("valuation_cap" in t) && !("discount" in t)) c.add(at, "This agreement has no price terms yet.", "Add a valuation_cap, a discount, or both.");
     if ("mfn" in t) c.add(`${at}.mfn`, "The UK template does not use mfn.", "Remove the line.");
   }
+  if (r.template === "local-agreement" && "mfn" in t) c.add(`${at}.mfn`, "Only the US template uses mfn.", "Remove the line.");
 }
 
 // src/core/diff.ts

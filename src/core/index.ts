@@ -14,6 +14,7 @@ export { PARTS_ASKED, type PagePart, TERMS_ASKED, agreement, drawPage, pageOf, p
 export { parse } from './parse.js';
 export { describe, preview, today } from './preview.js';
 export { canonicalise, fingerprint, signReceipt, verifyReceipt } from './receipt.js';
-export { starter } from './starter.js';
+export { currencyOf, starter, templateFor } from './starter.js';
 export { ABOUT, RESULTS, TEMPLATES, isDay, validate } from './validate.js';
+export { type Match, matchTerms, matchWords, type Written } from './match.js';
 export { type Kept, daysBetween, goalsKept } from './goals.js';

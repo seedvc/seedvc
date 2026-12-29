@@ -10,7 +10,7 @@ import { VERSION } from '../version.js';
 
 const HELP = `seed.vc ${VERSION}. The open file format behind a seed raise.
 
-  seed init [file]            Start a seed.yaml          --template us | uk, --name "Company"
+  seed init [file]            Start a seed.yaml          --template us | uk | other, --name "Company"
   seed validate [file]        Check it, with line numbers
   seed preview [file]         See who owns what          --next-valuation, --next-raise, --next-pool
   seed diff <before> <after>  Compare two versions
@@ -97,9 +97,9 @@ async function main(argv: string[]): Promise<void> {
 
   switch (command) {
     case 'init': {
-      const template = ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription' } as const)[(v.template ?? 'us').toLowerCase()]
+      const template = ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription', other: 'local-agreement' } as const)[(v.template ?? 'us').toLowerCase()]
         ?? (v.template && v.template in TEMPLATES ? (v.template as keyof typeof TEMPLATES) : undefined);
-      if (!template) throw new Stop('--template should be us or uk.', 2);
+      if (!template) throw new Stop('--template should be us, uk or other.', 2);
       const file = starter(template, v.name);
       if (path === '-') return process.stdout.write(file), undefined;
       if (existsSync(path)) throw new Stop(`${path} already exists, so nothing was written. Name a different file.`, 2);

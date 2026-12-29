@@ -1,4 +1,4 @@
-import { type NextRound, type Preview, type Problem, type SeedFile, TERMS_ASKED, agreement, diff, drawPage, money, pageOf, parse, parseDraft, preview, starter, toLink } from './core/index.js';
+import { type NextRound, type Preview, type Problem, type SeedFile, TERMS_ASKED, agreement, diff, drawPage, money, pageOf, parse, parseDraft, preview, starter, templateFor, toLink } from './core/index.js';
 
 /** Everything seed.vc can do is defined once, here. The command line and the agent server are both built from this list. */
 export interface Action {
@@ -47,13 +47,20 @@ export const actions: Action[] = [
     title: 'Work out what a raise sells',
     description: 'The quickest way to answer "what would we give up?". Give the amount to raise and the valuation cap, and it returns who owns what, exactly, with a seed.yaml to keep. Use only figures the person gave you. For earlier agreements, a discount or a later round, edit that file and use seed_preview.',
     input: schema({
-      country: { type: 'string', enum: ['US', 'GB'], description: 'US uses a post-money SAFE in dollars. GB uses an advance subscription with a pre-money cap in pounds.' },
+      country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Where the company is, in two letters. US uses a post-money SAFE in dollars. GB uses an advance subscription with a pre-money cap in pounds. Anywhere else, a lawyer there writes the agreement, so ask if the cap counts the new money and give valuation_basis.' },
       raise: amount('How much the company is raising, as a whole number.'),
       valuation_cap: amount('The valuation cap, as a whole number.'),
+      valuation_basis: { type: 'string', enum: ['pre-money', 'post-money'], description: 'Only for a company outside the US and the UK, where it is needed.' },
+      currency: { type: 'string', pattern: '^[A-Z]{3}$', maxLength: 3, description: 'Only for a company outside the US and the UK, if it is not the usual one there.' },
       company: { type: 'string', maxLength: 160, description: 'Company name, if you know it.' },
     }, ['country', 'raise', 'valuation_cap']),
     run: (i) => {
-      const text = starter(i.country === 'GB' ? 'uk-advance-subscription' : 'us-post-money-safe', (i.company as string) || undefined)
+      const country = String(i.country);
+      if (!/^[A-Z]{2}$/.test(country)) return { ok: false, text: 'country should be two capital letters, such as US, GB or DE.', data: {} };
+      const local = templateFor(country) === 'local-agreement';
+      if (local && !i.valuation_basis) return { ok: false, text: 'Ask if the cap is before this round\u2019s money (pre-money) or counts it (post-money), and give valuation_basis. It changes how much is sold.', data: {} };
+      const text = starter(templateFor(country), (i.company as string) || undefined, country)
+        .replace(/^( *valuation_basis: )pre-money.*$/m, (line, key: string) => (local ? `${key}${i.valuation_basis as string}` : line)).replace(/^( *currency: )\w+/m, (line, key: string) => (local && /^[A-Z]{3}$/.test(String(i.currency)) ? `${key}${i.currency as string}` : line))
         .replace(/^( *target: )\d+/m, `$1${i.raise as number}`).replace(/^( *valuation_cap: )\d+/m, `$1${i.valuation_cap as number}`);
       const r = parse(text);
       if (!r.ok) return invalid(r.problems, 'That');
@@ -65,9 +72,9 @@ export const actions: Action[] = [
   {
     name: 'seed_template',
     title: 'Start a seed file',
-    description: 'Returns a valid seed.yaml to start from. Use us-post-money-safe for a Delaware company and uk-advance-subscription for a UK company. The amounts are placeholders: replace them with what the person tells you, and never invent terms.',
+    description: 'Returns a valid seed.yaml to start from. Use us-post-money-safe for a Delaware company, uk-advance-subscription for a UK company and local-agreement anywhere else. The amounts are placeholders: replace them with what the person tells you, and never invent terms.',
     input: schema({
-      template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription'] },
+      template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription', 'local-agreement'] },
       company: { type: 'string', maxLength: 160, description: 'Company name.' },
     }, ['template']),
     run: (i) => {

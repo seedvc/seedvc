@@ -52,6 +52,8 @@ This is your word. Nobody checks it.
 
 Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
 
+There are three kinds of agreement: a post-money SAFE, a UK advance subscription, and **Another one** for everywhere else, such as a convertible loan. For that one, choose your currency and say if the cap counts this round's money. [What works where](https://seed.vc/docs/tools#where-it-works)
+
 Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier post-money SAFEs are filled in, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
 
 ## 5. Decide
@@ -71,6 +73,8 @@ An investor can ask to be told by email or in their own chat tool. You can have 
 **Overview** shows who has read which version, so you know who is up to date.
 
 ## 8. Close the round
+
+Before anybody signs, open **Connections** and type in the figures from the agreement. You see if they match the version your investor read. [How that works](https://seed.vc/docs/tools#your-terms-go-out)
 
 When money arrives, open **Investors** and record it: who, how much, and the day it arrived. The investor gets an email with one question. Is this right? They can say yes or no, and you cannot answer for them. seed.vc does not move the money or check your bank.
 

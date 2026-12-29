@@ -1,4 +1,4 @@
-export type TemplateId = 'us-post-money-safe' | 'uk-advance-subscription';
+export type TemplateId = 'us-post-money-safe' | 'uk-advance-subscription' | 'local-agreement';
 export type Basis = 'pre-money' | 'post-money';
 
 export interface Terms {

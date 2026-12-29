@@ -2,7 +2,7 @@ import { isMap, parseDocument } from 'yaml';
 import { dayWords, money } from './format.js';
 import { parse } from './parse.js';
 import { preview } from './preview.js';
-import { starter } from './starter.js';
+import { starter, templateFor } from './starter.js';
 import type { About, Parsed, SeedFile } from './types.js';
 
 /** The parts of a company an investor asks about, and the question that fills each one. */
@@ -15,8 +15,8 @@ export const PARTS_ASKED: { about: About; title: string; ask: string }[] = [
   { about: 'risk', title: 'What could go wrong', ask: 'What could stop this from working?' },
 ];
 /** Which part a number from a source belongs to. */
-const NUMBERS: Record<string, About> = { 'revenue.monthly': 'revenue', 'revenue.previous': 'revenue', 'revenue.largest_share': 'customers', 'customers.paying': 'customers', 'shipping.weeks': 'product', 'shipping.commits': 'product' };
-const NAMES: Record<string, string> = { stripe: 'Stripe', github: 'GitHub', website: 'your website', 'companies-house': 'Companies House' };
+const NUMBERS: Record<string, About> = { 'revenue.monthly': 'revenue', 'revenue.previous': 'revenue', 'revenue.largest_share': 'customers', 'customers.paying': 'customers', 'shipping.weeks': 'product', 'shipping.commits': 'product', 'npm.downloads': 'product', 'npm.downloads_before': 'product', 'pypi.downloads': 'product', 'pypi.downloads_before': 'product' };
+const NAMES: Record<string, string> = { stripe: 'Stripe', github: 'GitHub', npm: 'npm', pypi: 'PyPI', website: 'your website', 'companies-house': 'Companies House', sec: 'the SEC' };
 
 export interface PagePart { about?: About; title: string; ask: string; said: string[]; /** Sources that will fill this part once the founder connects them. */ waits: string[] }
 /** What a file says about the company, part by part, and which parts are still empty. */
@@ -39,8 +39,9 @@ export function pageOf(file: SeedFile): { parts: PagePart[]; missing: { about: A
 export function parseDraft(text: string): Parsed & { yaml: string; terms: boolean } {
   const doc = parseDocument(text);
   if (doc.errors.length || !isMap(doc.contents) || doc.has('round')) return { ...parse(text), yaml: text, terms: true };
-  const uk = doc.getIn(['venture', 'country']) === 'GB';
-  doc.set('round', parse(starter(uk ? 'uk-advance-subscription' : 'us-post-money-safe')).file!.round);
+  const at = doc.getIn(['venture', 'country']);
+  const country = typeof at === 'string' && /^[A-Z]{2}$/.test(at) ? at : 'US';
+  doc.set('round', parse(starter(templateFor(country), undefined, country)).file!.round);
   const yaml = doc.toString({ lineWidth: 0 });
   return { ...parse(yaml), yaml, terms: false };
 }
@@ -48,7 +49,7 @@ export const TERMS_ASKED = { title: 'The terms', ask: 'How much do you want to r
 /** What kind of agreement it is, in one line, because somebody has to agree to that too. */
 export function agreement(file: SeedFile): string {
   const { template, terms: t } = file.round;
-  const kind = template === 'us-post-money-safe' ? 'On a US post-money SAFE.' : `On a UK advance subscription.${t.longstop_months ? ` It turns into shares within ${t.longstop_months} months, even with no new round.` : ''}`;
+  const kind = template === 'us-post-money-safe' ? 'On a US post-money SAFE.' : `${template === 'local-agreement' ? 'The agreement is written where the company is. Interest is not counted.' : 'On a UK advance subscription.'}${t.longstop_months ? ` It turns into shares within ${t.longstop_months} months, even with no new round.` : ''}`;
   return `${kind}${t.discount ? ` ${t.discount}% discount.` : ''}${file.outstanding?.length ? '' : ' Assumes that nobody has invested before.'}`;
 }
 

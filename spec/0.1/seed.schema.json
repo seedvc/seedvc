@@ -68,7 +68,8 @@
         "template": {
           "enum": [
             "us-post-money-safe",
-            "uk-advance-subscription"
+            "uk-advance-subscription",
+            "local-agreement"
           ]
         },
         "currency": {
@@ -201,6 +202,27 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "local-agreement"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "properties": {
+                  "mfn": false
+                }
               }
             }
           }

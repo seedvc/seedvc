@@ -57,7 +57,7 @@ Tidewaiter is made up.
 
 | Field | Needed | What it is |
 | --- | --- | --- |
-| `template` | Yes | `us-post-money-safe` or `uk-advance-subscription` |
+| `template` | Yes | `us-post-money-safe`, `uk-advance-subscription` or `local-agreement` |
 | `currency` | Yes | Three letters, such as `USD` or `GBP` |
 | `target` | Yes | How much you are raising |
 | `minimum_ticket` | | The smallest investment you will take |
@@ -71,11 +71,13 @@ Tidewaiter is made up.
 | `valuation_basis` | `pre-money` or `post-money`. Needed with a cap |
 | `discount` | Percentage off the next round's price, 1 to 99 |
 | `mfn` | `true` if the investor gets the best terms you give later |
-| `longstop_months` | Months until it must turn into shares. UK only |
+| `longstop_months` | Months until it must turn into shares |
 
 **A US post-money SAFE takes one of three:** a cap, a discount, or `mfn`. That matches the official forms.
 
 **A UK advance subscription** takes a cap, a discount or both, and a `longstop_months` of 6 or less.
+
+**A local agreement** is for every other country, and for any other kind, such as a convertible loan. It can have a cap, a discount and a `longstop_months`, and all three can wait until they are agreed. It cannot use `mfn`. Interest is not in the format, so a tool that works out shares should say that it is left out.
 
 ## outstanding
 

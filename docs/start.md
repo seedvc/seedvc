@@ -26,7 +26,7 @@ Write a seed file. Save it where the founder will find it, and tell them where. 
 seed: "0.1"
 venture:
   name: Tidewaiter                # the name people know it by
-  country: GB                     # GB or US
+  country: GB                     # Two letters: where the company is registered
   website: https://tidewaiter.example
   summary: Checks customs entries for mistakes before they are sent.
 facts:
@@ -62,9 +62,11 @@ Your first reply has four things, and is short:
 1. One line on what you read, and that seed.vc holds this draft for three days behind a private link
 2. The drawing, in a code block, exactly as it came. Stop before "Still empty"
 3. The link: "Look at it here. Anyone with the link can open it, so do not pass it on."
-4. At most three questions, the most useful first: the terms, then what could go wrong, then whatever else is empty. Asking if you may add something internal does not count as one of them
+4. At most three questions, the most useful first: the terms, then what could go wrong, then a figure that can be read in two ways, then whatever else is empty. Asking if you may add something internal does not count as one of them
 
 **The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, that is normal. Show them two or three and what each one sells, using the sums in step 4 or the tool `seed_terms` on `https://seed.vc/mcp/open`. Do not choose one for them.
+
+**Outside the US.** Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. Everything else works in any country.
 
 **Customers.** If what you read says "live with nine customers", ask if all of them pay. Investors will.
 
@@ -101,7 +103,19 @@ outstanding:                      # only if someone has invested already
   - { amount: 250000, valuation_cap: 5000000, valuation_basis: post-money }
 ```
 
-The longstop means that the money turns into shares within six months, even with no new round. HMRC looks for that when an investor wants SEIS or EIS relief ([sources](https://seed.vc/guides/uk-and-us.md)). The [format](https://seed.vc/format.md) has everything else.
+Add this for a company anywhere else. Ask if the cap counts this round's money (`post-money`) or not (`pre-money`), and what currency they are raising in. If they say "valuation", ask if it is a cap or a fixed price, because this holds a cap. A convertible loan can also have a `discount` in percent and a `longstop_months`, so ask. If there is no cap, leave the cap and its basis out.
+
+```
+round:
+  template: local-agreement
+  currency: EUR
+  target: 400000
+  terms:
+    valuation_cap: 4000000
+    valuation_basis: pre-money
+```
+
+The UK longstop means that the money turns into shares within six months, even with no new round. HMRC looks for that when an investor wants SEIS or EIS relief ([sources](https://seed.vc/guides/uk-and-us.md)). The [format](https://seed.vc/format.md) has everything else.
 
 Send the file again with the `PUT` line you were given. The link stays the same, so the founder can refresh the page they have open. Then reply with:
 
@@ -112,6 +126,15 @@ Send the file again with the `PUT` line you were given. The link stays the same,
 5. One line about sending it
    - For the US: "You can publish it today. Sending it to investors opens for one company at a time, at https://seed.vc/early."
    - For the UK: "You can publish it today. Sending it to UK investors is not open yet, because a UK lawyer has to approve the wording they sign first."
+   - Anywhere else: "You can publish it today, and only your team sees it. Sending your terms opens for one company at a time, and today only to investors who live in the United States."
+
+**"Can I send it to my investor in another country?"** Not through seed.vc yet, because each country has its own law on who may be shown a raise. Do not suggest that they forward the draft link. What works today, in any country:
+
+- a [proof link](https://seed.vc/docs/proof.md) in their deck or email. It holds checked numbers, and no terms and nothing about the raise
+- the exact figures, on the Connections page, for the lawyer or notary who writes the agreement, and a check of what comes back
+- an accelerator or a fund that reads their evidence, once the founder says yes
+
+A lawyer there can say who they may show the raise to, and how.
 
 **If you cannot send a request,** use the tool `seed_page` on the open agent server at `https://seed.vc/mcp/open`. It needs no account and returns the same drawing. If you have no tools at all, print the file in a code block and ask the founder to paste it at `https://seed.vc/keep`.
 

@@ -4,6 +4,8 @@ import { parseCheck } from './check.js';
 export const TEMPLATES = {
   'us-post-money-safe': { name: 'US post-money SAFE', country: 'US', currency: 'USD' },
   'uk-advance-subscription': { name: 'UK advance subscription', country: 'GB', currency: 'GBP' },
+  // Any other agreement, in any country: whoever writes it decides what it is called. The sums need only the cap and the discount.
+  'local-agreement': { name: 'An agreement written where the company is', country: '', currency: '' },
 } as const;
 
 const MAX_MONEY = 1_000_000_000_000;
@@ -261,4 +263,5 @@ function terms(c: Checker, r: Obj): void {
     if (!('valuation_cap' in t) && !('discount' in t)) c.add(at, 'This agreement has no price terms yet.', 'Add a valuation_cap, a discount, or both.');
     if ('mfn' in t) c.add(`${at}.mfn`, 'The UK template does not use mfn.', 'Remove the line.');
   }
+  if (r.template === 'local-agreement' && 'mfn' in t) c.add(`${at}.mfn`, 'Only the US template uses mfn.', 'Remove the line.');
 }

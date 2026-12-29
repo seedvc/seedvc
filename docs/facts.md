@@ -43,6 +43,21 @@ To show the repository is yours, you add a small file called `.seedvc` with a co
 
 We count changes and never read the code. The person who makes a change can set its date, so treat this as a sign and not as evidence.
 
+## npm and PyPI
+
+For companies that publish a package for other developers. The numbers are public, so we ask for no key.
+
+| Fact | The rule |
+| --- | --- |
+| npm downloads `npm.downloads` | Downloads in the latest 30 days that npm has counted |
+| The 30 days before `npm.downloads_before` | The same measure, for the 30 days before |
+| PyPI downloads `pypi.downloads` | Downloads in the latest 30 days that PyPI Stats has counted, without known mirrors |
+| The 30 days before `pypi.downloads_before` | The same measure, for the 30 days before |
+
+The package has to say which public GitHub repository it is built from, and that repository has to hold the `.seedvc` file with your code. So nobody can show the downloads of a package that belongs to someone else.
+
+A download is not a person. One company's test machines can download a package thousands of times a day, and anyone can write a program that does. Look at the change from month to month, and ask who uses it.
+
 ## Website
 
 | Fact | The rule |
@@ -53,13 +68,25 @@ It shows control of the address on that day. It says nothing about what the site
 
 ## Companies House
 
-For UK companies only.
-
+For UK companies only. This one is built, and not switched on yet.
 | Fact | The rule |
 | --- | --- |
 | Company record `company.active` | The company number is on the public register, and its status is active |
+| Shares issued `filings.share_issues` | How many times the company has filed form SH01, which says that it issued shares. The receipt gives the latest day |
 
 It shows that the company exists. It does not show that the person asking works there.
+
+After a round, the second one shows that the new shares were filed. It does not show who got them, or how much they paid. If the company has never filed one, nothing is shown.
+
+## The SEC
+
+For US companies only. The founder gives the CIK, the number the SEC gives to a company when it first files.
+
+| Fact | The rule |
+| --- | --- |
+| Form D `filings.form_d` | How many Form D notices the company has filed. Changes to an earlier one are not counted. The receipt gives the latest day and the name it was filed under |
+
+Form D tells the SEC about a private raise, and it is due within 15 days of the first sale. The SEC does not check or approve it. The fact does not show that the person asking works at that company, so compare the name.
 
 ## Five states, and what they mean
 

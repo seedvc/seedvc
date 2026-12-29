@@ -43,6 +43,11 @@
     { "name": "a goal that was met with no day", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "met" }] }, "schema": false, "valid": false, "path": "goals.0.on" },
     { "name": "an open goal with the day it was met", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "on": "2027-03-12" }] }, "schema": false, "valid": false, "path": "goals.0.on" },
     { "name": "a goal by a day that does not exist", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-02-30" }] }, "schema": true, "valid": false, "path": "goals.0.by" },
-    { "name": "a goal with a result nobody knows", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "nearly" }] }, "schema": false, "valid": false, "path": "goals.0.result" }
+    { "name": "a goal with a result nobody knows", "base": "us", "patch": { "goals": [{ "id": "pilot", "goal": "Sign a third pilot", "by": "2027-03-31", "result": "nearly" }] }, "schema": false, "valid": false, "path": "goals.0.result" },
+    { "name": "an agreement written elsewhere, with a cap", "base": "uk", "patch": { "venture.country": "DE", "round.template": "local-agreement", "round.currency": "EUR" }, "schema": true, "valid": true },
+    { "name": "an agreement written elsewhere, with no price yet", "base": "uk", "patch": { "round.template": "local-agreement", "round.terms": {} }, "schema": true, "valid": true },
+    { "name": "an agreement written elsewhere, with a longer longstop", "base": "uk", "patch": { "round.template": "local-agreement", "round.terms.longstop_months": 24 }, "schema": true, "valid": true },
+    { "name": "an agreement written elsewhere, with mfn", "base": "uk", "patch": { "round.template": "local-agreement", "round.terms.mfn": true }, "schema": false, "valid": false, "path": "round.terms.mfn" },
+    { "name": "an agreement written elsewhere, with a cap and no basis", "base": "uk", "patch": { "round.template": "local-agreement", "round.terms.valuation_basis": null }, "schema": false, "valid": false, "path": "round.terms.valuation_basis" }
   ]
 }

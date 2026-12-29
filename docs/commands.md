@@ -4,7 +4,7 @@ Every command reads `seed.yaml` unless you name another file. Use `-` to read fr
 
 | Command | What it does |
 | --- | --- |
-| `seed init` | Writes a starting file. `--template us` or `uk`, `--name "Company"` |
+| `seed init` | Writes a starting file. `--template us`, `uk` or `other`, `--name "Company"` |
 | `seed validate` | Checks the file. Every problem has a line number and a fix |
 | `seed preview` | Shows who owns what |
 | `seed diff before.yaml after.yaml` | Compares two versions in plain English |
