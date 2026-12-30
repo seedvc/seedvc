@@ -1,0 +1,38 @@
+# Lists seed.vc on the MCP Registry when something in registry/ changes. GitHub vouches for this repository, so there is no key to keep.
+name: Registry
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['registry/**', '.github/workflows/registry.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: registry
+  cancel-in-progress: false
+jobs:
+  list:
+    if: github.repository == 'seedvc/seedvc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # The official tool, one exact version. If the file is ever not the one we expect, this stops.
+      - name: Get mcp-publisher 1.8.1
+        run: |
+          curl -fsSL -o /tmp/p.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  /tmp/p.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p.tar.gz -C /tmp mcp-publisher
+      - run: for f in open raise; do /tmp/mcp-publisher validate "registry/$f.json"; done
+      - run: /tmp/mcp-publisher login github-oidc
+      - name: Publish what is new
+        run: |
+          for f in open raise; do
+            name=$(jq -r .name "registry/$f.json"); version=$(jq -r .version "registry/$f.json")
+            if curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/$(jq -rn --arg n "$name" '$n|@uri')/versions/$version" > /dev/null 2>&1; then echo "::notice::$name $version is listed already"; continue; fi
+            out=$(/tmp/mcp-publisher publish "registry/$f.json" 2>&1) || { echo "::error::$name: $(echo "$out" | tail -n 3 | tr '\n' ' ')"; exit 1; }
+            echo "::notice::$name $version is listed"
+          done
+      - name: Say what npm has
+        run: echo "::notice::npm says $(npm view seed.vc version 2>&1 | grep -oE 'E404|^[0-9][0-9.a-z-]*$' | head -n 1 || true)"

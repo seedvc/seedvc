@@ -15,7 +15,7 @@ const OLDER = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const META = 'io.modelcontextprotocol/';
 const serverInfo = { name: 'seed.vc', title: 'seed.vc', version: VERSION };
 const instructions = 'Tools for seed.yaml, one file that describes a company and the money it is raising. '
-  + 'For a quick answer about terms, use seed_terms. To help a founder start, read what they already have, draft the file, and show it with seed_page. Ask only for what you cannot find. Use the figures the person gives you, and validate after every edit. '
+  + 'For a quick answer about terms, use seed_terms. To help a founder start, read what they already have, draft the file, and show it with seed_page. Ask only for what you cannot find. To find out who might own part of the company, ask about people who left, freelancers, advisers and earlier investors, and use seed_loose_ends. Use the figures the person gives you, and validate after every edit. '
   + 'Report percentages exactly as returned, with their notes. These tools do arithmetic. They do not give legal or investment advice, and they cannot send, sign or publish anything.';
 
 const tools = actions.map((a) => ({

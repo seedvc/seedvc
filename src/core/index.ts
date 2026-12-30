@@ -7,7 +7,7 @@ export type { CapTable } from './captable.js';
 export { capTableWords, readCapTable, unzip } from './captable.js';
 export { parseCheck, runCheck } from './check.js';
 export { diff } from './diff.js';
-export { dayWords, money, moneyShort } from './format.js';
+export { amounts, dayWords, money, moneyShort } from './format.js';
 export { Fraction } from './fraction.js';
 export { fromLink, toLink } from './link.js';
 export { PARTS_ASKED, type PagePart, TERMS_ASKED, agreement, drawPage, pageOf, parseDraft } from './page.js';

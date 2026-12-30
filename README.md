@@ -5,17 +5,22 @@ The open file format behind [seed.vc](https://seed.vc), and the tools that read 
 `seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. A fact is either read from a source or stated by a person, and a statement can say if it is about the team, the customers, the product, the market or what could go wrong. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
 
 ```
-$ npx seed.vc init
-$ npx seed.vc preview
+$ npx seed.vc
 
-  Your Company
-  Raising $500,000 at a $5 million post-money cap
+  Raising $750,000 at a $12.5 million post-money cap
 
-  New investors              10.00%
-  You and existing holders   90.00%
+  █████████████████████████████████████████████████████████████████████ ░░░░░
 
-  $10,000 buys 0.200%
+  █ You and existing holders      94%   was 92.5%
+  ░ New investors                  6%   was 7.5%
+
+    Raising        ‹     $750,000 ›
+  › Valuation cap  ‹  $12,500,000 ›
+
+  Left and right change it. Up and down move. S saves, Q leaves.
 ```
+
+It asks four questions and draws what your terms sell. `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
 
 It covers a US post-money SAFE and a UK advance subscription.
 
@@ -25,7 +30,7 @@ It covers a US post-money SAFE and a UK advance subscription.
 | --- | --- |
 | Terminal | `npx seed.vc preview`. [All commands](docs/commands.md) |
 | GitHub | A [check on every pull request](docs/github.md) that says what a change does to who owns what |
-| Claude, ChatGPT and others | An [open agent server](docs/agents.md) with no account, or the same six tools on your own computer. They only read and calculate |
+| Claude, ChatGPT and others | An [open agent server](docs/agents.md) with no account, or the same eight tools on your own computer. They only read and calculate |
 | Your own code | `import { parse, preview, diff } from 'seed.vc'` |
 
 ## The sums

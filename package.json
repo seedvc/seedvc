@@ -1,7 +1,8 @@
 {
   "name": "seed.vc",
-  "version": "0.4.0",
-  "description": "The open file format behind seed.vc. Check a raise, see who owns what, and compare versions.",
+  "version": "0.5.0",
+  "mcpName": "io.github.seedvc/open",
+  "description": "Set up a first raise in your terminal: see who owns what, find the loose ends, and send it to seed.vc.",
   "license": "Apache-2.0",
   "homepage": "https://seed.vc",
   "repository": {

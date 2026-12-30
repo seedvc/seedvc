@@ -1,4 +1,4 @@
-import { type Preview, type SeedFile, money, pageOf, parse, preview } from '../core/index.js';
+import { ASKED, type Asked, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview } from '../core/index.js';
 
 /**
  * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
@@ -61,11 +61,6 @@ const legend = (list: Share[], was?: Share[]): HTMLElement => el('dl', 'shares',
   return el('div', h.who, el('dt', '', h.label), el('dd', '', `${h.percent}%`, was && old !== h.percent ? el('span', 'was', old ? `was ${old}%` : 'new') : undefined));
 }));
 
-/** Sliders move in steps people would say out loud. */
-const LADDER: number[] = [];
-for (let p = 10_000; p < 100_000_000; p *= 10) for (const m of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]) LADDER.push(p * m);
-const steps = (from: number, to: number, own: number): number[] => [...new Set([...LADDER.filter((n) => n >= from && n <= to), own])].sort((a, b) => a - b);
-
 function ownership(file: SeedFile, next: { valuation: number; raise: number; pool: number } | undefined): HTMLElement {
   const { round } = file;
   const cap = round.terms.valuation_cap;
@@ -90,7 +85,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
   said.setAttribute('role', 'status');
   const dials: (() => void)[] = [];
   const dial = (name: string, start: number, from: number, to: number, set: (n: number) => void): HTMLElement => {
-    const list = steps(Math.min(from, start), Math.max(to, start), start);
+    const list = amounts(Math.min(from, start), Math.max(to, start), start);
     const range = el('input');
     Object.assign(range, { type: 'range', min: '0', max: String(list.length - 1), step: '1', value: String(list.indexOf(start)) });
     const shown = el('output', '', money(start, round.currency));
@@ -144,6 +139,30 @@ function facts(items: Fact[]): HTMLElement {
     el('span', 'quiet', f.state === 'claimed' ? 'Nobody has checked this' : [f.source, f.read_at ? when(f.read_at) : ''].filter(Boolean).join(', ')))));
 }
 
+interface Person { name?: string; role: string; state?: string; loose?: string[]; loose_ends?: string[]; different?: { what: string; ours?: string; theirs?: string; company?: string; person?: string }[]; company_says?: Says; untrusted_text?: { name: string; their_words?: string } }
+/** Who might own part of the company, and what is still open about each. Orange is only for what is open. */
+function people(list: Person[]): HTMLElement {
+  const small = (s: string): string => (s ? s[0]!.toLowerCase() + s.slice(1) : s);
+  const open = list.reduce((n, p) => n + (p.loose ?? p.loose_ends ?? []).length, 0);
+  const said = el('p', 'said');
+  said.setAttribute('role', 'status');
+  const talk = el('button', 'main', 'Help me settle these');
+  talk.addEventListener('click', async () => {
+    const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: 'Help me settle these loose ends. Start with the easiest one, and ask me one question at a time. Do not write to anybody yet.' } });
+    said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Ask your assistant to help you settle them.';
+  });
+  return el('section', 'people', el('p', 'headline', open ? `${open} loose ${open === 1 ? 'end' : 'ends'}` : 'No loose ends in what you gave'),
+    el('ul', '', ...list.map((p) => {
+      const name = p.untrusted_text?.name ?? p.name ?? '';
+      const who = name.split(' ')[0]!;
+      const apart = (p.different ?? []).map((d) => `${d.what}: you say ${small(d.ours ?? d.company ?? '')}, ${who} says ${small(d.theirs ?? d.person ?? '')}`);
+      const lines = [...apart, ...(p.loose ?? p.loose_ends ?? []).filter((x) => x !== LOOSE.different.team)];
+      return el('li', lines.length ? 'open' : '', el('p', 'who', el('strong', '', name), ' ', el('span', 'quiet', [Object.hasOwn(ROLES, p.role) ? ROLES[p.role as EndRole] : p.role, p.state && Object.hasOwn(ASKED, p.state) ? ASKED[p.state as Asked] : ''].filter(Boolean).join('. '))),
+        ...(lines.length ? lines.map((x) => el('p', 'end', x)) : [el('p', 'quiet', 'Nothing open')]), p.untrusted_text?.their_words ? el('p', 'quoted', `“${p.untrusted_text.their_words}”`) : undefined);
+    })),
+    open ? el('p', 'actions', talk) : undefined, said);
+}
+
 interface Line { state: string; words?: string; untrusted_text?: string; source?: string }
 interface Page { summary?: string | null; agreement?: string | null; parts: { title: string; about?: string; lines: Line[] }[]; missing: { title: string; ask: string }[] }
 /** The page so far: each part in one or two lines, the round as a bar, and at most two things to press. */
@@ -189,6 +208,7 @@ function draw(): void {
   if (answer.failed) parts.push(el('section', '', el('p', 'headline', 'Something needs fixing'), el('p', 'words', answer.text)));
   else if (d.status === 'needs_approval' && d.summary) parts.push(waitingFor(d));
   else if (Array.isArray(d.changes)) parts.push(change(d));
+  else if (Array.isArray(d.people) && d.people.length) parts.push(people(d.people as Person[]));
   else if (d.page && typeof d.company === 'string') parts.push(company(d.company, d.page as Page, Array.isArray(d.ownership) ? ORDER.flatMap((who) => (d.ownership as Share[]).filter((h) => h.who === who)).map((h) => ({ ...h, percent: String(Number(h.percent)) })) : undefined, String(d.round ?? ''), typeof d.url === 'string' ? d.url : undefined));
   else {
     const text = (typeof d.yaml === 'string' ? d.yaml : input.yaml) as string | undefined;
@@ -200,7 +220,7 @@ function draw(): void {
     if (Array.isArray(d.facts)) parts.push(facts(d.facts as Fact[]));
   }
   if (!parts.length) parts.push(el('p', 'words', answer.text));
-  root.replaceChildren(...parts.filter((x) => x !== undefined), el('p', 'foot', 'seed.vc does the sums. This is not advice.'));
+  root.replaceChildren(...parts.filter((x) => x !== undefined), el('p', 'foot', Array.isArray(d.people) ? 'A lawyer says what a signed paper needs to be. This is not advice.' : 'seed.vc does the sums. This is not advice.'));
   tellSize();
 }
 

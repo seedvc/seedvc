@@ -22,9 +22,10 @@ Leave any sign-in fields empty. Then ask in your own words:
 
 - "What do we give up if we raise $750,000 at a $12 million cap?"
 - "We already took $250,000 at a $5 million cap. Add that."
+- "Help me find the loose ends in who owns my company."
 - "Now show me what is left after a $4 million round at $20 million."
 
-In Claude, and in other apps that can show interactive tools, the answer comes with a picture of who owns what. Move the sliders, then press **Use these terms** to put the new figures in the chat.
+In Claude, and in other apps that can show interactive tools, the answer comes with a picture of who owns what. Move the sliders, then press **Use these terms** to put the new figures in the chat. Ask "who might own part of my company?" and you get the list of loose ends as a card too.
 
 In Claude Code:
 

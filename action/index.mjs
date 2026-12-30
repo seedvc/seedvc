@@ -7401,6 +7401,8 @@ function dayWords(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d}${d > 3 && d < 21 ? "th" : ["th", "st", "nd", "rd"][d % 10] ?? "th"} ${MONTHS[m - 1]} ${y}`;
 }
+var LADDER = [];
+for (let p = 1e4; p < 1e8; p *= 10) for (const m of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]) LADDER.push(p * m);
 
 // src/core/fraction.ts
 var Fraction = class _Fraction {

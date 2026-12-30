@@ -3,12 +3,17 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseDocument } from 'yaml';
 import { previewData, problemsText } from '../actions.js';
+import { Left, Screen } from './keys.js';
+import { head, lookOf, owners, page, paint as tint } from './look.js';
 import {
-  type NextRound, type Preview, type Receipt, type SeedFile, TEMPLATES, capTableWords, diff, money, parse, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
+  type NextRound, type Receipt, type SeedFile, TEMPLATES, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
 } from '../core/index.js';
 import { VERSION } from '../version.js';
 
-const HELP = `seed.vc ${VERSION}. The open file format behind a seed raise.
+const HELP = `  seed                        Start here. It asks, draws and saves
+  seed terms [file]           Move the raise and the cap with the arrow keys
+  seed ends                   Find loose ends: who might own part of this?
+  seed page [file]            Draw the whole company, the way an investor reads it
 
   seed init [file]            Start a seed.yaml          --template us | uk | other, --name "Company"
   seed validate [file]        Check it, with line numbers
@@ -19,10 +24,12 @@ const HELP = `seed.vc ${VERSION}. The open file format behind a seed raise.
   seed verify <receipt>       Check a signed receipt     --key <public key>
   seed mcp                    Run the local agent server
 
-  With an account, and a key in SEEDVC_KEY:
+  With an account:
+  seed login, seed logout     Sign in with your browser. Software can set SEEDVC_KEY instead
   seed pull [file]            Get the draft from seed.vc
   seed push [file]            Send it, and ask to publish  --note "Why it changed"
   seed status                 See what is published, read and waiting
+  seed ends push              Move the loose ends on this computer to seed.vc
 
   The file is seed.yaml unless you name another. Use - to read standard input.
   --json gives output for software. Docs: https://seed.vc/docs
@@ -32,10 +39,12 @@ class Stop extends Error {
   constructor(message: string, readonly code: 1 | 2, readonly data?: unknown) { super(message); }
 }
 const out = (s: string): void => { process.stdout.write(s + '\n'); };
-const colour = process.stdout.isTTY && !process.env.NO_COLOR;
-const paint = (code: string, s: string): string => (colour ? `\x1b[${code}m${s}\x1b[0m` : s);
-const bold = (s: string): string => paint('1', s);
-const dim = (s: string): string => paint('2', s);
+const look = lookOf(process.stdout, process.env);
+const bold = (s: string): string => tint(look, 'bold', s);
+const dim = (s: string): string => tint(look, 'soft', s);
+/** Only when a person is at both ends. A script or an assistant always gets plain text, and is never left waiting for a key. */
+const screen = (): Screen | undefined => (process.stdin.isTTY && process.stdout.isTTY && !process.env.CI && process.env.TERM !== 'dumb' ? new Screen(look) : undefined);
+const needsPerson = (instead: string): never => { throw new Stop(`This one needs a person at a terminal. ${instead}`, 2); };
 
 function text(path: string): string {
   try {
@@ -59,20 +68,9 @@ function whole(flag: string, v: string | undefined): number | undefined {
   return Number(v);
 }
 
-function draw(file: SeedFile, p: Preview): string {
-  const lines = ['', `  ${bold(file.venture.name)}`, `  ${p.headline}`, ''];
-  if (p.holders) {
-    const width = 48;
-    const marks = { new: ['█', '92'], earlier: ['▓', '33'], next: ['▒', '36'], pool: ['·', '35'], existing: ['░', '37'] } as const;
-    const sizes = p.holders.map((h) => Math.max(1, Math.round(h.share.toNumber() * width)));
-    sizes[sizes.length - 1]! += width - sizes.reduce((a, b) => a + b, 0);
-    lines.push('  ' + p.holders.map((h, i) => paint(marks[h.who][1], marks[h.who][0].repeat(Math.max(1, sizes[i]!)))).join(''), '');
-    const label = Math.max(...p.holders.map((h) => h.label.length));
-    for (const h of p.holders) lines.push(`  ${paint(marks[h.who][1], marks[h.who][0])} ${h.label.padEnd(label)}  ${h.share.percent().padStart(6)}%`);
-    lines.push('', `  ${money(10_000, file.round.currency)} buys ${p.tenThousand!.percent(3)}%`, '');
-  }
-  for (const n of p.notes) lines.push(`  ${dim(n)}`);
-  return lines.join('\n') + '\n';
+function draw(file: SeedFile, p: ReturnType<typeof preview>): string {
+  const lines = ['', bold(file.venture.name.replace(/\p{C}/gu, ' ')), p.headline, '', ...(p.holders ? [...owners(look, p), '', `${money(10_000, file.round.currency)} buys ${p.tenThousand!.percent(3)}%`, ''] : []), ...p.notes.map(dim)];
+  return `${lines.map((x) => (x ? `  ${x}` : '')).join('\n')}\n`;
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -92,7 +90,8 @@ async function main(argv: string[]): Promise<void> {
   const { values: v, positionals } = args;
   const [command, first, second] = positionals;
   if (v.version) return out(VERSION);
-  if (v.help || !command) return out(HELP);
+  if (!command && !v.help && !v.json) { const s = screen(); if (s) return (await import('./home.js')).home(s, 'seed.yaml'); }
+  if (v.help || !command) return out(`\n  ${head(look, VERSION)}\n\n${HELP}`);
   const path = first ?? 'seed.yaml';
 
   switch (command) {
@@ -106,6 +105,26 @@ async function main(argv: string[]): Promise<void> {
       writeFileSync(path, file, { flag: 'wx' });
       return out(v.json ? JSON.stringify({ created: path, template }) : `Created ${path} with placeholder terms. Edit it, then run: seed preview${first ? ` ${path}` : ''}`);
     }
+    case 'terms': {
+      const s = screen() ?? needsPerson('Use seed preview to see who owns what.');
+      load(path);
+      return (await import('./home.js')).adjust(s, path);
+    }
+    case 'page': {
+      const r = parseDraft(text(path));
+      if (!r.ok) throw new Stop(problemsText(r.problems), 1, { valid: false, problems: r.problems });
+      return out(['', ...page(look, r.file).map((x) => `  ${x}`), ''].join('\n'));
+    }
+    case 'ends': {
+      const home = await import('./home.js');
+      if (first === 'push') return out(await home.pushEnds());
+      if (first && first !== 'add') throw new Stop('Use: seed ends, seed ends add, or seed ends push', 2);
+      if (first === 'add' && !screen()) needsPerson('With an account, software can use POST /v1/ventures/VENTURE/ends.');
+      const list = await home.looseEnds(v.json ? undefined : screen(), 'seed.yaml', (lines) => { if (!v.json) out(lines.map((x) => (x ? `  ${x}` : '')).join('\n')); }, look, first === 'add');
+      return v.json ? out(JSON.stringify(list, null, 2)) : undefined;
+    }
+    case 'login': return (await import('./home.js')).signIn(screen() ?? needsPerson('Set SEEDVC_KEY instead. Make a key under Team and assistants.'));
+    case 'logout': return out(await (await import('./cloud.js')).signOut());
     case 'validate': {
       const file = load(path);
       return out(v.json ? JSON.stringify({ valid: true, problems: [] }) : `${file.venture.name}: ${path} is valid.`);
@@ -172,7 +191,8 @@ async function main(argv: string[]): Promise<void> {
 
 const argv = process.argv.slice(2);
 main(argv).catch((e: unknown) => {
-  const stop = e instanceof Stop ? e : undefined;
+  if (e instanceof Left) { process.stdout.write('\n'); process.exitCode = 130; return; }
+  const stop = e instanceof Stop ? e : (e as Error).name === 'CloudError' ? e as Stop : undefined;
   if (argv.includes('--json')) out(JSON.stringify(stop?.data ?? { error: (e as Error).message }));
   else process.stderr.write((e as Error).message + '\n');
   process.exitCode = stop?.code ?? 1;

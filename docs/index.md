@@ -15,21 +15,11 @@ Open the [calculator](https://seed.vc/preview). Change the target or the cap and
 You need Node 20 or later. There is nothing to install and no account.
 
 ```
-npx seed.vc init
-npx seed.vc preview
+npx seed.vc
 ```
 
-The first command writes a `seed.yaml` with placeholder terms. The second shows what those terms sell.
+It asks four questions, and draws what your terms sell. Move the cap with the arrow keys and watch who owns what. [Everything it can do](../docs/commands.md)
 
-```
-  Your Company
-  Raising $500,000 at a $5 million post-money cap
-
-  New investors              10.00%
-  You and existing holders   90.00%
-
-  $10,000 buys 0.200%
-```
 
 ## Next
 

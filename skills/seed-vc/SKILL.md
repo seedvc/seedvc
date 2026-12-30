@@ -1,6 +1,6 @@
 ---
 name: seed-vc
-description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE or UK advance subscription. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, or a seed.yaml file.
+description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE or UK advance subscription. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, who might own part of a start-up, or a seed.yaml file.
 ---
 
 # Drafting a seed file
@@ -41,6 +41,12 @@ facts:
 ```
 
 `about` is one of `team`, `customers`, `revenue`, `product`, `market` or `risk`. A statement is the founder's word, and is always shown as that. How much came in belongs to a source, not a statement. What is left after costs can be a statement about `revenue`. If the product runs on AI models, ask for it, because investors will.
+
+## Find the loose ends
+
+An investor's lawyer will ask who might own part of the company. Help the founder find out first. Ask, one at a time, about co-founders, people who left, freelancers and agencies, advisers, earlier investors and loans. For each: what do they have, is it signed, and did they make something the company uses?
+
+Then call `seed_loose_ends` with what you were told. Use `unsure` where the founder does not know, and never write "no" for them. Show what is open, the easiest to settle first. A lawyer says what a signed paper needs to be.
 
 ## Rules that catch people out
 

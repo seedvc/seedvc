@@ -17,7 +17,7 @@ const seed = (args, input) => {
 test('init, validate and preview work with no setup', () => {
   assert.equal(seed(['init', '--name', 'Acme, Inc.']).code, 0);
   assert.equal(seed(['validate']).out, 'Acme, Inc.: seed.yaml is valid.\n');
-  assert.match(seed(['preview']).out, /New investors\s+10\.00%/);
+  assert.match(seed(['preview']).out, /New investors\s+10%/);
 });
 test('init never overwrites a file', () => {
   const before = readFileSync(join(dir, 'seed.yaml'), 'utf8');
@@ -38,7 +38,7 @@ test('problems name the line and exit with 1', () => {
   assert.match(r.err, /Line 11\. .*Write 500000/);
 });
 test('a next round can be added', () => {
-  assert.match(seed(['preview', example('us'), '--next-valuation', '8000000', '--next-raise', '2000000', '--next-pool', '10']).out, /New option pool\s+10\.00%/);
+  assert.match(seed(['preview', example('us'), '--next-valuation', '8000000', '--next-raise', '2000000', '--next-pool', '10']).out, /New option pool\s+10%/);
   assert.equal(seed(['preview', example('us'), '--next-valuation', '8000000']).code, 2);
   assert.equal(seed(['preview', example('us'), '--next-valuation', '8m', '--next-raise', '1']).code, 2);
   assert.equal(seed(['preview', example('us'), '--next-valuation', '0', '--next-raise', '0']).code, 2);
