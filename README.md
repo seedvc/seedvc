@@ -22,7 +22,7 @@ $ npx seed.vc
 
 It asks four questions and draws what your terms sell. `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
 
-It covers a US post-money SAFE and a UK advance subscription.
+It covers a US post-money SAFE, a UK advance subscription, and any other agreement that has a cap or a discount, in any currency.
 
 ## Use it
 
