@@ -52,4 +52,6 @@ npm run check
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem to hello@seed.vc, not in a public issue.
 
-Apache 2.0. The hosted product at seed.vc gives a founder one private page for their raise, which they keep current for the investors they invite. It is separate and is not in this repository.
+Made by [David Reynolds](https://github.com/reynolds-uk). Free to use under the Apache 2.0 licence.
+
+The hosted product at seed.vc gives a founder one private page for their raise, which they keep current for the investors they invite. It is separate and is not in this repository.
