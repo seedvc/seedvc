@@ -61,7 +61,7 @@ jobs:
     steps:
       - name: Every main page answers
         run: |
-          for p in "" founders investors firms pricing connections agents preview loose-ends docs docs/commands docs/loose-ends docs/agents start.md llms.txt openapi.json security privacy terms sitemap.xml .well-known/security.txt; do
+          for p in "" founders investors firms pricing connections agents preview guides/loose-ends docs docs/commands docs/loose-ends docs/agents start.md llms.txt openapi.json security privacy terms sitemap.xml .well-known/security.txt; do
             code=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' -L "https://seed.vc/$p"); [ "$code" = 200 ] || { echo "::error::/$p answered $code"; bad=1; }
           done
           code=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' -L https://demo.seed.vc/try); [ "$code" = 200 ] || { echo "::error::the demo answered $code"; bad=1; }
