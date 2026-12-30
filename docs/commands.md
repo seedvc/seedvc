@@ -3,12 +3,11 @@
 Type `seed` and it starts. It asks four questions, draws what your terms sell, and saves a `seed.yaml`. Nothing leaves your computer until you sign in.
 
 ```
-  seed●vc                                                            seed.yaml
-  ────────────────────────────────────────────────────────────────────────────
+  seed●vc                                    seed.yaml
 
   Raising $750,000 at a $12.5 million post-money cap
 
-  █████████████████████████████████████████████████████████████████████ ░░░░░
+  ████████████████████████████████████████████████ ░░░
 
   █ You and existing holders      94%   was 92.5%
   ░ New investors                  6%   was 7.5%
@@ -16,7 +15,7 @@ Type `seed` and it starts. It asks four questions, draws what your terms sell, a
     Raising        ‹     $750,000 ›
   › Valuation cap  ‹  $12,500,000 ›
 
-  Left and right change it. Up and down move. S saves, Q leaves.
+  Left and right change it. S saves, Q leaves.
 ```
 
 From there you can write the parts that are still empty, [find loose ends](https://seed.vc/docs/loose-ends), open the file in the calculator, or sign in and send it.

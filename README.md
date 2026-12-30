@@ -9,7 +9,7 @@ $ npx seed.vc
 
   Raising $750,000 at a $12.5 million post-money cap
 
-  █████████████████████████████████████████████████████████████████████ ░░░░░
+  ████████████████████████████████████████████████ ░░░
 
   █ You and existing holders      94%   was 92.5%
   ░ New investors                  6%   was 7.5%
@@ -17,7 +17,7 @@ $ npx seed.vc
     Raising        ‹     $750,000 ›
   › Valuation cap  ‹  $12,500,000 ›
 
-  Left and right change it. Up and down move. S saves, Q leaves.
+  Left and right change it. S saves, Q leaves.
 ```
 
 It asks four questions and draws what your terms sell. `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
