@@ -18,7 +18,21 @@ Type `seed` and it starts. It asks four questions, draws what your terms sell, a
   Left and right change it. S saves, Q leaves.
 ```
 
-From there you can write the parts that are still empty, [find loose ends](https://seed.vc/docs/loose-ends), open the file in the calculator, or sign in and send it.
+You need [Node](https://nodejs.org) 20 or later. Try it without installing anything:
+
+```
+npx seed.vc
+```
+
+Or install it, and type `seed` from then on:
+
+```
+npm install -g seed.vc
+```
+
+Without installing, put `npx seed.vc` in place of `seed` in any command on this page.
+
+Once your terms are drawn, you can write the parts that are still empty, [find loose ends](https://seed.vc/docs/loose-ends), open the file in the calculator, or sign in and send it.
 
 ## The parts on their own
 
@@ -61,10 +75,6 @@ These talk to seed.vc. Everything else works offline and sends nothing.
 The terminal can prepare, and never publish, invite or approve. Those open in your browser, for you to read first. The sign-in is kept in your own settings folder, where only you can read it.
 
 Software without a person can use a key instead. Make one under **Team and assistants** in your venture, at the **Prepare** grade, and put it in `SEEDVC_KEY`. If someone else changed the draft, nothing is sent until you have seen it. A small file called `.seedvc.json` remembers which draft you have.
-
-## Without installing
-
-Run any of them without installing by putting `npx seed.vc` in place of `seed`.
 
 ## Look ahead to a priced round
 

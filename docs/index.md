@@ -20,7 +20,6 @@ npx seed.vc
 
 It asks four questions, and draws what your terms sell. Move the cap with the arrow keys and watch who owns what. [Everything it can do](../docs/commands.md)
 
-
 ## Next
 
 - **You are raising.** [Start with your assistant](https://seed.vc/docs/start), or read how to [keep a raise live](../docs/raise.md)

@@ -37,6 +37,8 @@ That the business is good, or that the money came from real customers. A founder
 seed verify receipt.json --key PUBLIC_KEY
 ```
 
+Without the command line tool, press Check the signature under any receipt, or follow the four steps below in any language that has Ed25519.
+
 The key is the signer's raw 32-byte Ed25519 public key in base64. If one digit has changed, the check fails.
 
 1. Remove `signature` from the receipt.
