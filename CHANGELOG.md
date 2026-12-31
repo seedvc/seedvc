@@ -1,5 +1,13 @@
 # Changelog
 
+## Everyone can ask, 31st December 2026
+
+Loose ends is the best place to start, and until now you had to wait for us before you could ask anybody.
+
+- **Ask people what they have, from your first day.** Up to five in 24 hours, in any country. You still read and approve each email, and they still answer before they see what you wrote
+- Your name has to be on your account page first, so that they know who wants to know
+- Asking more people opens with early access. So do links to investors and asking somebody to confirm a fact, as before
+
 ## Ready for the first founders, 31st December 2026
 
 We used the live site the way a new founder does, from the first email to the page an investor reads, and fixed what got in the way.

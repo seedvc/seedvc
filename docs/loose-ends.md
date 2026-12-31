@@ -26,6 +26,8 @@ Choose who to ask, read the email, and confirm that it is you. Each person gets 
 
 **They answer before they see what you wrote.** If they saw your answer first, it would be easy to press yes, and you would learn nothing.
 
+You can ask five people in 24 hours. The email has your name on it, so add yours on your account page first. To ask more people, or if a name in the email looks like a web address, ask for [early access](https://seed.vc/early).
+
 Before you ask, check what you wrote about them, because they will read it afterwards. If you are in a dispute with somebody, talk to a lawyer first.
 
 ## 3. See both answers
@@ -91,7 +93,7 @@ Without an account, it can use the tool `seed_loose_ends` on the [open server](.
 | `ends_add` | `POST /v1/ventures/VENTURE/ends` | Adds a person. Tells nobody |
 | `ends_change` | `PUT /v1/ventures/VENTURE/ends/PERSON` | Changes what the company says |
 | `ends_remove` | `DELETE /v1/ventures/VENTURE/ends/PERSON` | Takes a person off, and deletes both answers |
-| `ends_ask` | `POST /v1/ventures/VENTURE/ends/ask` | Asks you to approve the email |
+| `ends_ask` | `POST /v1/ventures/VENTURE/ends/ask` | Asks you to approve the email. Five people in 24 hours |
 | `ends_show` | `POST /v1/ventures/VENTURE/ends/show` | Asks you to approve what investors see |
 
 Saying that the other person is right is only for you, on seed.vc.

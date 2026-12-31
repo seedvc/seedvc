@@ -72,7 +72,7 @@ Your first reply is short, and has these things in this order. If you have not s
 
 A loan that is paid back, or a share that was only promised, does not go in this file, because nobody can work out what it is worth yet. Say that it is not in the picture. It is a loose end, and step 5 has a place for it.
 
-**Outside the US,** or if any investor they mention lives outside it. Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. Asking people by email opens with [early access](https://seed.vc/early). The page, the terms and the list of loose ends work in any country today.
+**Outside the US,** or if any investor they mention lives outside it. Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. The page, the terms and loose ends work in any country today.
 
 **Customers.** If what you read says "live with nine customers", ask if all of them pay. Investors will.
 
@@ -179,7 +179,7 @@ The founder types `/mcp`, chooses `seedvc` and signs in. If the tools do not app
 - `draft_update` saves a change, and returns the page as it now looks.
 - `version_publish` asks to publish. You get an address. Give it to the founder.
 
-Then help them find loose ends. Start with anyone they have already mentioned. Then ask, one at a time, about co-founders, people who left, freelancers and agencies, advisers, earlier investors and loans: what does each of them have, is it signed, and did they make something the company uses? `ends_add` writes each one down with what the founder told you, and tells nobody. If they do not know something, leave it out or use `unsure`. Never write "no" for them. Then show them what is open, the easiest to settle first. [What settles each one](https://seed.vc/guides/loose-ends.md) When the founder is ready, `ends_ask` prepares the email to those people, and the founder approves it. [How it works](https://seed.vc/docs/loose-ends.md)
+Then help them find loose ends. Start with anyone they have already mentioned. Then ask, one at a time, about co-founders, people who left, freelancers and agencies, advisers, earlier investors and loans: what does each of them have, is it signed, and did they make something the company uses? `ends_add` writes each one down with what the founder told you, and tells nobody. If they do not know something, leave it out or use `unsure`. Never write "no" for them. Then show them what is open, the easiest to settle first. [What settles each one](https://seed.vc/guides/loose-ends.md) When the founder is ready, `ends_ask` prepares the email to those people, and the founder approves it. That works today, for five people in 24 hours, and the founder needs a name on their account page first. [How it works](https://seed.vc/docs/loose-ends.md)
 
 Then ask who could confirm a sentence: somebody the founder worked with before, for the team, or a customer. Investors read about the team first, and they usually have to take it on trust. `confirmation_ask` prepares the email, and the founder approves it. If the person agrees, their answer can also go on a [proof link](https://seed.vc/docs/proof.md). This opens with [early access](https://seed.vc/early), so tell the founder to ask for that first.
 
@@ -198,7 +198,7 @@ Once investors have the page, they ask their questions on it. `questions_list` s
 
 Publishing, inviting, answering investors and approving always wait for a person, on seed.vc. Never open an approval address yourself. Never ask for a key, a password or a code in the chat. Stripe and GitHub are connected on the Evidence page, by the founder.
 
-Anything that emails someone outside the team, such as inviting an investor, asking a customer to confirm a fact or asking people what they own, opens with [early access](https://seed.vc/early). If you get a `403` with `early_access`, give the founder that address.
+Anything that emails someone outside the team, such as inviting an investor or asking a customer to confirm a fact, opens with [early access](https://seed.vc/early). Asking people about loose ends is open to everyone, for five people in 24 hours. If you get a `403` with `early_access`, give the founder that address.
 
 ## Try it on a made-up raise
 

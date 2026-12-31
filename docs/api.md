@@ -87,7 +87,7 @@ Errors look like this, and say how to fix the problem:
 | 403 | The grade is too low, a limit has been reached, or this opens with [early access](https://seed.vc/early). Then the answer has `early_access` |
 | 404 | It is not there, or you cannot open it |
 | 409 | Something changed since you read it |
-| 429 | Too many requests |
+| 429 | Too many requests, or a daily limit. The message says which |
 
 ## For a firm
 
