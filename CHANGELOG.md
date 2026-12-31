@@ -1,5 +1,16 @@
 # Changelog
 
+## Ready for the first founders, 31st December 2026
+
+We used the live site the way a new founder does, from the first email to the page an investor reads, and fixed what got in the way.
+
+- **Your name is asked for when you start.** Until now, people you asked or invited could see your email address in its place
+- **Loose ends are in your list of things to do from the first day**, and not only after you publish
+- The page for loose ends and the page for early access both say, before you type anything, what works now and what we open for one company at a time
+- If you ask people about loose ends and choose nobody, the page says so in plain words
+- An assistant is told when the terms are only the examples that every new page starts with, so it does not repeat them as yours
+- **The guide for assistants** says what to do when an assistant can only paste, how to read "$2 million at $8 million", and what to write when nobody knows which kind of cap it was
+
 ## Priced rounds, 31st December 2026
 
 Until now seed.vc only worked for money that turns into shares later. Now it also works when investors get new shares straight away, at a set price.

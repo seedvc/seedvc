@@ -57,7 +57,9 @@ If everything you used is public, or the founder gave it to you for this, send t
 curl -s https://seed.vc/v1/keep --data-binary @seed.yaml
 ```
 
-There is no account and no key, and nothing is published. You get back the page drawn in plain text, what is still empty, a private link for the founder, and a separate address for changes. The link cannot be used to change the draft, so keep the other one to yourself. If the file has a mistake, you get the line and the fix.
+There is no account and no key, and nothing is published. You get back the page drawn in plain text, what is still empty, a private link for the founder, and a separate address for changes. The link cannot be used to change the draft, though anyone who has it can delete the draft, so keep the other one to yourself. If the file has a mistake, you get the line and the fix.
+
+**If you cannot send a request,** paste the file at `https://seed.vc/keep` if you can use a browser. If you cannot, print it in a code block and ask the founder to paste it there. This way there is no address for changes. After a change, paste the whole file again. That makes a new link, so give the founder the new one, say that it replaces the old one, and ask them to press "Delete it now" on the old page. The tool `seed_page` on the open agent server at `https://seed.vc/mcp/open` needs no account and gives you the drawing and, once the terms are in, a link with the file inside it.
 
 Your first reply is short, and has these things in this order. If you have not sent it yet, your question takes the place of the link:
 
@@ -70,7 +72,7 @@ Your first reply is short, and has these things in this order. If you have not s
 
 A loan that is paid back, or a share that was only promised, does not go in this file, because nobody can work out what it is worth yet. Say that it is not in the picture. It is a loose end, and step 5 has a place for it.
 
-**Outside the US.** Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. Asking people by email opens with [early access](https://seed.vc/early). The page, the terms and the list of loose ends work in any country today.
+**Outside the US,** or if any investor they mention lives outside it. Say it now, in one line, so nobody finds out at the end: seed.vc can only send terms to investors who live in the US today. Asking people by email opens with [early access](https://seed.vc/early). The page, the terms and the list of loose ends work in any country today.
 
 **Customers.** If what you read says "live with nine customers", ask if all of them pay. Investors will.
 
@@ -119,7 +121,7 @@ round:
     valuation_basis: pre-money
 ```
 
-Use this one in any country if investors get new shares now, at a set price. The share sold is the amount divided by the amount and the valuation together. If they give the value after the money, take the money off first, and tell them. `new_pool` is new options for staff, in percent of the company after the round. Leave the line out if there is no new pool, and never choose one for them.
+Use this one in any country if investors get new shares now, at a set price. The share sold is the amount divided by the amount and the valuation together. If they only said "$2 million at $8 million", tell them that you took the $8 million as the value before the new money. If they give the value after the money, take the money off first, and tell them. The valuation covers everything signed earlier and the new pool, so both come out of what the founders own. Say so, because some term sheets differ. `new_pool` is new options for staff, in percent of the company after the round. Leave the line out if there is no new pool, and never choose one for them. If an investor asked for one, put it in, and say what the founders would own without it.
 
 ```
 round:
@@ -131,7 +133,7 @@ round:
     new_pool: 10
 ```
 
-If somebody has already invested, first ask if that money turns into shares. If it is simply paid back, or the founder does not know, leave it out and write it down as a loose end in step 5. If it does, write down the agreement as it was signed. Only the amount is always needed. Ask about the cap and if it counts that round's money, a `discount`, `interest` for one year if it is a loan, and `mfn: true` if they were promised the best later terms. Many UK agreements have no cap at all. Write those down with the amount alone, and tell the founder that the picture does not count them yet.
+If somebody has already invested, first ask if that money turns into shares. If it is simply paid back, or the founder does not know, leave it out and write it down as a loose end in step 5. If it does, write down the agreement as it was signed. Only the amount is always needed. Ask about the cap and if it counts that round's money, a `discount`, `interest` for one year if it is a loan, and `mfn: true` if they were promised the best later terms. If they do not know if the cap counts that round's money, ask them to look at the agreement. Until they have, write down the amount alone, and say that the cap is missing, so their share may be larger. Many UK agreements have no cap at all. Write those down with the amount alone, and tell the founder that the picture does not count them yet.
 
 ```
 outstanding:
@@ -152,7 +154,7 @@ Send the file again with the `PUT` line you were given. The link stays the same,
 3. What is still empty. It can wait
 4. "If it is right, enter your email on that page to keep it. It becomes your private draft."
 5. One line about sending it
-   - For the US: "You can publish it today, and only your team sees it. Sending it to investors opens for one company at a time, at https://seed.vc/early."
+   - For the US: "You can publish it today, and only your team sees it. Sending it to investors who live in the US opens for one company at a time, at https://seed.vc/early."
    - For the UK: "You can publish it today, and only your team sees it. Sending it to UK investors is not open yet, because a UK lawyer has to approve the wording they sign first."
    - Anywhere else: "You can publish it today, and only your team sees it. Sending your terms opens for one company at a time, and today only to investors who live in the United States."
 
@@ -163,8 +165,6 @@ Send the file again with the `PUT` line you were given. The link stays the same,
 - an accelerator or a fund that reads their evidence, once the founder says yes
 
 A lawyer there can say who they may show the raise to, and how.
-
-**If you cannot send a request,** use the tool `seed_page` on the open agent server at `https://seed.vc/mcp/open`. It needs no account and returns the same drawing. If you have no tools at all, print the file in a code block and ask the founder to paste it at `https://seed.vc/keep`.
 
 ## 5. After they keep it
 
