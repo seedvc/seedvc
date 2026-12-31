@@ -9,9 +9,21 @@ export const currencyOf = (country: string): string => OWN[country] ?? (EURO.inc
 export const templateFor = (country: string): TemplateId => (country === 'US' ? 'us-post-money-safe' : country === 'GB' ? 'uk-advance-subscription' : 'local-agreement');
 
 /** A valid file to start from, with the choices explained beside them. */
-export function starter(template: TemplateId, name = 'Your Company', country = 'DE'): string {
+export function starter(template: TemplateId, name = 'Your Company', country = template === 'priced-round' ? 'US' : 'DE'): string {
   const n = JSON.stringify(name);
   const scale = scaleOf(currencyOf(country));
+  if (template === 'priced-round') return `seed: "0.1"
+venture:
+  name: ${n}
+  country: ${country}
+round:
+  template: priced-round
+  currency: ${currencyOf(country)}
+  target: ${2_000_000 * scale}
+  terms:
+    pre_money_valuation: ${8_000_000 * scale}  # the whole company, before this money
+    new_pool: 10                  # new options for staff, in percent of the company after the round
+`;
   if (template === 'local-agreement') return `seed: "0.1"
 venture:
   name: ${n}

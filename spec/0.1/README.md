@@ -57,7 +57,7 @@ Tidewaiter is made up.
 
 | Field | Needed | What it is |
 | --- | --- | --- |
-| `template` | Yes | `us-post-money-safe`, `uk-advance-subscription` or `local-agreement` |
+| `template` | Yes | `us-post-money-safe`, `uk-advance-subscription`, `local-agreement` or `priced-round` |
 | `currency` | Yes | Three letters, such as `USD` or `GBP` |
 | `target` | Yes | How much you are raising |
 | `minimum_ticket` | | The smallest investment you will take |
@@ -73,12 +73,28 @@ Tidewaiter is made up.
 | `mfn` | `true` if the investor gets the best terms you give later |
 | `longstop_months` | Months from signing to the last day in the agreement. In the UK that is when it turns into shares. Elsewhere the agreement says what happens |
 | `interest` | Percentage for one year, such as `8` or `4.5`, for a loan. Four decimals at most |
+| `pre_money_valuation` | Only for a priced round. What the whole company is worth before this round's money |
+| `new_pool` | Only for a priced round. New options for staff created in it, as a percentage of the company after the round, such as `10` or `7.5`. Leave out options that were set aside before |
 
 **A US post-money SAFE takes one of three:** a cap, a discount, or `mfn`. That matches the official forms.
 
 **A UK advance subscription** takes a `longstop_months` of 6 or less. It can have a cap, a discount, both or neither. With neither, it turns into shares at the next round's price.
 
 **A local agreement** is for every other country, and for any other kind, such as a convertible loan. It can use every field above, and all of them can wait until they are agreed. Interest is written down and never turned into a share, because agreements differ on what becomes of it. A tool that works out shares has to say that it is left out.
+
+**A priced round** is for new shares that investors get now, at a set price. It works in any country. It needs a `pre_money_valuation`, can have a `new_pool`, and takes none of the other fields. If a term sheet gives the value after the money, take the money off first.
+
+```yaml
+round:
+  template: priced-round
+  currency: USD
+  target: 2000000
+  terms:
+    pre_money_valuation: 8000000
+    new_pool: 10
+```
+
+The new investors get the target divided by the valuation and the target together. Every agreement under `outstanding` turns into shares in this round. The valuation covers those shares and the new pool. A tool that shows shares has to say so, because some term sheets differ. What comes with the shares, such as who is paid first if the company is sold, is not in the format.
 
 ## outstanding
 
@@ -135,10 +151,11 @@ A check can use `>=`, `<=`, `==`, `>`, `<` and `and`. Nothing in it is ever run 
 - [JSON Schema](https://seed.vc/schema/0.1/seed.json) for the structure
 - [Conformance cases](https://seed.vc/schema/0.1/conformance.json): files that should pass or fail, for testing your own reader
 
-The schema cannot express five rules, so check them yourself: a day must exist in the calendar, a check may only use a metric that a fact in the file reads, ids must be unique within their list, interest has four decimals at most, and YAML shortcuts are refused.
+The schema cannot express five rules, so check them yourself: a day must exist in the calendar, a check may only use a metric that a fact in the file reads, ids must be unique within their list, interest and a new pool have four decimals at most, and YAML shortcuts are refused.
 
 ## Changes to the format
 
 Format 0.1 can still gain fields. A file that is valid today stays valid and keeps its meaning. Anything that would break that gets a new version number, and is open for comment for 14 days first.
 
+- **31st December 2026.** `priced-round` was added, with `pre_money_valuation` and `new_pool`.
 - **31st December 2026.** `interest` was added, for loans. An earlier agreement can have a pre-money cap, a discount, `mfn`, `interest`, or only an amount. A UK advance subscription can have neither a cap nor a discount. `mfn` works for an agreement written elsewhere.

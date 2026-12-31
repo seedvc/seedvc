@@ -19,6 +19,8 @@ Today only investors in the US can be sent a page, one company at a time, with [
 | | Companies House told, with form SH01 | [Within one month](https://www.gov.uk/government/publications/life-of-a-company-event-driven-filings/life-of-a-company-part-2-event-driven-filings) of issuing the shares |
 | | Tax relief form sent to HMRC, if you offered SEIS or EIS | For SEIS, [once you have traded for four months or spent 70% of the money](https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme) |
 | | Certificates sent to investors | After HMRC sends them to you. Investors [need one before they can claim](https://www.gov.uk/guidance/venture-capital-schemes-tax-relief-for-investors) |
+| A priced round | Every investor has a signed copy, and shares issued | We give no day for issuing them. Your agreement says when |
+| | What has to be filed | The same as above for a company in the US or the UK, counted from the same days. Anywhere else, the same as the line below |
 | Another agreement | Every investor has a signed copy, and whatever has to be filed where the company is registered | Ask your lawyer or notary. Where we have read an official page, [we link to it](https://seed.vc/docs/where) |
 
 A day appears only where an official rule gives one. It is worked out from the day you say each agreement was signed. If we do not have that day for every investor, we give no day, because the missing one could be the first. An investor sees the last day in their own agreement, and never when somebody else signed.

@@ -13,7 +13,7 @@ import { VERSION } from '../version.js';
 
 const HELP = `  seed                        Start here. One window for the whole raise
   seed next                   What to do next, and the command for it
-  seed terms [file]           Move the raise and the cap with the arrow keys
+  seed terms [file]           Move the raise and the price with the arrow keys
   seed ends                   Find loose ends: who might own part of this?
   seed page [file]            Draw the whole company, the way an investor reads it
   seed write [part] [words]   Write a part that is still empty, such as: seed write team "..."
@@ -106,9 +106,9 @@ async function main(argv: string[]): Promise<void> {
     case 'init': {
       const country = v.country ? (await import('./home.js')).countryNamed(v.country) : undefined;
       if (v.country && !country) throw new Stop('--country should be two letters, such as DE or IN.', 2);
-      const template = country && !v.template ? templateFor(country) : ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription', other: 'local-agreement' } as const)[(v.template ?? 'us').toLowerCase()]
+      const template = country && !v.template ? templateFor(country) : ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription', other: 'local-agreement', priced: 'priced-round' } as const)[(v.template ?? 'us').toLowerCase()]
         ?? (v.template && v.template in TEMPLATES ? (v.template as keyof typeof TEMPLATES) : undefined);
-      if (!template) throw new Stop('--template should be us, uk or other.', 2);
+      if (!template) throw new Stop('--template should be us, uk, other or priced.', 2);
       const file = starter(template, v.name, country);
       if (path === '-') return process.stdout.write(file), undefined;
       if (existsSync(path)) throw new Stop(`${path} already exists, so nothing was written. Name a different file.`, 2);

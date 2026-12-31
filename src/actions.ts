@@ -47,23 +47,30 @@ export const actions: Action[] = [
   {
     name: 'seed_terms',
     title: 'Work out what a raise sells',
-    description: 'The quickest way to answer "what would we give up?". Give the amount to raise and the valuation cap, and it returns who owns what, exactly, with a seed.yaml to keep. Use only figures the person gave you. For earlier agreements, a discount or a later round, edit that file and use seed_preview.',
+    description: 'The quickest way to answer "what would we give up?". Give the amount to raise and either the valuation cap, or the pre-money valuation if investors get shares now at a set price (a priced round), and it returns who owns what, exactly, with a seed.yaml to keep. Use only figures the person gave you. For earlier agreements, a discount or a later round, edit that file and use seed_preview.',
     input: schema({
       country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Where the company is, in two letters. US uses a post-money SAFE in dollars. GB uses an advance subscription with a pre-money cap in pounds. Anywhere else, a lawyer there writes the agreement, so ask if the cap counts the new money and give valuation_basis.' },
       raise: amount('How much the company is raising, as a whole number.'),
-      valuation_cap: amount('The valuation cap, as a whole number.'),
-      valuation_basis: { type: 'string', enum: ['pre-money', 'post-money'], description: 'Only for a company outside the US and the UK, where it is needed.' },
-      currency: { type: 'string', pattern: '^[A-Z]{3}$', maxLength: 3, description: 'Only for a company outside the US and the UK, if it is not the usual one there.' },
+      valuation_cap: amount('The valuation cap, as a whole number. Leave it out for a priced round.'),
+      pre_money_valuation: amount('Only for a priced round, where new shares are sold now: what the whole company is worth before this money. If the person said "valuation", ask if it is a cap or a set price, and if it counts the new money.'),
+      new_pool: { type: 'number', minimum: 0, maximum: 99, description: 'Only for a priced round: new options for staff created in it, as a percentage of the company after the round. Leave out options that were set aside before.' },
+      valuation_basis: { type: 'string', enum: ['pre-money', 'post-money'], description: 'Only with a cap, for a company outside the US and the UK, where it is needed.' },
+      currency: { type: 'string', pattern: '^[A-Z]{3}$', maxLength: 3, description: 'Only for a company outside the US and the UK, if it is not the usual one there. Also for a priced round anywhere.' },
       company: { type: 'string', maxLength: 160, description: 'Company name, if you know it.' },
-    }, ['country', 'raise', 'valuation_cap']),
+    }, ['country', 'raise']),
     run: (i) => {
       const country = String(i.country);
       if (!/^[A-Z]{2}$/.test(country)) return { ok: false, text: 'country should be two capital letters, such as US, GB or DE.', data: {} };
-      const local = templateFor(country) === 'local-agreement';
+      const now = i.pre_money_valuation !== undefined;
+      if (now === (i.valuation_cap !== undefined)) return { ok: false, text: 'Give one price: valuation_cap if the money turns into shares later, or pre_money_valuation if investors get new shares now. If you do not know which, ask.', data: {} };
+      if (!now && i.new_pool) return { ok: false, text: 'new_pool is only for a priced round. For a cap, use seed_preview with next_pool to see a later round.', data: {} };
+      const local = !now && templateFor(country) === 'local-agreement';
       if (local && !i.valuation_basis) return { ok: false, text: 'Ask if the cap is before this round\u2019s money (pre-money) or counts it (post-money), and give valuation_basis. It changes how much is sold.', data: {} };
-      const text = starter(templateFor(country), (i.company as string) || undefined, country)
-        .replace(/^( *valuation_basis: )pre-money.*$/m, (line, key: string) => (local ? `${key}${i.valuation_basis as string}` : line)).replace(/^( *currency: )\w+/m, (line, key: string) => (local && /^[A-Z]{3}$/.test(String(i.currency)) ? `${key}${i.currency as string}` : line))
-        .replace(/^( *target: )\d+/m, `$1${i.raise as number}`).replace(/^( *valuation_cap: )\d+/m, `$1${i.valuation_cap as number}`);
+      const money_ = (now || local) && /^[A-Z]{3}$/.test(String(i.currency));
+      const text = starter(now ? 'priced-round' : templateFor(country), (i.company as string) || undefined, country)
+        .replace(/^( *valuation_basis: )pre-money.*$/m, (line, key: string) => (local ? `${key}${i.valuation_basis as string}` : line)).replace(/^( *currency: )\w+/m, (line, key: string) => (money_ ? `${key}${i.currency as string}` : line))
+        .replace(/^( *target: )\d+/m, `$1${i.raise as number}`).replace(/^( *(?:valuation_cap|pre_money_valuation): )\d+/m, `$1${(i.valuation_cap ?? i.pre_money_valuation) as number}`)
+        .replace(/^ *new_pool: \d+(.*)\n/m, (_, words: string) => (i.new_pool ? `    new_pool: ${i.new_pool as number}${words}\n` : ''));
       const r = parse(text);
       if (!r.ok) return invalid(r.problems, 'That');
       const p = preview(r.file);
@@ -76,11 +83,11 @@ export const actions: Action[] = [
   {
     name: 'seed_template',
     title: 'Start a seed file',
-    description: 'Returns a valid seed.yaml to start from. Use us-post-money-safe for a Delaware company, uk-advance-subscription for a UK company and local-agreement anywhere else. The amounts are placeholders: replace them with what the person tells you, and never invent terms.',
+    description: 'Returns a valid seed.yaml to start from. Use us-post-money-safe for a Delaware company, uk-advance-subscription for a UK company and local-agreement anywhere else. Use priced-round in any country when investors get new shares now at a set price. The amounts are placeholders: replace them with what the person tells you, and never invent terms.',
     input: schema({
-      template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription', 'local-agreement'] },
+      template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription', 'local-agreement', 'priced-round'] },
       company: { type: 'string', maxLength: 160, description: 'Company name.' },
-      country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Only for local-agreement: where the company is, in two capital letters. It sets the usual currency, and placeholders that make sense in it.' },
+      country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Only for local-agreement and priced-round: where the company is, in two capital letters. It sets the usual currency, and placeholders that make sense in it.' },
     }, ['template']),
     run: (i) => {
       const text = starter(i.template as SeedFile['round']['template'], (i.company as string) || undefined, /^[A-Z]{2}$/.test(String(i.country)) ? String(i.country) : undefined);
@@ -226,6 +233,7 @@ export function badInput(action: Action, input: unknown): string | undefined {
     if (!rule) return `"${key}" is not an argument of ${action.name}. Use: ${Object.keys(properties).join(', ')}.`;
     if (rule.type === 'string' && typeof v !== 'string') return `"${key}" should be text.`;
     if (rule.type === 'boolean' && typeof v !== 'boolean') return `"${key}" should be true or false.`;
+    if (rule.type === 'number' && !(typeof v === 'number' && Number.isFinite(v))) return `"${key}" should be a number.`;
     if (rule.type === 'integer' && !Number.isInteger(v)) return `"${key}" should be a whole number.`;
     if (rule.enum && !rule.enum.includes(v as string)) return `"${key}" should be one of: ${rule.enum.join(', ')}.`;
     if (rule.maxLength && (v as string).length > rule.maxLength) return `"${key}" is too long.`;

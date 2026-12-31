@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
-import { type EndRole, SYMBOL, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, readSays, scaleOf, starter } from '../core/index.js';
+import { type EndRole, SYMBOL, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, priceOf, readSays, scaleOf, starter } from '../core/index.js';
 import { problemsText } from '../actions.js';
 import { Back, Left, type Screen, quoted } from './keys.js';
 import { head, link as openIt, paint, safe, terms, wrap } from './look.js';
@@ -12,22 +12,23 @@ export const LIST = 'loose-ends.json';
 export interface Dial { file: SeedFile; row: 0 | 1 }
 /** One key, and what it does to the figures. The cap has no row if the agreement has no cap. */
 export function turn(d: Dial, key: string, big = false): Dial {
-  const cap = d.file.round.terms.valuation_cap;
-  if (key === 'up' || key === 'down') return cap ? { ...d, row: d.row ? 0 : 1 } : d;
+  const price = priceOf(d.file.round.terms);
+  if (key === 'up' || key === 'down') return price ? { ...d, row: d.row ? 0 : 1 } : d;
   if (key !== 'left' && key !== 'right') return d;
   const file = structuredClone(d.file);
-  const now = d.row ? cap! : d.file.round.target;
+  const now = d.row ? price!.amount : d.file.round.target;
   const x = scaleOf(d.file.round.currency);
   const list = d.row ? amounts(Math.min(1_000_000 * x, now), Math.max(50_000_000 * x, now), now) : amounts(Math.min(50_000 * x, now), Math.max(5_000_000 * x, now), now);
   const to = list[Math.max(0, Math.min(list.length - 1, list.indexOf(now) + (key === 'left' ? -1 : 1) * (big ? 4 : 1)))]!;
-  if (d.row) file.round.terms.valuation_cap = to; else file.round.target = to;
+  if (d.row) file.round.terms[price!.key] = to; else file.round.target = to;
   return { ...d, file };
 }
 /** Only the two figures change. Notes and order in the file stay as they are. */
 export function written(text: string, file: SeedFile): string {
   const doc = parseDocument(text, { logLevel: 'error' });
   doc.setIn(['round', 'target'], file.round.target);
-  if (file.round.terms.valuation_cap) doc.setIn(['round', 'terms', 'valuation_cap'], file.round.terms.valuation_cap);
+  const price = priceOf(file.round.terms);
+  if (price) doc.setIn(['round', 'terms', price.key], price.amount);
   return doc.toString({ lineWidth: 0 });
 }
 /** An amount the way people type it. */
@@ -55,12 +56,14 @@ export async function adjust(s: Screen, path: string): Promise<void> {
   const r = parse(text);
   if (!r.ok) { s.say('', paint(l, 'orange', `${path} needs fixing first.`), ...problemsText(r.problems).split('\n')); return; }
   const first = preview(r.file);
-  let d: Dial = { file: r.file, row: r.file.round.terms.valuation_cap ? 1 : 0 };
+  let d: Dial = { file: r.file, row: priceOf(r.file.round.terms) ? 1 : 0 };
   let typed = ''; let wrong = '';
   const show = (keys = true): void => {
     const { round } = d.file;
-    const line = (n: 0 | 1, name: string, v: number): string => `${d.row === n ? paint(l, 'green', '›') : ' '} ${name.padEnd(15)}${d.row === n && typed ? `${paint(l, 'green', '›')} ${paint(l, 'bold', typed)}\x1b[7m \x1b[27m` : `${paint(l, d.row === n ? 'green' : 'soft', '‹')} ${paint(l, 'bold', money(v, round.currency).padStart(12))} ${paint(l, d.row === n ? 'green' : 'soft', '›')}`}`;
-    s.draw([...terms(l, d.file, first), '', line(0, 'Raising', round.target), ...(round.terms.valuation_cap ? [line(1, 'Valuation cap', round.terms.valuation_cap)] : []),
+    const price = priceOf(round.terms);
+    const wide = Math.max(15, (price?.name.length ?? 0) + 1);
+    const line = (n: 0 | 1, name: string, v: number): string => `${d.row === n ? paint(l, 'green', '›') : ' '} ${name.padEnd(wide)}${d.row === n && typed ? `${paint(l, 'green', '›')} ${paint(l, 'bold', typed)}\x1b[7m \x1b[27m` : `${paint(l, d.row === n ? 'green' : 'soft', '‹')} ${paint(l, 'bold', money(v, round.currency).padStart(12))} ${paint(l, d.row === n ? 'green' : 'soft', '›')}`}`;
+    s.draw([...terms(l, d.file, first), '', line(0, 'Raising', round.target), ...(price ? [line(1, price.name, price.amount)] : []),
       ...(keys ? ['', ...wrong ? [paint(l, 'orange', wrong)] : wrap(typed ? 'Such as 750k or 12.5m. Enter uses it, Escape forgets it.' : 'Left and right change it, or type a figure. Up and down move. S saves, Q leaves.', l.wide).map((x) => paint(l, 'soft', x))] : [])]);
   };
   s.say('');
@@ -74,7 +77,7 @@ export async function adjust(s: Screen, path: string): Promise<void> {
       if (k.name === 'escape') typed = '';
       if (k.name === 'return' || k.name === 'enter' || k.name === 's') {
         const got = figure(typed);
-        if ('ok' in got) { d = { ...d, file: structuredClone(d.file) }; if (d.row) d.file.round.terms.valuation_cap = got.ok; else d.file.round.target = got.ok; typed = ''; } else wrong = got.fix;
+        if ('ok' in got) { d = { ...d, file: structuredClone(d.file) }; if (d.row) d.file.round.terms[priceOf(d.file.round.terms)!.key] = got.ok; else d.file.round.target = got.ok; typed = ''; } else wrong = got.fix;
       }
       show();
       return k.name === 's' && !wrong ? 'yes' : undefined;
@@ -87,7 +90,7 @@ export async function adjust(s: Screen, path: string): Promise<void> {
   });
   show(false);
   s.settle();
-  const moved = d.file.round.target !== r.file.round.target || d.file.round.terms.valuation_cap !== r.file.round.terms.valuation_cap;
+  const moved = d.file.round.target !== r.file.round.target || priceOf(d.file.round.terms)?.amount !== priceOf(r.file.round.terms)?.amount;
   if (save === 'yes' && moved) { writeFileSync(path, written(text, d.file)); s.say('', `${paint(l, 'green', 'Saved')} in ${path}.`); }
   else s.say('', moved ? `Not saved. ${path} is as it was.` : 'Nothing changed.');
 }

@@ -6,6 +6,8 @@ export const TEMPLATES = {
   'uk-advance-subscription': { name: 'UK advance subscription', country: 'GB', currency: 'GBP' },
   // Any other agreement, in any country: whoever writes it decides what it is called. The sums need only the cap and the discount.
   'local-agreement': { name: 'An agreement written where the company is', country: '', currency: '' },
+  // Shares are sold now, at a price both sides agreed. It works in any country, because the sums are the same everywhere.
+  'priced-round': { name: 'Priced round, with new shares now', country: '', currency: '' },
 } as const;
 
 const MAX_MONEY = 1_000_000_000_000;
@@ -233,13 +235,14 @@ function id(c: Checker, o: Obj, path: string, seen: Set<string>): void {
   seen.add(o.id);
 }
 
+const isPercent = (v: unknown): boolean => typeof v === 'number' && v > 0 && v < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(v));
 /** What sets the price of an agreement. This round and the earlier ones are read in the same way. */
 function price(c: Checker, t: Obj, at: string): void {
   c.whole(t, 'valuation_cap', at, 1, MAX_MONEY, 'amount');
   c.choice(t, 'valuation_basis', at, ['pre-money', 'post-money']);
   c.whole(t, 'discount', at, 1, 99, 'percentage');
   if ('mfn' in t && t.mfn !== true) c.add(`${at}.mfn`, `${at}.mfn is ${say(t.mfn)}.`, 'Write mfn: true, or remove the line.');
-  if ('interest' in t && !(typeof t.interest === 'number' && t.interest > 0 && t.interest < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(t.interest)))) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, 'Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.');
+  if ('interest' in t && !isPercent(t.interest)) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, 'Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.');
   if ('valuation_cap' in t && !('valuation_basis' in t)) {
     c.add(`${at}.valuation_basis`, 'The cap does not say whether it is before or after the new money.', 'Add valuation_basis: pre-money or valuation_basis: post-money. It changes how much you sell.');
   }
@@ -247,10 +250,19 @@ function price(c: Checker, t: Obj, at: string): void {
 
 function terms(c: Checker, r: Obj): void {
   const at = 'round.terms';
-  const t = c.object(r.terms, at, ['valuation_cap', 'valuation_basis', 'discount', 'mfn', 'longstop_months', 'interest'], []);
+  const t = c.object(r.terms, at, ['valuation_cap', 'valuation_basis', 'discount', 'mfn', 'longstop_months', 'interest', 'pre_money_valuation', 'new_pool'], []);
   if (!t) return;
   price(c, t, at);
   c.whole(t, 'longstop_months', at, 1, 60, 'number of months');
+  c.whole(t, 'pre_money_valuation', at, 1, MAX_MONEY, 'amount');
+  if ('new_pool' in t && !isPercent(t.new_pool)) c.add(`${at}.new_pool`, `${at}.new_pool is ${say(t.new_pool)}.`, 'Write the percentage of the company after the round as a plain number, such as new_pool: 10. If there is no new pool, remove the line.');
+
+  if (r.template === 'priced-round') {
+    if (!('pre_money_valuation' in t)) c.add(`${at}.pre_money_valuation`, 'A priced round needs a valuation.', 'Add pre_money_valuation: what the whole company is worth before this money. If your term sheet gives the value after it, take the money off first.');
+    for (const k of ['valuation_cap', 'valuation_basis', 'discount', 'mfn', 'longstop_months', 'interest']) if (k in t) c.add(`${at}.${k}`, `A priced round has no ${k}, because investors get their shares now.`, 'Remove the line. If it belongs to an earlier agreement, put it under outstanding.');
+    return;
+  }
+  for (const k of ['pre_money_valuation', 'new_pool']) if (k in t) c.add(`${at}.${k}`, `${k} is only for a priced round.`, 'Use template: priced-round if investors get shares now at a set price, or remove the line.');
 
   if (r.template === 'us-post-money-safe') {
     const kinds = ['valuation_cap', 'discount', 'mfn'].filter((k) => k in t);

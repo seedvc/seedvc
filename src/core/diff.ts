@@ -12,8 +12,9 @@ const LABELS: Record<string, string> = {
   'round.target': 'Target', 'round.minimum_ticket': 'Smallest investment', 'round.terms.valuation_cap': 'Valuation cap',
   'round.terms.valuation_basis': 'Cap basis', 'round.terms.discount': 'Discount', 'round.terms.mfn': 'Best later terms',
   'round.terms.longstop_months': 'Longstop', 'round.terms.interest': 'Interest', 'cap_table.file': 'Cap table file',
+  'round.terms.pre_money_valuation': 'Pre-money valuation', 'round.terms.new_pool': 'New option pool',
 };
-const MONEY = new Set(['round.target', 'round.minimum_ticket', 'round.terms.valuation_cap']);
+const MONEY = new Set(['round.target', 'round.minimum_ticket', 'round.terms.valuation_cap', 'round.terms.pre_money_valuation']);
 
 /** Compares two versions in plain English, then says what the change does to ownership, now or after a next round. */
 export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
@@ -89,7 +90,7 @@ function read(file: SeedFile, path: string): string | number | boolean | undefin
 function show(path: string, v: string | number | boolean | undefined, file: SeedFile): string {
   if (v === undefined) return 'not set';
   if (MONEY.has(path)) return moneyShort(v as number, file.round.currency);
-  if (path === 'round.terms.discount') return `${v}%`;
+  if (path === 'round.terms.discount' || path === 'round.terms.new_pool') return `${v}%`;
   if (path === 'round.terms.interest') return `${v}% a year`;
   if (path === 'round.terms.longstop_months') return `${v} months`;
   if (path === 'round.template') return TEMPLATES[v as keyof typeof TEMPLATES].name;

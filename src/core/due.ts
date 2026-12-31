@@ -63,17 +63,23 @@ export function duties(file: SeedFile, days: Days, marked: Marked = {}): Duty[] 
   const shares = marked.shares?.state === 'done' ? marked.shares.on : undefined;
   const there = pointerFor(file.venture.country, 'filing');
   const [turn, last] = [days.turns[0], days.turns.at(-1)];
-  const list: Omit<Duty, 'state' | 'on'>[] = template === 'uk-advance-subscription' ? [
+  // New shares are the same thing to file wherever the money came from, so a priced round follows the country and not the agreement.
+  const now = template === 'priced-round';
+  const rules = now ? ({ GB: 'uk-advance-subscription', US: 'us-post-money-safe' } as Record<string, string>)[file.venture.country] ?? 'local-agreement' : template;
+  const ISSUED = { kind: 'shares', title: 'Shares issued', why: 'Every investor has their new shares, and so has everybody whose earlier agreement turned into shares in this round.' } as const;
+  const list: Omit<Duty, 'state' | 'on'>[] = rules === 'uk-advance-subscription' ? [
     SIGNED,
-    { kind: 'shares', title: 'Shares issued', why: `An advance subscription turns into shares at the next round, or on the last day in the agreement.${terms.longstop_months ? ` Yours gives ${terms.longstop_months} months from the day it was signed.` : ''}${turn && last !== turn ? ` The first agreement gets there on ${dayWords(turn)} and the last on ${dayWords(last!)}.` : ''}`, ...(turn ? { due: turn } : {}), source: 'https://www.gov.uk/hmrc-internal-manuals/venture-capital-schemes-manual/vcm33025' },
+    now ? ISSUED : { kind: 'shares', title: 'Shares issued', why: `An advance subscription turns into shares at the next round, or on the last day in the agreement.${terms.longstop_months ? ` Yours gives ${terms.longstop_months} months from the day it was signed.` : ''}${turn && last !== turn ? ` The first agreement gets there on ${dayWords(turn)} and the last on ${dayWords(last!)}.` : ''}`, ...(turn ? { due: turn } : {}), source: 'https://www.gov.uk/hmrc-internal-manuals/venture-capital-schemes-manual/vcm33025' },
     { kind: 'register', title: 'Companies House told about the shares', why: 'Form SH01, within one month of issuing them. If you issue shares on more than one day, each day has its own month.', ...(shares ? { due: monthsAfter(shares, 1) } : {}), source: 'https://www.gov.uk/government/publications/life-of-a-company-event-driven-filings/life-of-a-company-part-2-event-driven-filings' },
     { kind: 'relief', title: 'Tax relief form sent to HMRC', why: 'Only if you offered SEIS or EIS. SEIS1 can go once the company has traded for four months, or spent 70% of the money.', waits: 'HMRC', source: 'https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme' },
     { kind: 'certificates', title: 'Tax certificates sent to investors', why: 'Investors need form SEIS3 or EIS3 before they can claim. HMRC sends them to the company first.', source: 'https://www.gov.uk/guidance/venture-capital-schemes-tax-relief-for-investors' },
-  ] : template === 'us-post-money-safe' ? [
+  ] : rules === 'us-post-money-safe' ? [
     SIGNED,
+    ...(now ? [ISSUED] : []),
     { kind: 'formd', title: 'Form D filed with the SEC', why: `If you rely on Regulation D, within 15 days of the first sale. That is the day the first investor was bound to invest, even if the money arrived later.${days.first ? '' : ' We do not have that day for every investor, so count it yourself.'} Ask your lawyer about notices to states.`, ...(days.first ? { due: secDay(daysAfter(days.first, 15)) } : {}), source: 'https://www.sec.gov/resources-small-businesses/exempt-offerings/filing-form-d-notice' },
   ] : [
     SIGNED,
+    ...(now ? [ISSUED] : []),
     { kind: 'filings', title: 'Filed where the company is registered', why: `Ask your lawyer or notary what has to be filed, and by when.${there ? ` ${there.by} has a page on it: ${there.what[0]!.toLowerCase()}${there.what.slice(1)}.` : ''}`, ...(there ? { source: there.url } : {}) },
   ];
   return list.map((d) => ({ ...d, state: marked[d.kind]?.state ?? 'open', on: marked[d.kind]?.on }));

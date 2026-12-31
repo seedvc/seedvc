@@ -184,3 +184,12 @@ test('the entries for the registry are the size it takes, and every version agre
   for (const f of ['open', 'raise']) { const e = read(`registry/${f}.json`); assert.ok(e.description.length <= 100, `${f}: ${e.description.length}`); assert.equal(e.version, version); assert.match(e.name, /^io\.github\.seedvc\/[a-z]+$/); }
   assert.equal(mcpName, read('registry/open.json').name);
 });
+
+test('in a priced round the arrow keys move the valuation, and the rest of the file stays', () => {
+  const text = starter('priced-round');
+  const d = turn({ file: parse(text).file, row: 1 }, 'right');
+  const next = written(text, d.file);
+  assert.equal(parse(next).file.round.terms.pre_money_valuation, 9_000_000);
+  assert.match(next, /the whole company, before this money/);
+  assert.equal(parse(next).file.round.terms.new_pool, 10);
+});

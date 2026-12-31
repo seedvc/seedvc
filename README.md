@@ -24,7 +24,7 @@ The first time, it asks four questions and draws what your terms sell. After tha
 
 `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
 
-It covers a US post-money SAFE, a UK advance subscription, and any other agreement that has a cap or a discount, in any currency. `seed where DE` names who publishes the usual agreement in a country, and links to them. We point to 13 countries, and we would like [the next one](docs/where.md#is-your-country-missing) from somebody who works there.
+It covers a US post-money SAFE, a UK advance subscription, any other agreement that has a cap or a discount, and a priced round, in any currency. `seed where DE` names who publishes the usual agreement in a country, and links to them. We point to 13 countries, and we would like [the next one](docs/where.md#is-your-country-missing) from somebody who works there.
 
 ## Use it
 

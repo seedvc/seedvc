@@ -1,0 +1,17 @@
+# A priced round, in any country: new shares now, at a set price.
+seed: "0.1"
+venture:
+  name: Your Company, Inc.
+  country: US
+round:
+  template: priced-round
+  currency: USD
+  target: 2000000
+  minimum_ticket: 25000
+  terms:
+    pre_money_valuation: 8000000 # the whole company, before this money
+    new_pool: 10 # new options for staff, in percent of the company after the round
+outstanding: # signed earlier, and turning into shares in this round
+  - amount: 250000
+    valuation_cap: 5000000
+    valuation_basis: post-money

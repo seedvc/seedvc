@@ -56,9 +56,11 @@ This is your word. Nobody checks it.
 
 ## 5. Set the terms
 
-Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
+Open **Terms** and move the amount and the price. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
 
-There are three kinds of agreement: a post-money SAFE, a UK advance subscription, and **Another one** for everywhere else, such as a convertible loan. For that one, choose your currency and say if the cap counts this round's money. [Who publishes the usual agreement in your country](https://seed.vc/docs/where)
+If investors pay now and get shares later, there are three kinds of agreement: a post-money SAFE, a UK advance subscription, and **Another one** for everywhere else, such as a convertible loan. For that one, choose your currency and say if the cap counts this round's money. [Who publishes the usual agreement in your country](https://seed.vc/docs/where)
+
+If investors get new shares now, choose **Priced round**. Give the pre-money valuation, which is what the company is worth before this money, and the new option pool if there is one. Everything you signed earlier turns into shares in it. [How a priced round is worked out](../docs/ownership.md#in-a-priced-round)
 
 Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier agreements are filled in as they were signed, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
 
@@ -100,9 +102,11 @@ After that, each version you publish is an update to your investors. You also ge
 
 ## 10. Raise again
 
-Press **Start the next round**. The agreements from the last one are added to your draft with every term that was signed: the cap, the discount, interest and any right to the best later terms. You read what was added. Then change the amount and the cap. Your investors see the closed round until you publish.
+Press **Start the next round**. The agreements from the last one are added to your draft with every term that was signed: the cap, the discount, interest and any right to the best later terms. You read what was added. Then change the amount and the price. Your investors see the closed round until you publish.
 
 An investment with no cap has no share that can be worked out yet. It stays in the draft, and every picture says that it is not counted.
+
+After a priced round there is nothing to add. That money is shares now, and so is everything signed before it, so all of it is part of what you and existing holders own.
 
 ## Answer an accelerator or a fund
 

@@ -90,6 +90,49 @@ test('what cannot be worked out is said, and never dropped', () => {
   assert.equal(core.priced({ valuation_cap: 3_000_000, valuation_basis: 'pre-money', discount: 20, interest: 8, mfn: true }, 'GBP'), 'at a £3 million pre-money cap, with a 20% discount, 8% interest a year and the best later terms');
   assert.equal(core.priced({}, 'GBP'), 'with no cap');
 });
+const deal = { ...us, round: { template: 'priced-round', currency: 'USD', target: 2_000_000, terms: { pre_money_valuation: 8_000_000, new_pool: 10 } }, outstanding: undefined };
+test('a priced round sells the money over the whole, and the pool comes out of the founders', () => {
+  const p = preview(deal);
+  assert.deepEqual([share(p, 'new'), share(p, 'pool'), share(p, 'existing'), p.cheque.share.percent()], ['20.00', '10.00', '70.00', '0.10']);
+  assert.equal(p.headline, 'Raising $2,000,000 in a priced round, at a $8 million pre-money valuation, with a new 10% option pool');
+  assert.match(p.notes.at(-1), /every share, every option and the new option pool\. Check that your term sheet/);
+  assert.equal(share(preview(edit(deal, { 'round.terms.new_pool': null })), 'existing'), '80.00');
+  assert.equal(preview(edit(deal, { 'round.terms.new_pool': 90 })).holders, null);
+});
+test('a priced round turns everything signed earlier into shares, also what had no cap', () => {
+  const with_ = (...outstanding) => preview({ ...deal, outstanding });
+  // The cap is better than the price: a tenth of the 70% left for everyone who was there first.
+  assert.equal(share(with_({ amount: 500_000, valuation_cap: 5_000_000, valuation_basis: 'post-money' }), 'earlier'), '7.00');
+  // No cap, and a discount: 500k / (10m x 0.8). It has a price now, so nothing is left out.
+  const open = with_({ amount: 500_000, discount: 20 });
+  assert.equal(share(open, 'earlier'), '6.25');
+  assert.deepEqual(open.uncounted, []);
+  assert.equal(today({ ...deal, outstanding: [{ amount: 500_000, discount: 20 }] }), null, 'before the round it had no price, so there is no picture that hides it');
+  assert.equal(share(with_({ amount: 500_000, valuation_cap: 20_000_000, valuation_basis: 'post-money' }), 'earlier'), '5.00', 'a cap above the price does nothing');
+  assert.match(with_({ amount: 500_000, mfn: true, interest: 5 }).uncounted.join(' '), /could take the best terms you gave later.*Interest on \$500,000/);
+  assert.equal(with_({ amount: 9_000_000 }).holders, null, 'what was signed earlier cannot take more than there is');
+});
+test('a round after a priced one takes the same part from everybody', () => {
+  const p = preview({ ...deal, outstanding: [{ amount: 500_000, valuation_cap: 5_000_000, valuation_basis: 'post-money' }] }, { valuation: 20_000_000, raise: 5_000_000, pool: 5 });
+  assert.deepEqual(['new', 'earlier', 'next', 'pool', 'existing'].map((w) => share(p, w)), ['15.00', '5.25', '20.00', '12.50', '47.25']);
+  assert.equal(p.holders.reduce((s, h) => s.add(h.share), Fraction.zero).cmp(Fraction.one), 0);
+});
+test('a priced round is compared, drawn and written like any other', () => {
+  const d = diff(deal, edit(deal, { 'round.terms.pre_money_valuation': 10_000_000, 'round.terms.new_pool': 7.5 }));
+  assert.deepEqual(d.changes.map((c) => c.sentence), ['Pre-money valuation up from $8 million to $10 million.', 'New option pool down from 10% to 7.5%.']);
+  assert.match(core.drawPage(deal), /new shares now, at a set price[\s\S]*nothing signed earlier/);
+  assert.equal(core.matchTerms(deal, { pre_money_valuation: 8_000_000, new_pool: 10 }).same, true);
+  const post = core.matchTerms(deal, { pre_money_valuation: 6_000_000, new_pool: 10 });
+  assert.deepEqual(post.share, { page: '20%', written: '25%' }, 'somebody took the value after the money');
+  assert.deepEqual(core.matchTerms(deal, { valuation_cap: 8_000_000, valuation_basis: 'pre-money' }).rows.filter((r) => !r.same).map((r) => r.what), ['Pre-money valuation', 'New option pool', 'Valuation cap', 'Cap counts this round\u2019s money']);
+});
+test('after a priced round the list follows the country', () => {
+  const kinds = (country) => core.duties({ ...deal, venture: { ...deal.venture, country } }, core.daysOf([{ signed_on: '2026-02-03' }])).map((d) => [d.kind, d.due]);
+  assert.deepEqual(kinds('US'), [['signed', undefined], ['shares', undefined], ['formd', '2026-02-18']]);
+  assert.deepEqual(kinds('GB').map(([k]) => k), ['signed', 'shares', 'register', 'relief', 'certificates']);
+  assert.deepEqual(kinds('DE').map(([k]) => k), ['signed', 'shares', 'filings']);
+  assert.ok(!core.duties({ ...deal, venture: { ...deal.venture, country: 'GB' } }, core.daysOf([{ signed_on: '2026-02-03' }])).some((d) => /advance subscription/i.test(d.why)));
+});
 test('a filing day is counted from the first signature, and the SEC moves it off weekends and holidays', () => {
   const formd = (...signed) => core.duties(us, core.daysOf(signed.map((signed_on) => ({ signed_on })))).find((d) => d.kind === 'formd');
   assert.equal(formd('2026-02-03', '2026-01-05').due, '2026-01-20', 'from the first one, whatever the order');
@@ -147,7 +190,7 @@ test('field names from Object do not slip through', () => {
   assert.equal(validate(JSON.parse('{"__proto__":{},"seed":"0.1"}')).file, undefined);
   assert.equal(runCheck('constructor.name >= 1', {}), 'unknown');
 });
-test('starters are valid', () => { good(starter('us-post-money-safe')); good(starter('uk-advance-subscription', 'O\'Neil "Q" & Co: Ltd')); });
+test('starters are valid', () => { good(starter('us-post-money-safe')); good(starter('uk-advance-subscription', 'O\'Neil "Q" & Co: Ltd')); assert.equal(good(starter('priced-round')).venture.country, 'US'); assert.equal(good(starter('priced-round', 'Kaze KK', 'JP')).round.terms.pre_money_valuation, 800_000_000); });
 
 test('compare: cap up from 4 to 5 million', () => {
   const d = diff(edit(us, { 'round.terms.valuation_cap': 4_000_000 }), us);
@@ -209,7 +252,7 @@ test('fingerprints ignore field order and nothing else', async () => {
 test('every template is a valid file that nobody has to correct', () => {
   const dir = new URL('../examples/templates/', import.meta.url);
   const names = readdirSync(dir);
-  assert.equal(names.length, 10);
+  assert.equal(names.length, 11);
   for (const n of names) { const r = parse(readFileSync(new URL(n, dir), 'utf8')); assert.ok(r.ok, `${n}: ${JSON.stringify(r.problems)}`); }
 });
 

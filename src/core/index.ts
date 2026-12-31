@@ -12,7 +12,7 @@ export { Fraction } from './fraction.js';
 export { fromLink, toLink } from './link.js';
 export { PARTS_ASKED, type PagePart, TERMS_ASKED, agreement, drawPage, pageOf, parseDraft } from './page.js';
 export { parse } from './parse.js';
-export { describe, preview, priced, today } from './preview.js';
+export { PRICE_NAMES, type Price, describe, preview, priceOf, priced, today } from './preview.js';
 export { canonicalise, fingerprint, signReceipt, verifyReceipt } from './receipt.js';
 export { currencyOf, starter, templateFor } from './starter.js';
 export { ABOUT, RESULTS, TEMPLATES, isDay, validate } from './validate.js';

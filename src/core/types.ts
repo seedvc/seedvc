@@ -1,4 +1,4 @@
-export type TemplateId = 'us-post-money-safe' | 'uk-advance-subscription' | 'local-agreement';
+export type TemplateId = 'us-post-money-safe' | 'uk-advance-subscription' | 'local-agreement' | 'priced-round';
 export type Basis = 'pre-money' | 'post-money';
 
 export interface Terms {
@@ -9,6 +9,10 @@ export interface Terms {
   longstop_months?: number;
   /** Percentage a year, for an agreement that is a loan. It is kept and shown. The sums never guess what becomes of it. */
   interest?: number;
+  /** Only for a priced round: what the whole company is worth before this round's money. */
+  pre_money_valuation?: number;
+  /** Only for a priced round: options created in it for future staff, as a percentage of the company after it. */
+  new_pool?: number;
 }
 
 /** An agreement somebody has signed already, that has not turned into shares. Everything that sets its price is kept, also what cannot be worked out yet. */

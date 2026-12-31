@@ -7487,6 +7487,10 @@ var Fraction = class _Fraction {
 
 // src/core/preview.ts
 var ASSUMPTION = "Assumes everyone converts at the cap, before the next round’s money and any new option pool.";
+function covers(file) {
+  const list2 = ["every share", "every option", ...file.outstanding?.length ? ["everything signed earlier"] : [], ...file.round.terms.new_pool ? ["the new option pool"] : []];
+  return `Assumes the valuation is for the whole company before this money: ${list2.slice(0, -1).join(", ")} and ${list2.at(-1)}. Check that your term sheet says the same.`;
+}
 function convert(list2, before2, atRoundPrice) {
   const shares = list2.map((x) => {
     const floor = atRoundPrice(x.amount, x.discount);
@@ -7506,18 +7510,23 @@ function convert(list2, before2, atRoundPrice) {
   }
 }
 var turns = (t, amount) => ({ amount: new Fraction(amount), cap: t.valuation_cap ? new Fraction(t.valuation_cap) : void 0, basis: t.valuation_basis, discount: t.discount ?? 0 });
-function leftOut(file, priced2) {
+function priced(t, currency) {
+  if (t.pre_money_valuation) return `at a ${moneyShort(t.pre_money_valuation, currency)} pre-money valuation${t.new_pool ? `, with a new ${t.new_pool}% option pool` : ""}`;
+  const and = [...t.discount ? [`a ${t.discount}% discount`] : [], ...t.interest ? [`${t.interest}% interest a year`] : [], ...t.mfn ? ["the best later terms"] : []];
+  return `${t.valuation_cap ? `at a ${moneyShort(t.valuation_cap, currency)} ${t.valuation_basis} cap` : "with no cap"}${and.length ? `${t.valuation_cap ? ", with" : ", and"} ${and.length > 1 ? `${and.slice(0, -1).join(", ")} and ${and.at(-1)}` : and[0]}` : ""}`;
+}
+function leftOut(file, hasPrice) {
   const { currency } = file.round;
   const list2 = file.outstanding ?? [];
   const total = (l) => money(l.reduce((n, o) => n + o.amount, 0), currency);
-  const none = priced2 ? [] : list2.filter((o) => !o.valuation_cap);
+  const none = hasPrice ? [] : list2.filter((o) => !o.valuation_cap);
   const best = list2.filter((o) => o.mfn && !none.includes(o));
   const loans = list2.filter((o) => o.interest && !none.includes(o));
   const { interest } = file.round.terms;
   return [
     ...interest ? [`The ${interest}% interest a year is not counted. If it turns into shares too, new investors get more.`] : [],
     ...none.length ? [`Not counted: ${total(none)} signed earlier with no cap. It has no price until the next round, and then it takes a share from everybody else.`] : [],
-    ...best.length ? [`${total(best)} signed earlier gets the best terms you give later, so its share can still grow.`] : [],
+    ...best.length ? [file.round.terms.pre_money_valuation ? `${total(best)} signed earlier could take the best terms you gave later. If somebody got better ones, its share is larger than this.` : `${total(best)} signed earlier gets the best terms you give later, so its share can still grow.`] : [],
     ...loans.length ? [`Interest on ${total(loans)} signed earlier is not counted. If it turns into shares too, those investors get more.`] : []
   ];
 }
@@ -7525,8 +7534,9 @@ function preview(file, next) {
   const { round } = file;
   const t = round.terms;
   const headline = describe(file);
-  const uncounted = leftOut(file, !!next);
+  const uncounted = leftOut(file, !!next || !!t.pre_money_valuation);
   const none = (note) => ({ holders: null, tenThousand: null, cheque: null, headline, notes: [note, ...uncounted], uncounted });
+  if (t.pre_money_valuation) return pricedRound(file, t.pre_money_valuation, next, uncounted, none);
   if (t.mfn && !t.valuation_cap && !t.discount) return none("This agreement takes the best terms you give a later investor, so its share cannot be worked out yet.");
   if (!t.valuation_cap && !next) return none(t.discount ? "A discount alone does not set a price. Add a next round to see what it would buy." : "There is no price yet, so its share cannot be worked out. Add a next round to see what it would buy.");
   const target = new Fraction(round.target);
@@ -7540,7 +7550,7 @@ function preview(file, next) {
   }
   const before2 = Fraction.one.sub(nextShare).sub(pool);
   if (before2.cmp(Fraction.zero) <= 0) return none("The next round and its option pool take the whole company. Lower one of them.");
-  const atRoundPrice = (amount2, discount) => roundPrice ? amount2.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
+  const atRoundPrice = (amount, discount) => roundPrice ? amount.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
   const { shares, existing } = convert([...(file.outstanding ?? []).map((o) => turns(o, o.amount)), turns(t, round.target)], before2, atRoundPrice);
   if (existing.cmp(Fraction.zero) <= 0) {
     return none(next && t.valuation_cap && preview(file).holders ? "With that next round, the money raised so far would take the whole company. Raise the next round’s valuation." : "These terms sell the whole company or more. Raise the cap or lower the target.");
@@ -7560,13 +7570,46 @@ function preview(file, next) {
   holders.push({ who: "existing", label: "You and existing holders", share: existing });
   if (existing.cmp(new Fraction(1, 2)) < 0) notes.push("You and existing holders would own less than half.");
   notes.push(next ? `Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.` : ASSUMPTION);
-  const buys = (n) => fresh.mul(new Fraction(n)).div(target);
+  return { holders, ...cheques(fresh, round), headline, notes, uncounted };
+}
+function cheques(fresh, round) {
+  const buys = (n) => fresh.mul(new Fraction(n)).div(new Fraction(round.target));
   const amount = chequeOf(round.currency);
-  return { holders, tenThousand: buys(1e4), cheque: { amount, share: buys(amount) }, headline, notes, uncounted };
+  return { tenThousand: buys(1e4), cheque: { amount, share: buys(amount) } };
+}
+function pricedRound(file, valuation, next, uncounted, none) {
+  const { round } = file;
+  const hundredth = new Fraction(1, 100);
+  const after = new Fraction(valuation).add(new Fraction(round.target));
+  const sold = new Fraction(round.target).div(after);
+  const pool = Fraction.decimal(round.terms.new_pool ?? 0).mul(hundredth);
+  const before2 = Fraction.one.sub(sold).sub(pool);
+  if (before2.cmp(Fraction.zero) <= 0) return none("This round and its option pool take the whole company. Raise the valuation, or lower the pool.");
+  const { shares, existing } = convert((file.outstanding ?? []).map((o) => turns(o, o.amount)), before2, (amount, discount) => amount.div(after.mul(new Fraction(100 - discount, 100))));
+  if (existing.cmp(Fraction.zero) <= 0) return none("At this valuation, what was signed earlier takes the whole company. Raise the valuation.");
+  const later = next ? new Fraction(next.raise).div(new Fraction(next.valuation).add(new Fraction(next.raise))) : Fraction.zero;
+  const laterPool = Fraction.decimal(next?.pool ?? 0).mul(hundredth);
+  const rest = Fraction.one.sub(later).sub(laterPool);
+  if (rest.cmp(Fraction.zero) <= 0) return none("The next round and its option pool take the whole company. Lower one of them.");
+  const fresh = sold.mul(rest);
+  const earlier2 = shares.reduce((a, b) => a.add(b), Fraction.zero).mul(rest);
+  const pools = pool.mul(rest).add(laterPool);
+  const kept = existing.mul(rest);
+  const holders = [{ who: "new", label: "New investors", share: fresh }];
+  if (earlier2.cmp(Fraction.zero) > 0) holders.push({ who: "earlier", label: "Earlier investors", share: earlier2 });
+  if (next) holders.push({ who: "next", label: "Next round investors", share: later });
+  if (pools.cmp(Fraction.zero) > 0) holders.push({ who: "pool", label: "New option pool", share: pools });
+  holders.push({ who: "existing", label: "You and existing holders", share: kept });
+  const notes = [...uncounted];
+  if (kept.cmp(new Fraction(1, 2)) < 0) notes.push("You and existing holders would own less than half.");
+  notes.push(covers(file));
+  if (next) notes.push(`Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.`);
+  return { holders, ...cheques(fresh, round), headline: describe(file), notes, uncounted };
 }
 function describe(file) {
   const { round } = file;
   const t = round.terms;
+  if (t.pre_money_valuation) return `Raising ${money(round.target, round.currency)} in a priced round, ${priced(t, round.currency)}`;
   const parts = [];
   if (t.valuation_cap) parts.push(`at a ${moneyShort(t.valuation_cap, round.currency)} ${t.valuation_basis} cap`);
   if (t.discount) parts.push(`with a ${t.discount}% discount`);
@@ -7580,7 +7623,9 @@ var TEMPLATES = {
   "us-post-money-safe": { name: "US post-money SAFE", country: "US", currency: "USD" },
   "uk-advance-subscription": { name: "UK advance subscription", country: "GB", currency: "GBP" },
   // Any other agreement, in any country: whoever writes it decides what it is called. The sums need only the cap and the discount.
-  "local-agreement": { name: "An agreement written where the company is", country: "", currency: "" }
+  "local-agreement": { name: "An agreement written where the company is", country: "", currency: "" },
+  // Shares are sold now, at a price both sides agreed. It works in any country, because the sums are the same everywhere.
+  "priced-round": { name: "Priced round, with new shares now", country: "", currency: "" }
 };
 var MAX_MONEY = 1e12;
 var isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -7794,22 +7839,31 @@ function id(c, o, path, seen) {
   if (seen.has(o.id)) c.add(join(path, "id"), `Two items are both called "${o.id}".`, "Give each one its own id.");
   seen.add(o.id);
 }
+var isPercent = (v) => typeof v === "number" && v > 0 && v < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(v));
 function price(c, t, at) {
   c.whole(t, "valuation_cap", at, 1, MAX_MONEY, "amount");
   c.choice(t, "valuation_basis", at, ["pre-money", "post-money"]);
   c.whole(t, "discount", at, 1, 99, "percentage");
   if ("mfn" in t && t.mfn !== true) c.add(`${at}.mfn`, `${at}.mfn is ${say(t.mfn)}.`, "Write mfn: true, or remove the line.");
-  if ("interest" in t && !(typeof t.interest === "number" && t.interest > 0 && t.interest < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(t.interest)))) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, "Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.");
+  if ("interest" in t && !isPercent(t.interest)) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, "Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.");
   if ("valuation_cap" in t && !("valuation_basis" in t)) {
     c.add(`${at}.valuation_basis`, "The cap does not say whether it is before or after the new money.", "Add valuation_basis: pre-money or valuation_basis: post-money. It changes how much you sell.");
   }
 }
 function terms(c, r) {
   const at = "round.terms";
-  const t = c.object(r.terms, at, ["valuation_cap", "valuation_basis", "discount", "mfn", "longstop_months", "interest"], []);
+  const t = c.object(r.terms, at, ["valuation_cap", "valuation_basis", "discount", "mfn", "longstop_months", "interest", "pre_money_valuation", "new_pool"], []);
   if (!t) return;
   price(c, t, at);
   c.whole(t, "longstop_months", at, 1, 60, "number of months");
+  c.whole(t, "pre_money_valuation", at, 1, MAX_MONEY, "amount");
+  if ("new_pool" in t && !isPercent(t.new_pool)) c.add(`${at}.new_pool`, `${at}.new_pool is ${say(t.new_pool)}.`, "Write the percentage of the company after the round as a plain number, such as new_pool: 10. If there is no new pool, remove the line.");
+  if (r.template === "priced-round") {
+    if (!("pre_money_valuation" in t)) c.add(`${at}.pre_money_valuation`, "A priced round needs a valuation.", "Add pre_money_valuation: what the whole company is worth before this money. If your term sheet gives the value after it, take the money off first.");
+    for (const k of ["valuation_cap", "valuation_basis", "discount", "mfn", "longstop_months", "interest"]) if (k in t) c.add(`${at}.${k}`, `A priced round has no ${k}, because investors get their shares now.`, "Remove the line. If it belongs to an earlier agreement, put it under outstanding.");
+    return;
+  }
+  for (const k of ["pre_money_valuation", "new_pool"]) if (k in t) c.add(`${at}.${k}`, `${k} is only for a priced round.`, "Use template: priced-round if investors get shares now at a set price, or remove the line.");
   if (r.template === "us-post-money-safe") {
     const kinds = ["valuation_cap", "discount", "mfn"].filter((k) => k in t);
     if (kinds.length !== 1) {
@@ -7847,9 +7901,11 @@ var LABELS = {
   "round.terms.mfn": "Best later terms",
   "round.terms.longstop_months": "Longstop",
   "round.terms.interest": "Interest",
-  "cap_table.file": "Cap table file"
+  "cap_table.file": "Cap table file",
+  "round.terms.pre_money_valuation": "Pre-money valuation",
+  "round.terms.new_pool": "New option pool"
 };
-var MONEY = /* @__PURE__ */ new Set(["round.target", "round.minimum_ticket", "round.terms.valuation_cap"]);
+var MONEY = /* @__PURE__ */ new Set(["round.target", "round.minimum_ticket", "round.terms.valuation_cap", "round.terms.pre_money_valuation"]);
 function diff(a, b, next) {
   const changes = [];
   for (const [path, label] of Object.entries(LABELS)) {
@@ -7916,7 +7972,7 @@ function read(file, path) {
 function show(path, v, file) {
   if (v === void 0) return "not set";
   if (MONEY.has(path)) return moneyShort(v, file.round.currency);
-  if (path === "round.terms.discount") return `${v}%`;
+  if (path === "round.terms.discount" || path === "round.terms.new_pool") return `${v}%`;
   if (path === "round.terms.interest") return `${v}% a year`;
   if (path === "round.terms.longstop_months") return `${v} months`;
   if (path === "round.template") return TEMPLATES[v].name;

@@ -22,6 +22,7 @@ Leave any sign-in fields empty. Then ask in your own words:
 
 - "What do we give up if we raise $750,000 at a $12 million cap?"
 - "We already took $250,000 at a $5 million cap. Add that."
+- "An investor offers $2 million at $8 million pre-money, with a new 10% option pool. What is left for us?"
 - "Help me find the loose ends in who owns my company."
 - "Now show me what is left after a $4 million round at $20 million."
 
@@ -38,7 +39,7 @@ claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
 | Tool | What it does |
 | --- | --- |
 | `seed_page` | Draws the page so far, says which parts are empty, and gives the founder a link to check it and keep it |
-| `seed_terms` | Works out who owns what from a raise and a cap. The quickest answer |
+| `seed_terms` | Works out who owns what from a raise and a cap, or a raise and a valuation in a priced round. The quickest answer |
 | `seed_template` | Gives a valid file to start from |
 | `seed_validate` | Finds problems and says how to fix them |
 | `seed_preview` | Works out ownership for a whole file, now or after a later round |

@@ -1,4 +1,4 @@
-import { ASKED, type Asked, type Duty, dayWords, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview, scaleOf } from '../core/index.js';
+import { ASKED, type Asked, type Duty, dayWords, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview, priceOf, scaleOf } from '../core/index.js';
 
 /**
  * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
@@ -65,7 +65,7 @@ const legend = (list: Share[], was?: Share[]): HTMLElement => el('dl', 'shares',
 
 function ownership(file: SeedFile, next: { valuation: number; raise: number; pool: number } | undefined): HTMLElement {
   const { round } = file;
-  const cap = round.terms.valuation_cap;
+  const price = priceOf(round.terms);
   const scale = scaleOf(round.currency);
   const first = sharesOf(preview(file, next));
   const now = structuredClone(file);
@@ -75,7 +75,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
   const paint = (): void => {
     const p = preview(now, next);
     const list = sharesOf(p);
-    const moved = now.round.target !== round.target || now.round.terms.valuation_cap !== cap;
+    const moved = now.round.target !== round.target || priceOf(now.round.terms)?.amount !== price?.amount;
     picture.replaceChildren(el('p', 'headline', p.headline), ...(next ? [el('p', 'quiet', `And after a later round: ${money(next.raise, round.currency)} raised at a ${money(next.valuation, round.currency)} valuation${next.pool ? `, with a ${next.pool}% option pool` : ''}.`)] : []), ...(list.length ? [bar(list), legend(list, moved ? first : undefined)] : []));
     words.replaceChildren(
       ...(p.cheque ? [el('p', '', el('strong', '', `${money(p.cheque.amount, round.currency)} buys ${p.cheque.share.short(3)}%.`), ' ', p.uncounted.length ? p.uncounted.join(' ') : p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
@@ -101,11 +101,11 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
   putBack.addEventListener('click', () => { for (const d of dials) d(); });
   useThese.addEventListener('click', async () => {
     const t = now.round.terms;
-    const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: `Use these terms: raise ${money(now.round.target, round.currency)} at a ${money(t.valuation_cap!, round.currency)} ${t.valuation_basis} cap.` } });
+    const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: `Use these terms: raise ${money(now.round.target, round.currency)} at a ${money(priceOf(t)!.amount, round.currency)} ${t.pre_money_valuation ? 'pre-money valuation, in a priced round' : `${t.valuation_basis} cap`}.` } });
     said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Type the new terms in the chat instead.';
   });
   out.append(picture);
-  if (cap) out.append(el('div', 'dials', dial('Raising', round.target, 50_000 * scale, 3_000_000 * scale, (n) => { now.round.target = n; }), dial('Valuation cap', cap, 1_000_000 * scale, 30_000_000 * scale, (n) => { now.round.terms.valuation_cap = n; })));
+  if (price) out.append(el('div', 'dials', dial('Raising', round.target, 50_000 * scale, 3_000_000 * scale, (n) => { now.round.target = n; }), dial(price.name, price.amount, 1_000_000 * scale, 30_000_000 * scale, (n) => { now.round.terms[price.key] = n; })));
   out.append(words, said);
   paint();
   return out;

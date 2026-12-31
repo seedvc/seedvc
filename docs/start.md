@@ -66,7 +66,7 @@ Your first reply is short, and has these things in this order. If you have not s
 3. The link: "Look at it here. Anyone with the link can open it, so do not pass it on."
 4. At most three questions, the most useful first: the terms, then what could go wrong, then a figure that can be read in two ways, then whatever else is empty. Asking if you may send it, or add something internal, does not count as one of them
 
-**The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If they are not sure about the cap, that is normal. Show them two or three and what each one sells, using the sums in step 4 or the tool `seed_terms` on `https://seed.vc/mcp/open`. Do not choose one for them.
+**The terms** are one question: how much do they want to raise, at what valuation cap, and has anyone invested already? If investors get new shares now, ask for the pre-money valuation instead. If they are not sure about the cap, that is normal. Show them two or three and what each one sells, using the sums in step 4 or the tool `seed_terms` on `https://seed.vc/mcp/open`. Do not choose one for them.
 
 A loan that is paid back, or a share that was only promised, does not go in this file, because nobody can work out what it is worth yet. Say that it is not in the picture. It is a loose end, and step 5 has a place for it.
 
@@ -107,7 +107,7 @@ outstanding:                      # only if someone has invested already
   - { amount: 250000, valuation_cap: 5000000, valuation_basis: post-money }
 ```
 
-Add this for a company anywhere else. Ask if the cap counts this round's money (`post-money`) or not (`pre-money`), and what currency they are raising in. If they say "valuation", ask if it is a cap or a fixed price, because this holds a cap. A convertible loan can also have a `discount` in percent, `interest` for one year, and `longstop_months`, the months from signing to its last day. Ask about each, and ask what happens on the last day, because some loans are repaid and do not turn into shares. If there is no cap, leave the cap and its basis out.
+Add this for a company anywhere else. Ask if the cap counts this round's money (`post-money`) or not (`pre-money`), and what currency they are raising in. If they say "valuation", ask if it is a cap or a fixed price, because this holds a cap. For a fixed price, use the priced round below. A convertible loan can also have a `discount` in percent, `interest` for one year, and `longstop_months`, the months from signing to its last day. Ask about each, and ask what happens on the last day, because some loans are repaid and do not turn into shares. If there is no cap, leave the cap and its basis out.
 
 ```
 round:
@@ -117,6 +117,18 @@ round:
   terms:
     valuation_cap: 4000000
     valuation_basis: pre-money
+```
+
+Use this one in any country if investors get new shares now, at a set price. The share sold is the amount divided by the amount and the valuation together. If they give the value after the money, take the money off first, and tell them. `new_pool` is new options for staff, in percent of the company after the round. Leave the line out if there is no new pool, and never choose one for them.
+
+```
+round:
+  template: priced-round
+  currency: USD
+  target: 2000000
+  terms:
+    pre_money_valuation: 8000000
+    new_pool: 10
 ```
 
 If somebody has already invested, first ask if that money turns into shares. If it is simply paid back, or the founder does not know, leave it out and write it down as a loose end in step 5. If it does, write down the agreement as it was signed. Only the amount is always needed. Ask about the cap and if it counts that round's money, a `discount`, `interest` for one year if it is a loan, and `mfn: true` if they were promised the best later terms. Many UK agreements have no cap at all. Write those down with the amount alone, and tell the founder that the picture does not count them yet.

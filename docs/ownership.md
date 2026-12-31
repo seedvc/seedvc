@@ -16,9 +16,30 @@ This page explains the words and the arithmetic. It is not legal or investment a
 
 **Discount.** A percentage off the next round's price. A discount alone does not set a price today.
 
-**Option pool.** Shares set aside for future staff. A new pool in the next round reduces everyone who was there before it.
+**Priced round.** Investors pay now and get new shares now, at a price both sides agreed. Nothing is left to be worked out later.
+
+**Pre-money valuation.** In a priced round, what the whole company is worth before the new money. The price of one share is this value divided by all the shares it covers.
+
+**Option pool.** Shares set aside for future staff. A new pool in a priced round reduces everyone who was there before it, and not the new investors.
+
+## In a priced round
+
+This is when your own round sells shares now. Choose **Priced round** under Terms.
+
+- New investors get the target divided by the valuation and the target together. $2,000,000 at an $8 million pre-money valuation is 20%.
+- The new option pool is a part of the company after the round. You choose it. Leave out options you have set aside already, because they are part of what existing holders own.
+- Every earlier agreement turns into shares in this round, at whichever gives the investor more: its cap, or this round's price less any discount. One with no cap now has a price too, so it is counted.
+- You and existing holders keep the rest.
+
+This assumes that the valuation covers everything: the shares, the options, what was signed earlier and the new pool. Two term sheets with the same valuation can differ on that, and the difference comes out of your share. Ask your lawyer which one yours is.
+
+A term sheet may give the value after the money. Take the money off first. $10 million after a $2 million round is $8 million before it.
+
+We do not work out the price of one share, because we do not keep your register of shares. Your lawyer or your cap table tool does. We also do not show what comes with the shares, such as who is paid first if the company is sold.
 
 ## Before the next round
+
+This and the next part are for money that turns into shares later.
 
 - With a post-money cap, new investors get the target divided by the cap.
 - With a pre-money cap, they get the target divided by the cap plus the target. Any earlier agreements come off first.
@@ -50,10 +71,11 @@ The ones that were cancelled, converted or transferred are left out. So is a cap
 - What somebody with the best later terms could still ask for
 - Side letters and rights to join later rounds
 - Rounds with more than one price
+- What comes with new shares, such as who is paid first if the company is sold
 - Tax
 
 If any of those apply, use this as a first look and ask your lawyer for the real numbers.
 
 ## How we know the sums are right
 
-Shares are held as exact fractions, never rounded until they are shown. The result was compared with a separate share-by-share simulation on 864 sets of made-up terms, with every mix of agreements above, and the two agreed on every one.
+Shares are held as exact fractions, never rounded until they are shown. The result was compared with a separate share-by-share simulation on 1,764 sets of made-up terms, with every mix of agreements above and with priced rounds, and the two agreed on every one.

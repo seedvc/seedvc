@@ -1,5 +1,16 @@
 # Changelog
 
+## Priced rounds, 31st December 2026
+
+Until now seed.vc only worked for money that turns into shares later. Now it also works when investors get new shares straight away, at a set price.
+
+- **Choose Priced round under Terms**, in any country and currency. Give the pre-money valuation, and the new option pool if there is one
+- **Everything you signed earlier is worked out in the same round**: each SAFE or loan turns into shares at its cap or at this price, whichever gives that investor more. One with no cap is counted too, because now there is a price
+- We always say what the valuation is taken to cover, because two term sheets with the same number can differ on it
+- Compare a written agreement with your page, by its valuation and its option pool
+- When you start the round after it, what was sold is part of what existing holders own. Nothing is counted twice
+- `seed init --template priced`, the tools `seed_terms` and `seed_template`, the card in a chat and the calculator all do it
+
 ## Everything checked again, 31st December 2026
 
 We went through every screen, sum and command, looking for faults. These are the ones we found and fixed.

@@ -44,7 +44,7 @@ Leave the window open while your assistant works in the same folder. When it cha
 | --- | --- |
 | `seed` | Starts, or carries on with the `seed.yaml` in this folder |
 | `seed next` | Says what to do next, and the command for each thing |
-| `seed terms` | Moves the raise and the cap with the arrow keys, or takes a figure that you type, such as `12.5m`. Shift takes bigger steps |
+| `seed terms` | Moves the raise and the price with the arrow keys, or takes a figure that you type, such as `12.5m`. Shift takes bigger steps |
 | `seed ends` | Lists who might own part of the company, and what is not settled. `seed ends add` adds somebody |
 | `seed page` | Draws the whole company, the way an investor reads it |
 | `seed write` | Goes through the parts that are still empty. `seed write team "..."` writes one |
@@ -58,7 +58,7 @@ These never ask a question, so a script or an assistant can run them. Every comm
 
 | Command | What it does |
 | --- | --- |
-| `seed init` | Writes a starting file. `--template us`, `uk` or `other`, `--name "Company"` |
+| `seed init` | Writes a starting file. `--template us`, `uk`, `other` or `priced`, `--name "Company"` |
 | `seed validate` | Checks the file. Every problem has a line number and a fix |
 | `seed preview` | Shows who owns what |
 | `seed diff before.yaml after.yaml` | Compares two versions in plain English |
@@ -89,7 +89,9 @@ The terminal can prepare, and never publish, invite or approve. Those open in yo
 
 Software without a person can use a key instead. Make one under **Team and assistants** in your venture, at the **Prepare** grade, and put it in `SEEDVC_KEY`. If someone else changed the draft, nothing is sent until you have seen it. A small file called `.seedvc.json` remembers which draft you have.
 
-## Look ahead to a priced round
+## Look ahead to the next round
+
+If this round sells shares now, use `seed init --template priced`. To see a later round on top of the one in your file:
 
 ```
 seed preview --next-valuation 8000000 --next-raise 2000000 --next-pool 10

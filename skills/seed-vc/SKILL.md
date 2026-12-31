@@ -1,13 +1,13 @@
 ---
 name: seed-vc
-description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE, a UK advance subscription or the usual agreement in any other country. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, who might own part of a start-up, or a seed.yaml file.
+description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE, a UK advance subscription, the usual agreement in any other country, or in a priced round. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, who might own part of a start-up, or a seed.yaml file.
 ---
 
 # Drafting a seed file
 
-1. **Ask for what you do not have.** You need the company name, the country, how much they want to raise, and either a valuation cap or the share they are willing to sell. Never invent a figure. If they do not know, offer to show two or three options side by side.
-2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company. `local-agreement` anywhere else. If they ask what is usual or allowed there, use `seed_where` and send them to the publisher. Do not answer from memory.
-   For a quick answer, `seed_terms` needs only the country, the raise and the cap.
+1. **Ask for what you do not have.** You need the company name, the country, how much they want to raise, and either a valuation cap, a pre-money valuation if investors get shares now, or the share they are willing to sell. Never invent a figure. If they do not know, offer to show two or three options side by side.
+2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company. `local-agreement` anywhere else. `priced-round` in any country, if investors get new shares now at a set price. If the person says "valuation", ask which one it is. If they ask what is usual or allowed there, use `seed_where` and send them to the publisher. Do not answer from memory.
+   For a quick answer, `seed_terms` needs only the country, the raise and the cap, or `pre_money_valuation` for a priced round.
 3. **Write the file.** Start from the example below, the `seed_template` tool, or a template for a common raise at https://seed.vc/templates.md.
 4. **Check it** with `seed_validate`. Fix every problem it reports.
 5. **Show what it sells** with `seed_preview`. Repeat the percentages exactly, with the notes that state the assumptions.
@@ -54,6 +54,7 @@ Then call `seed_loose_ends` with what you were told. Use `unsure` where the foun
 - A cap always needs `valuation_basis`. Pre-money and post-money sell different amounts.
 - A US SAFE takes a cap, or a discount, or `mfn: true`. Only one.
 - A UK advance subscription needs `longstop_months`, 6 or less. A cap and a discount are both optional.
+- A priced round takes `pre_money_valuation`, and `new_pool` if new options are created in it. No cap, discount or longstop. If they give the value after the money, take the money off first.
 - Write earlier agreements under `outstanding` as they were signed: `amount`, and `valuation_cap` with its basis, `discount`, `interest` and `mfn` if they have them. Never leave one out, or drop a term, because the sums cannot use it.
 - If a preview says that something is not counted, say so every time you repeat a share.
 - Do not add fields the format does not have.
@@ -64,6 +65,7 @@ If you can reach the web, the same tools are at https://seed.vc/mcp/open with no
 
 - Post-money cap: share sold = target / cap.
 - Pre-money cap: share sold = target / (cap + target).
+- Priced round: share sold = target / (pre-money valuation + target).
 - To sell a chosen share on a post-money cap: cap = target / share.
 
 Say that you worked it out yourself, and suggest checking it at https://seed.vc/preview.

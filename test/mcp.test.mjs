@@ -75,3 +75,15 @@ test('apps that can show a picture are given one, and it reaches nothing outside
   assert.doesNotMatch(page.text, /<(script|link|img)[^>]+(src|href)=|fetch\(|XMLHttpRequest|WebSocket|innerHTML/);
   assert.equal(none.error.code, -32002);
 });
+
+test('seed_terms works out a priced round, and asks when the price is not clear', () => {
+  const ask = (args) => talk({ id: 1, method: 'tools/call', params: { name: 'seed_terms', arguments: { country: 'GB', raise: 2000000, ...args } } })[0].result;
+  const r = ask({ pre_money_valuation: 8000000, new_pool: 7.5 });
+  assert.match(r.content[0].text, /New investors: 20\.00%[\s\S]*New option pool: 7\.50%[\s\S]*whole company before this money/);
+  assert.match(r.structuredContent.yaml, /template: priced-round\n  currency: GBP[\s\S]*new_pool: 7\.5 /);
+  assert.ok(!/new_pool/.test(ask({ pre_money_valuation: 8000000, currency: 'EUR' }).structuredContent.yaml), 'nobody asked for a pool');
+  assert.match(ask({ pre_money_valuation: 8000000, currency: 'EUR' }).structuredContent.yaml, /currency: EUR/);
+  assert.match(ask({}).content[0].text, /Give one price/);
+  assert.match(ask({ valuation_cap: 1, pre_money_valuation: 1 }).content[0].text, /Give one price/);
+  assert.match(ask({ valuation_cap: 5000000, new_pool: 10 }).content[0].text, /only for a priced round/);
+});

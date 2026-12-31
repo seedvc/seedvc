@@ -59,7 +59,7 @@ We have agreed terms with an investor. Help me take them to the place where the 
 
 1. Read the latest published version on seed.vc with version_list and version_get. Use that and not the draft, because it is what the investor saw.
 2. Ask me where the agreement will be written: by a lawyer or a notary, or in a tool such as Clerky, SeedLegals or Y Combinator's Send a SAFE.
-3. Write out each figure I need, one on a line, with the name it is likely to have there. Say if the cap counts the new money or not. That is the mistake people make most.
+3. Write out each figure I need, one on a line, with the name it is likely to have there. Say if the cap or the valuation counts the new money or not. That is the mistake people make most.
 4. Do not send, sign or share anything. If you have a connector for that tool, show me what you would do and wait for me.
 ```
 
@@ -72,7 +72,7 @@ Before anybody signs, check that the agreement says what our investor saw.
 
 1. Read the latest published version on seed.vc with version_list and version_get.
 2. Read the agreement. Use the connector for the tool it is in, or ask me for the file.
-3. Give the cap, if it counts the new money or not, the discount and the last date for shares to terms_check. It compares them exactly and says what a difference does to the share.
+3. Give the cap, if it counts the new money or not, the discount and the last date for shares to terms_check. In a priced round, give the pre-money valuation and the new option pool instead. It compares them exactly and says what a difference does to the share.
 4. Compare the company's name and the amount yourself.
 5. Show me what is different or missing. Do not say that the agreement is fine: a lawyer decides that.
 6. Do not change, send or sign anything.
@@ -99,6 +99,7 @@ Read ADDRESS and put this company in our records, such as Affinity, Attio or Hub
 | --- | --- | --- | --- |
 | The page, evidence, proof links and updates | Yes | Yes | Yes |
 | Terms, and who would own what | Post-money SAFE, in dollars | Advance subscription, in pounds | Any agreement with a cap or a discount, in your currency. Interest is kept and shown, and not counted in a share |
+| A priced round, where investors get shares now | Yes | Yes | Yes |
 | Showing your terms to an investor who lives there | With [early access](https://seed.vc/early) | After a UK lawyer approves the wording | Not yet. Each country has its own law |
 | The public record | Form D, from the SEC | Companies House is next | Not yet |
 

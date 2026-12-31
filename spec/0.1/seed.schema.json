@@ -69,7 +69,8 @@
           "enum": [
             "us-post-money-safe",
             "uk-advance-subscription",
-            "local-agreement"
+            "local-agreement",
+            "priced-round"
           ]
         },
         "currency": {
@@ -124,6 +125,18 @@
               "exclusiveMinimum": 0,
               "exclusiveMaximum": 100,
               "description": "Interest for one year, as a percentage. Kept and shown. Never part of a share."
+            },
+            "pre_money_valuation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000000,
+              "description": "Only for a priced round. What the whole company is worth before this round's money."
+            },
+            "new_pool": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100,
+              "description": "Only for a priced round. Options created in it for future staff, as a percentage of the company after the round."
             }
           },
           "dependentRequired": {
@@ -198,6 +211,45 @@
                   },
                   "mfn": false,
                   "interest": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "priced-round"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "required": [
+                  "pre_money_valuation"
+                ],
+                "properties": {
+                  "valuation_cap": false,
+                  "valuation_basis": false,
+                  "discount": false,
+                  "mfn": false,
+                  "longstop_months": false,
+                  "interest": false
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "terms": {
+                "properties": {
+                  "pre_money_valuation": false,
+                  "new_pool": false
                 }
               }
             }

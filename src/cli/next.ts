@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { looseEnds, money, pageOf, parseDraft, stillDue } from '../core/index.js';
+import { looseEnds, money, pageOf, parseDraft, priceOf, stillDue } from '../core/index.js';
 import type { Overview } from './cloud.js';
 import { kept } from './home.js';
 
@@ -34,4 +34,4 @@ export const sentence = (x: Step): string => (/[.?]$/.test(x.do) ? x.do : `${x.d
 export const stepsText = (list: Step[]): string => (list.length ? list.map((x, i) => `${i + 1}. ${sentence(x)}${x.run ? `\n   ${x.run}` : ''}${x.url ? `\n   ${x.url}` : ''}`).join('\n') : 'Nothing is waiting for you.');
 /** Loose ends that are open, in what is written so far. */
 export const openEnds = (currency: string, there?: Overview): number => (there ? there.people.map((p) => looseEnds(p.company_says, p.they_say ?? undefined, currency).length) : kept().map((p) => looseEnds(p.ours, p.theirs, currency).length)).reduce((a, b) => a + b, 0);
-export const figures = (path: string): string => { const d = parseDraft(readFileSync(path, 'utf8')); if (!d.ok) return ''; const { target, currency, terms } = d.file.round; return `${money(target, currency)}${terms.valuation_cap ? ` at ${money(terms.valuation_cap, currency)}` : ''}`; };
+export const figures = (path: string): string => { const d = parseDraft(readFileSync(path, 'utf8')); if (!d.ok) return ''; const { target, currency, terms } = d.file.round; return `${money(target, currency)}${priceOf(terms) ? ` at ${money(priceOf(terms)!.amount, currency)}` : ''}`; };

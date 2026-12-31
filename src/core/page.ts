@@ -45,10 +45,11 @@ export function parseDraft(text: string): Parsed & { yaml: string; terms: boolea
   const yaml = doc.toString({ lineWidth: 0 });
   return { ...parse(yaml), yaml, terms: false };
 }
-export const TERMS_ASKED = { title: 'The terms', ask: 'How much do you want to raise, at what valuation cap, and has anyone invested already?' };
+export const TERMS_ASKED = { title: 'The terms', ask: 'How much do you want to raise, at what valuation cap or price, and has anyone invested already?' };
 /** What kind of agreement it is, in one line, because somebody has to agree to that too. */
 export function agreement(file: SeedFile): string {
   const { template, terms: t } = file.round;
+  if (template === 'priced-round') return `Investors get new shares now, at a set price. What comes with the shares, such as who is paid first if the company is sold, is in the agreement and not here.${file.outstanding?.length ? '' : ' Assumes that nothing signed earlier is still waiting to turn into shares.'}`;
   const kind = template === 'us-post-money-safe' ? 'On a US post-money SAFE.' : `${template === 'local-agreement' ? `The agreement is written where the company is.${t.interest ? ` ${t.interest}% interest a year.` : ''}` : 'On a UK advance subscription.'}${!t.longstop_months ? '' : template === 'local-agreement' ? ` Its last day is ${t.longstop_months} months after signing, and the agreement says what happens then.` : ` It turns into shares within ${t.longstop_months} months, even with no new round.`}`;
   return `${kind}${t.discount ? ` ${t.discount}% discount.` : ''}${file.outstanding?.length ? '' : ' Assumes that nobody has invested before.'}`;
 }

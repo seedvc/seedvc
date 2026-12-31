@@ -61,6 +61,15 @@
     { "name": "interest of zero", "base": "uk", "patch": {"round.template": "local-agreement", "round.terms.interest": 0}, "schema": false, "valid": false, "path": "round.terms.interest" },
     { "name": "interest on a US SAFE", "base": "us", "patch": {"round.terms.interest": 8}, "schema": false, "valid": false, "path": "round.terms.interest" },
     { "name": "interest on a UK advance subscription", "base": "uk", "patch": {"round.terms.interest": 8}, "schema": false, "valid": false, "path": "round.terms.interest" },
-    { "name": "interest with too many decimals", "base": "us", "patch": {"outstanding.0.interest": 4.12345}, "schema": true, "valid": false, "path": "outstanding.0.interest" }
+    { "name": "interest with too many decimals", "base": "us", "patch": {"outstanding.0.interest": 4.12345}, "schema": true, "valid": false, "path": "outstanding.0.interest" },
+    {"name": "a priced round", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 10}}, "schema": true, "valid": true},
+    {"name": "a priced round in the UK, with no new pool", "base": "uk", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 4000000}}, "schema": true, "valid": true},
+    {"name": "a priced round with a pool of 7.5%", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 7.5}}, "schema": true, "valid": true},
+    {"name": "a priced round with no valuation", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"new_pool": 10}}, "schema": false, "valid": false, "path": "round.terms.pre_money_valuation"},
+    {"name": "a priced round with a cap", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 10, "valuation_cap": 8000000, "valuation_basis": "pre-money"}}, "schema": false, "valid": false, "path": "round.terms.valuation_cap"},
+    {"name": "a priced round with a discount", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 10, "discount": 20}}, "schema": false, "valid": false, "path": "round.terms.discount"},
+    {"name": "a priced round with a pool of nothing", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 0}}, "schema": false, "valid": false, "path": "round.terms.new_pool"},
+    {"name": "a priced round with too many decimals in the pool", "base": "us", "patch": {"round.template": "priced-round", "round.terms": {"pre_money_valuation": 8000000, "new_pool": 7.12345}}, "schema": true, "valid": false, "path": "round.terms.new_pool"},
+    {"name": "a pre-money valuation on a SAFE", "base": "us", "patch": {"round.template": "us-post-money-safe", "round.terms": {"valuation_cap": 5000000, "valuation_basis": "post-money", "pre_money_valuation": 4000000}}, "schema": false, "valid": false, "path": "round.terms.pre_money_valuation"}
   ]
 }
