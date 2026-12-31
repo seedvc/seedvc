@@ -78,6 +78,8 @@ An investor can ask to be told by email or in their own chat tool. You can have 
 
 **Overview** shows who has read which version, so you know who is up to date.
 
+Investors ask their questions on the page, and you answer each one once for everybody. They can also tell you where they are, so you do not have to write and ask. [Questions and answers](https://seed.vc/docs/questions)
+
 ## 9. Close the round
 
 Before anybody signs, open **Connections** and type in the figures from the agreement. You see if they match the version your investor read. [How that works](https://seed.vc/docs/tools#your-terms-go-out)
@@ -94,7 +96,7 @@ When everyone is in, press **Close the round**. You see what will happen before 
 
 You can close with an answer still missing. You cannot close while someone says that their record is wrong.
 
-After that, each version you publish is an update to your investors.
+After that, each version you publish is an update to your investors. You also get a short list of what is still to do, such as filings, and your investors see the same list. [After the round](https://seed.vc/docs/after)
 
 ## 10. Raise again
 
@@ -112,7 +114,7 @@ A firm can send you an address that starts with `seed.vc/connect`. If you say ye
 
 ## What an investor can do
 
-They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, and write to you. They can print the page, save it as a PDF or download it as plain text. A copy says which version it is, and does not change when the page does. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
+They can read the page, open any receipt and check its signature, move a slider to see what their money would buy, ask a question, say where they are, and write to you. They can print the page, save it as a PDF or download it as plain text. A copy says which version it is, and does not change when the page does. They can also give the page to [their own assistant](../docs/investors.md). They cannot invest through seed.vc. The money and the agreement are between the two of you.
 
 ## The circles
 

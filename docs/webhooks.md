@@ -9,6 +9,7 @@ seed.vc can tell another system when something happens. Add one under **Connecti
 | `version.published` | A new version is published |
 | `approval.asked` | An assistant asked for something a person has to decide |
 | `link.opened` | An investor opened the page for the first time |
+| `question.asked` | An investor asked a question. The question itself is not sent |
 | `fact.confirmed` | Someone confirmed a statement |
 | `source.failing` | A source stopped answering |
 

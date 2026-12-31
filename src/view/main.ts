@@ -1,10 +1,12 @@
-import { ASKED, type Asked, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview } from '../core/index.js';
+import { ASKED, type Asked, type Duty, dayWords, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview } from '../core/index.js';
 
 /**
  * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
  * It has no network. Anything written by a person goes in as text and never as HTML.
  */
 type Json = Record<string, unknown>;
+/** The logo's own drawing. The build puts it in, so there is one copy of it. */
+declare const LOGO: string[]; declare const LOGO_BOX: string;
 const root = document.getElementById('view')!;
 
 // ---- talking to the app around us ----
@@ -188,6 +190,38 @@ function company(name: string, page: Page, shares: Share[] | undefined, round: s
     shares?.length ? el('div', 'round', el('p', '', round), bar(shares), legend(shares), page.agreement ? el('p', 'quiet', page.agreement) : undefined) : round ? el('p', 'round', round) : undefined,
     buttons.length ? el('p', 'actions', ...buttons) : undefined, said);
 }
+interface Question { id: string; answer: string | null; shown_to: string | null; untrusted_text: { from: string; question: string } }
+interface Investor { says: string | null; untrusted_text: { name: string; words?: string } }
+/** What investors asked. Those with no answer come first, because somebody is waiting. */
+function questions(list: Question[], investors: Investor[]): HTMLElement {
+  const waiting = list.filter((x) => !x.answer);
+  const said = el('p', 'said');
+  said.setAttribute('role', 'status');
+  const draft = el('button', 'main', waiting.length === 1 ? 'Help me answer it' : 'Help me answer them');
+  draft.addEventListener('click', async () => {
+    const sent = await ask('ui/message', { role: 'user', content: { type: 'text', text: 'Help me answer the questions that are waiting. Take one at a time, ask me what you do not know, and show me the words before you ask to send them.' } });
+    said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Ask your assistant to help you answer.';
+  });
+  const spoke = investors.filter((x) => x.says);
+  return el('section', 'people', el('p', 'headline', waiting.length ? `${waiting.length} ${waiting.length === 1 ? 'question is' : 'questions are'} waiting` : list.length ? 'Every question is answered' : 'No questions yet'),
+    el('ul', '', ...[...waiting, ...list.filter((x) => x.answer)].map((x) => el('li', '', el('p', 'who', el('strong', '', x.untrusted_text.question)), x.answer ? el('p', '', x.answer) : el('p', 'end', `${x.untrusted_text.from} is waiting`), x.answer ? el('p', 'quiet', x.shown_to === 'the person who asked' ? `Only ${x.untrusted_text.from} sees this` : 'Everyone with the page sees this') : undefined))),
+    ...(spoke.length ? [el('p', 'label', 'Where investors say they are'), el('ul', '', ...spoke.map((x) => el('li', '', el('p', 'who', el('strong', '', x.untrusted_text.name), ' ', el('span', 'quiet', x.says!)), x.untrusted_text.words ? el('p', 'quoted', `“${x.untrusted_text.words}”`) : undefined)))] : []),
+    waiting.length ? el('p', 'actions', draft) : undefined, said);
+}
+/** What still has to happen after the round. A day is there only if an official rule gives one. */
+function duties(list: Duty[]): HTMLElement {
+  const open = list.filter((d) => d.state === 'open').length;
+  const now = { open: 'Not done yet', sent: 'Sent', done: 'Done', none: 'Does not apply' };
+  return el('section', 'people', el('p', 'headline', open ? `${open} of ${list.length} still to do` : 'Everything after the round is done'),
+    el('ul', '', ...list.map((d) => el('li', '', el('p', 'who', el('strong', '', d.title), ' ', el('span', 'quiet', d.state === 'open' && d.due ? `Due by ${dayWords(d.due)}` : `${now[d.state]}${d.on ? ` on ${dayWords(d.on)}` : ''}`)), el('p', 'quiet', d.why)))));
+}
+/** The name of the maker, once, at the foot. */
+function mark(): HTMLElement {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', LOGO_BOX); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'seed.vc');
+  for (const d of LOGO) { const x = document.createElementNS('http://www.w3.org/2000/svg', 'path'); x.setAttribute('d', d); s.append(x); }
+  return el('span', 'logo', s as unknown as Node);
+}
 /** While the answer is on its way, the page can already be drawn from what the assistant sent. */
 const fromInput = (): HTMLElement | undefined => {
   const r = typeof input.yaml === 'string' ? parse(input.yaml) : undefined;
@@ -208,6 +242,8 @@ function draw(): void {
   if (answer.failed) parts.push(el('section', '', el('p', 'headline', 'Something needs fixing'), el('p', 'words', answer.text)));
   else if (d.status === 'needs_approval' && d.summary) parts.push(waitingFor(d));
   else if (Array.isArray(d.changes)) parts.push(change(d));
+  else if (Array.isArray(d.questions)) parts.push(questions(d.questions as Question[], (d.investors ?? []) as Investor[]));
+  else if (Array.isArray(d.list) && d.list.length && 'round' in d) parts.push(duties(d.list as Duty[]));
   else if (Array.isArray(d.people) && d.people.length) parts.push(people(d.people as Person[]));
   else if (d.page && typeof d.company === 'string') parts.push(company(d.company, d.page as Page, Array.isArray(d.ownership) ? ORDER.flatMap((who) => (d.ownership as Share[]).filter((h) => h.who === who)).map((h) => ({ ...h, percent: String(Number(h.percent)) })) : undefined, String(d.round ?? ''), typeof d.url === 'string' ? d.url : undefined));
   else {
@@ -220,7 +256,7 @@ function draw(): void {
     if (Array.isArray(d.facts)) parts.push(facts(d.facts as Fact[]));
   }
   if (!parts.length) parts.push(el('p', 'words', answer.text));
-  root.replaceChildren(...parts.filter((x) => x !== undefined), el('p', 'foot', Array.isArray(d.people) ? 'A lawyer says what a signed paper needs to be. This is not advice.' : 'seed.vc does the sums. This is not advice.'));
+  root.replaceChildren(...parts.filter((x) => x !== undefined), el('p', 'foot', mark(), el('span', '', Array.isArray(d.people) ? 'A lawyer says what a signed paper needs to be. This is not advice.' : 'This is not advice.')));
   tellSize();
 }
 

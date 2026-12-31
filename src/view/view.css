@@ -31,3 +31,5 @@ button { font: inherit; cursor: pointer; min-height: 40px; } .main { background:
 @media (max-width: 460px) { .parts > div { grid-template-columns: 1fr; } .page .actions > button { width: 100%; } }
 .round > .quiet { margin-top: 10px; }
 .people ul { list-style: none; padding: 0; margin: 12px 0 14px; border-top: 1px solid var(--line); } .people li { padding: 11px 0; border-bottom: 1px solid var(--line); } .who .quiet { margin-left: 6px; } .end { color: var(--wait); } .quoted { margin-top: 5px; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .logo { flex: none; display: block; color: var(--color-text-primary, var(--ink)); } .logo svg { display: block; height: 17px; width: auto; fill: currentColor; } .foot > :last-child { text-align: right; }

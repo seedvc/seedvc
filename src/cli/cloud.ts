@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type EndRole, type Says, parse } from '../core/index.js';
+import { type Duty, type EndRole, type Says, parse } from '../core/index.js';
 import { problemsText } from '../actions.js';
 
 /** Everything in this tool that talks to seed.vc. The rest works offline. */
@@ -46,7 +46,7 @@ const PAGE = (title: string, words: string): string => `<!doctype html><html lan
  * The person says yes in their own browser, on seed.vc, and chooses the company and what this terminal may do.
  * The answer comes back to this computer only. A password or a key is never typed here.
  */
-export async function signIn(show: (url: string) => void): Promise<void> {
+export async function signIn(show: (url: string) => void, stop?: AbortSignal): Promise<void> {
   const at = base();
   const secret = randomBytes(32).toString('base64url');
   const state = randomBytes(16).toString('base64url');
@@ -60,6 +60,7 @@ export async function signIn(show: (url: string) => void): Promise<void> {
     const url = `${at}/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: back, code_challenge: createHash('sha256').update(secret).digest('base64url'), code_challenge_method: 'S256', state, resource: `${at}/mcp` })}`;
     const code = new Promise<string>((done, fail) => {
       const late = setTimeout(() => fail(new CloudError('Nobody answered in ten minutes, so the sign-in was stopped.')), 600_000);
+      stop?.addEventListener('abort', () => { clearTimeout(late); fail(new CloudError('Nothing was shared.')); }, { once: true });
       server.on('request', (req, res) => {
         const u = new URL(req.url ?? '/', back);
         if (u.pathname !== '/done' || u.searchParams.get('state') !== state) { res.writeHead(404).end(); return; }
@@ -157,3 +158,25 @@ export async function ends(): Promise<{ name: string; currency: string; shown: b
 export async function endsAdd(who: Record<string, string>): Promise<void> { await call('POST', `/ventures/${(await venture()).id}/ends`, who); }
 /** Nobody is written to until the person approves the email on seed.vc. */
 export async function endsAsk(ids: string[]): Promise<string> { return (await call<{ url: string }>('POST', `/ventures/${(await venture()).id}/ends/ask`, { people: ids.join(',') })).url; }
+
+// ---- everything at once, for the first page ----
+export interface Next { who: 'assistant' | 'founder'; do: string; tool?: string; url?: string }
+export interface Asked { id: string; answer: string | null; shown_to: string | null; asked_at: string; untrusted_text: { from: string; question: string } }
+export interface Reader { id: string; name: string; state: string; opened_at: string | null; says: string | null; words: string }
+export interface Overview { id: string; name: string; url: string; version: number | null; waiting: number; next: Next[]; questions: Asked[]; readers: Reader[]; people: OnList[]; after: Duty[] }
+export async function overview(): Promise<Overview> {
+  const v = await venture();
+  const at = `/ventures/${v.id}`;
+  const [d, q, links, e, after] = await Promise.all([
+    call<{ approvals_waiting: number; published_version: number | null; next?: Next[]; url: string }>('GET', at),
+    call<{ questions: Asked[]; investors: { id: string; says: string | null; untrusted_text: { name: string; words: string } }[] }>('GET', `${at}/questions`),
+    call<{ links: { id: string; name: string; state: string; opened_at: string | null; revoked_at: string | null }[] }>('GET', `${at}/links`),
+    call<{ people: OnList[] }>('GET', `${at}/ends`), call<{ list: Duty[] }>('GET', `${at}/after`),
+  ]);
+  const says = new Map(q.investors.map((x) => [x.id, x]));
+  return { id: v.id, name: v.name, url: `${base()}/app/${v.id}`, version: d.published_version, waiting: d.approvals_waiting, next: d.next ?? [], questions: q.questions, people: e.people, after: after.list,
+    readers: links.links.filter((x) => !x.revoked_at).map((x) => ({ id: x.id, name: x.name, state: x.state, opened_at: x.opened_at, says: says.get(x.id)?.says ?? null, words: says.get(x.id)?.untrusted_text.words ?? '' })) };
+}
+export async function questions(): Promise<Asked[]> { return (await call<{ questions: Asked[] }>('GET', `/ventures/${(await venture()).id}/questions`)).questions; }
+/** Nothing goes out until the person has read it once more on seed.vc. */
+export async function answers(list: { id: string; answer: string; all: boolean }[]): Promise<string> { return (await call<{ url: string }>('POST', `/ventures/${(await venture()).id}/questions/answer`, { answers: JSON.stringify(list) })).url; }

@@ -1,6 +1,6 @@
 # Quickstart
 
-seed.vc is free software for raising a first round. It helps a founder find [loose ends](https://seed.vc/docs/loose-ends) before an investor does, and keeps investors on one page that is always current.
+seed.vc is free software for raising a first round. Each question in the round is asked once, answered by whoever knows, and kept up to date for everyone who is allowed to see it. It starts with [loose ends](https://seed.vc/docs/loose-ends), and goes on to [what has to happen after the round](https://seed.vc/docs/after).
 
 It has two halves. The product gives you one private page for your raise, which you keep current for the investors you invite. [Keep a raise live](../docs/raise.md) walks through it. Underneath is an open file format that anyone can use without an account, and this page starts there.
 
@@ -18,7 +18,7 @@ You need Node 20 or later. There is nothing to install and no account.
 npx seed.vc
 ```
 
-It asks four questions, and draws what your terms sell. Move the cap with the arrow keys and watch who owns what. [Everything it can do](../docs/commands.md)
+It asks four questions, and draws what your terms sell. Then it stays open as one window for the whole raise, beside your assistant if you use one. [Everything it can do](../docs/commands.md)
 
 ## Next
 

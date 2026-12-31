@@ -32,6 +32,10 @@ At the end of a private page there is an address you can give to your own assist
 
 Tidewaiter is made up, and the example is shortened.
 
+## Questions, and after the round
+
+`questions` holds what investors asked and what the founder answered, with the version each answer was written on. If you invested, `after_the_round` holds what is done and what is due. Both are the founder's word.
+
 ## Goals
 
 `goals` holds what the company said it would do. `first_said_for` is the first day it gave, from the version where the goal first appeared. `now_for` is the day it gives today.

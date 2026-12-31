@@ -1,6 +1,6 @@
 # seed.vc
 
-The open file format behind [seed.vc](https://seed.vc), and the tools that read it.
+The open file format behind [seed.vc](https://seed.vc), and the tools that read it. seed.vc is for a seed round where nobody has to ask twice.
 
 `seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. A fact is either read from a source or stated by a person, and a statement can say if it is about the team, the customers, the product, the market or what could go wrong. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
 
@@ -17,10 +17,12 @@ $ npx seed.vc
     Raising        ‹     $750,000 ›
   › Valuation cap  ‹  $12,500,000 ›
 
-  Left and right change it. S saves, Q leaves.
+  Left and right change it, or type a figure. S saves, Q leaves.
 ```
 
-It asks four questions and draws what your terms sell. `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
+The first time, it asks four questions and draws what your terms sell. After that it opens one window for the whole raise, with what needs you first. If your assistant changes the file, you see what it changed straight away. `seed assistant` adds these tools to Claude Code, Codex, Cursor, Gemini CLI and VS Code.
+
+`seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
 
 It covers a US post-money SAFE, a UK advance subscription, and any other agreement that has a cap or a discount, in any currency.
 
@@ -54,4 +56,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem to hello@seed.
 
 Made by [David Reynolds](https://github.com/reynolds-uk). Free to use under the Apache 2.0 licence.
 
-The hosted product at seed.vc gives a founder one private page for their raise, which they keep current for the investors they invite. It is separate and is not in this repository.
+The hosted product at [seed.vc](https://seed.vc) is free software for raising a first round. Each question is asked once, answered by whoever knows, and kept up to date for everyone who is allowed to see it. It is separate and is not in this repository.

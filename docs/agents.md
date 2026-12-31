@@ -52,7 +52,15 @@ It cannot send, sign, publish or contact anyone. We do not store what your assis
 
 ## On your own computer
 
-The same eight tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine.
+The same eight tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine. In the folder of your company, type:
+
+```
+npx seed.vc assistant
+```
+
+It finds the assistants on your computer, asks which ones you want, shows which files change and adds itself. It works with Claude Code, Codex, Cursor, Gemini CLI and VS Code. It keeps everything that is in those files already. If you leave `npx seed.vc` open beside your assistant, you see each change to your company as it happens.
+
+To do it by hand in Claude Code:
 
 ```
 claude mcp add seed -- npx -y seed.vc mcp

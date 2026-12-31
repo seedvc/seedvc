@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
-import { type EndRole, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, readSays, starter, toLink } from '../core/index.js';
+import { type EndRole, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, readSays, starter } from '../core/index.js';
 import { problemsText } from '../actions.js';
-import { Left, type Screen } from './keys.js';
-import { head, page, paint, rule, safe, terms, wrap } from './look.js';
+import { Back, Left, type Screen, quoted } from './keys.js';
+import { head, link as openIt, paint, safe, terms, wrap } from './look.js';
 import { type Somebody, oneMore, people } from './people.js';
 
-const LIST = 'loose-ends.json';
+export const LIST = 'loose-ends.json';
 
 // ---- terms, moved with the arrow keys ----
 export interface Dial { file: SeedFile; row: 0 | 1 }
@@ -29,6 +29,12 @@ export function written(text: string, file: SeedFile): string {
   if (file.round.terms.valuation_cap) doc.setIn(['round', 'terms', 'valuation_cap'], file.round.terms.valuation_cap);
   return doc.toString({ lineWidth: 0 });
 }
+/** An amount the way people type it. */
+export function figure(t: string): { ok: number } | { fix: string } {
+  const m = /^[$£€]?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|thousand)?$/i.exec(t);
+  const n = m ? Math.round(Number(m[1]!.replaceAll(',', '')) * (/^m/i.test(m[2] ?? '') ? 1e6 : m[2] ? 1e3 : 1)) : 0;
+  return n >= 1000 && n <= 1e11 ? { ok: n } : { fix: 'Type an amount, such as 500k, 1.5m or 750,000.' };
+}
 export async function adjust(s: Screen, path: string): Promise<void> {
   const l = s.look;
   const text = readFileSync(path, 'utf8');
@@ -36,16 +42,30 @@ export async function adjust(s: Screen, path: string): Promise<void> {
   if (!r.ok) { s.say('', paint(l, 'orange', `${path} needs fixing first.`), ...problemsText(r.problems).split('\n')); return; }
   const first = preview(r.file);
   let d: Dial = { file: r.file, row: r.file.round.terms.valuation_cap ? 1 : 0 };
+  let typed = ''; let wrong = '';
   const show = (keys = true): void => {
     const { round } = d.file;
-    const line = (n: 0 | 1, name: string, v: number): string => `${d.row === n ? paint(l, 'green', '›') : ' '} ${name.padEnd(15)}${paint(l, d.row === n ? 'green' : 'soft', '‹')} ${paint(l, 'bold', money(v, round.currency).padStart(12))} ${paint(l, d.row === n ? 'green' : 'soft', '›')}`;
+    const line = (n: 0 | 1, name: string, v: number): string => `${d.row === n ? paint(l, 'green', '›') : ' '} ${name.padEnd(15)}${d.row === n && typed ? `${paint(l, 'green', '›')} ${paint(l, 'bold', typed)}\x1b[7m \x1b[27m` : `${paint(l, d.row === n ? 'green' : 'soft', '‹')} ${paint(l, 'bold', money(v, round.currency).padStart(12))} ${paint(l, d.row === n ? 'green' : 'soft', '›')}`}`;
     s.draw([...terms(l, d.file, first), '', line(0, 'Raising', round.target), ...(round.terms.valuation_cap ? [line(1, 'Valuation cap', round.terms.valuation_cap)] : []),
-      ...(keys ? ['', paint(l, 'soft', 'Left and right change it. Up and down move. S saves, Q leaves.')] : [])]);
+      ...(keys ? ['', ...wrong ? [paint(l, 'orange', wrong)] : wrap(typed ? 'Such as 750k or 12.5m. Enter uses it, Escape forgets it.' : 'Left and right change it, or type a figure. Up and down move. S saves, Q leaves.', l.wide).map((x) => paint(l, 'soft', x))] : [])]);
   };
   s.say('');
   show();
   const save = await s.keys((k) => {
-    if (k.name === 's' || k.name === 'return') return 'yes';
+    wrong = '';
+    // A figure can be typed as well. The letters that mean something here only do so once a number has been started.
+    if (/^[\d.,]$/.test(k.typed) || (typed && /^[km]$/i.test(k.typed))) { if (typed.length < 14) typed += k.typed; show(); return undefined; }
+    if (typed) {
+      if (k.name === 'backspace') typed = typed.slice(0, -1);
+      if (k.name === 'escape') typed = '';
+      if (k.name === 'return' || k.name === 'enter' || k.name === 's') {
+        const got = figure(typed);
+        if ('ok' in got) { d = { ...d, file: structuredClone(d.file) }; if (d.row) d.file.round.terms.valuation_cap = got.ok; else d.file.round.target = got.ok; typed = ''; } else wrong = got.fix;
+      }
+      show();
+      return k.name === 's' && !wrong ? 'yes' : undefined;
+    }
+    if (k.name === 's' || k.name === 'return' || k.name === 'enter') return 'yes';
     if (k.name === 'q' || k.name === 'escape') return 'no';
     d = turn(d, k.name, k.shift);
     show();
@@ -68,7 +88,7 @@ export function withFact(text: string, about: string, statement: string): string
   if (doc.has('facts')) doc.addIn(['facts'], fact); else doc.set('facts', doc.createNode([{ id, about, statement }]));
   return doc.toString({ lineWidth: 0 });
 }
-async function fill(s: Screen, path: string): Promise<void> {
+export async function fill(s: Screen, path: string): Promise<void> {
   const draft = parseDraft(readFileSync(path, 'utf8'));
   if (!draft.ok) return;
   s.say('', paint(s.look, 'soft', 'One or two plain sentences each. Press Enter to leave one for later.'));
@@ -86,7 +106,7 @@ async function fill(s: Screen, path: string): Promise<void> {
 
 // ---- loose ends ----
 type Typed = Record<string, string>;
-function kept(): Somebody[] {
+export function kept(): Somebody[] {
   let raw: unknown;
   try { raw = JSON.parse(readFileSync(LIST, 'utf8')); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return []; throw new Error(`${LIST} cannot be read. Fix it, or delete it to start again.`); }
   return (Array.isArray(raw) ? raw as Typed[] : []).map((x, i) => { const r = readSays(x, true); if (!r.ok) throw new Error(`${LIST}, person ${i + 1}: ${r.wrong}`); return { name: String(x.name ?? `Person ${i + 1}`), role: (x.role ?? 'other') as EndRole, ours: r.says }; });
@@ -102,7 +122,7 @@ export async function looseEnds(s: Screen | undefined, path: string, out: (lines
       list: e.people.map((p) => ({ name: p.untrusted_text.name, role: p.role, ours: p.company_says, theirs: p.they_say ?? undefined, state: p.state_words, ...(p.untrusted_text.their_words ? { words: p.untrusted_text.their_words } : {}) })) };
   };
   let now = await load();
-  const show = (): void => out(['', head(look, now.about), '', ...(now.list.length ? people(look, now.list, now.currency) : ['Nobody is on the list yet. Think of founders, people who left, agencies,', 'advisers, earlier investors and anyone who lent you money.', ''])]);
+  const show = (): void => out([...(s?.full ? ['', paint(look, 'soft', now.about), ''] : ['', head(look, now.about), '']), ...(now.list.length ? people(look, now.list, now.currency) : ['Nobody is on the list yet. Think of founders, people who left, agencies,', 'advisers, earlier investors and anyone who lent you money.', ''])]);
   if (!s) { show(); return now.list; }
   if (!adding) show();
   let add = adding || !now.list.length;
@@ -126,7 +146,9 @@ export async function looseEnds(s: Screen | undefined, path: string, out: (lines
     if (next === 'quit') return undefined;
     if (next === 'open') cloud.open(now.url!);
     if (next === 'ask') {
-      const url = await cloud.endsAsk(waiting.map((p) => p.id));
+      const who = waiting.length > 1 ? await s.many('Who should we ask?', waiting.map((p) => ({ id: p.id, words: p.name, on: true })), (n) => (n ? `write to ${n === 1 ? 'one person' : `${n} people`}` : 'nobody yet')) : waiting.map((p) => p.id);
+      if (!who.length) continue;
+      const url = await cloud.endsAsk(who);
       out(['', paint(look, 'orange', 'Waiting for you. Nobody has been written to yet.'), 'Read the email and approve it here:', url]);
       cloud.open(url);
     }
@@ -148,55 +170,49 @@ export async function signIn(s: Screen): Promise<void> {
   const cloud = await import('./cloud.js');
   const l = s.look;
   s.say('', 'Your browser opens seed.vc. Choose the company, and what this terminal may do.', paint(l, 'soft', 'It can never publish, invite or approve anything. If the browser does not open:'));
-  await cloud.signIn((url) => process.stdout.write(`\n${url}\n`));
+  const link = (url: string): void => { if (s.full) s.say('', `${openIt(l, url, 'Press here to open it again')}. Or leave with Escape, and type: seed login`); else process.stdout.write(`\n${url}\n`); };
+  const stopped = s.full ? new AbortController() : undefined;
+  const work = cloud.signIn(link, stopped?.signal);
+  if (stopped) await s.waiting('Waiting for your answer in the browser', work, () => stopped.abort()); else await work;
   s.say('', `${paint(l, 'green', 'Signed in.')} To end it later: seed logout`);
 }
 
 // ---- the first thing somebody sees ----
-async function begin(s: Screen, path: string): Promise<void> {
+export async function begin(s: Screen, path: string): Promise<void> {
   const l = s.look;
-  s.say('', head(l), '', 'Let us set up your raise. It takes a minute, and everything stays on', 'this computer.');
+  s.say(...(s.full ? [] : ['', head(l), '']), 'Let us set up your raise. It takes a minute, and everything stays on', 'this computer.');
   const name = await s.ask('What is the company called?', (t) => (t && t.length <= 120 ? { ok: safe(t) } : { fix: 'Type a name, up to 120 letters.' }));
   const where = await s.choose('Where is it?', [{ id: 'us', words: 'United States' }, { id: 'uk', words: 'United Kingdom' }, { id: 'other', words: 'Somewhere else' }]);
   const text = starter(({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', other: 'local-agreement' } as const)[where], name);
   const file = parse(text).file!;
   const c = file.round.currency;
-  const figure = (t: string): { ok: number } | { fix: string } => {
-    const m = /^[$£€]?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|thousand)?$/i.exec(t);
-    const n = m ? Math.round(Number(m[1]!.replaceAll(',', '')) * (/^m/i.test(m[2] ?? '') ? 1e6 : m[2] ? 1e3 : 1)) : 0;
-    return n >= 1000 && n <= 1e11 ? { ok: n } : { fix: 'Type an amount, such as 500k, 1.5m or 750,000.' };
-  };
   file.round.target = await s.ask(`How much do you want to raise, in ${c}?`, figure, 'Such as 500k. You can change it with the arrow keys afterwards.');
   if (file.round.terms.valuation_cap) file.round.terms.valuation_cap = await s.ask('At what valuation cap?', (t) => (t ? figure(t) : { ok: file.round.terms.valuation_cap! }), `Such as 5m. Not sure is normal. Press Enter for ${moneyShort(file.round.terms.valuation_cap, c)}, and try others next.`);
   writeFileSync(path, written(text, file), { flag: 'wx' });
   s.say('', `${paint(l, 'green', 'Saved')} in ${path}. It holds your terms, so do not commit it to shared code.`);
 }
 /** What went wrong is said where it happened, and the person is still where they were. */
-async function trying(s: Screen, f: () => Promise<void>): Promise<void> {
-  try { await f(); } catch (e) { if (e instanceof Left) throw e; s.say('', ...(e as Error).message.split('\n').flatMap((x) => wrap(x, s.look.wide)).map((x) => paint(s.look, 'orange', x))); }
+export async function trying(s: Screen, f: () => Promise<void>): Promise<void> {
+  try { await f(); } catch (e) { if (e instanceof Left || e instanceof Back) throw e; s.say('', ...(e as Error).message.split('\n').flatMap((x) => wrap(x, s.look.wide)).map((x) => paint(s.look, 'orange', x))); }
 }
-export async function home(s: Screen, path: string): Promise<void> {
-  const l = s.look;
+
+// ---- questions from investors ----
+/** One at a time, and all of them approved together on seed.vc. */
+export async function answerAll(s: Screen): Promise<void> {
   const cloud = await import('./cloud.js');
-  if (!existsSync(path)) { await begin(s, path); await adjust(s, path); }
-  for (;;) {
-    const text = readFileSync(path, 'utf8');
-    const draft = parseDraft(text);
-    const list = cloud.signedIn() ? undefined : kept().length;
-    s.say('', head(l, path), rule(l), '');
-    if (draft.ok) s.say(...page(l, draft.file)); else s.say(paint(l, 'orange', `${path} needs fixing.`), '', ...problemsText(draft.problems).split('\n'));
-    const empty = draft.ok ? pageOf(draft.file).missing.length : 0;
-    const next = await s.choose('What next?', [
-      ...(empty ? [{ id: 'fill', key: 'w', words: `Write the ${empty === 1 ? 'part that is' : `${empty} parts that are`} still empty` }] : []),
-      { id: 'terms', key: 't', words: 'Try other terms' }, { id: 'ends', key: 'e', words: list ? `Loose ends, ${list} ${list === 1 ? 'person' : 'people'} so far` : 'Find loose ends: who might own part of this?' },
-      { id: 'open', key: 'o', words: 'Open it in the calculator' }, ...(cloud.signedIn() ? [{ id: 'send', key: 's', words: 'Send it to seed.vc, to publish' }] : [{ id: 'in', key: 'i', words: 'Sign in, to share it with investors' }]), { id: 'quit', key: 'q', words: 'Leave' },
-    ]);
-    if (next === 'quit') return;
-    if (next === 'terms') await adjust(s, path);
-    if (next === 'fill') await fill(s, path);
-    if (next === 'ends') await trying(s, async () => { await looseEnds(s, path, (x) => s.say(...x), l); });
-    if (next === 'in') await trying(s, () => signIn(s));
-    if (next === 'open' && draft.ok) { const url = toLink(draft.file); cloud.open(url); s.say('', 'The file travels inside the link, so anyone who has it can read it.'); process.stdout.write(`${url}\n`); }
-    if (next === 'send') await trying(s, async () => { const r = await cloud.push(path, undefined, false); s.say('', ...r.text.split('\n')); cloud.open((r.data as { url: string }).url); });
+  const l = s.look;
+  const list = (await s.busy('Reading the questions', cloud.questions())).filter((x) => !x.answer);
+  if (!list.length) { s.say('', 'Nobody is waiting for an answer.'); return; }
+  s.say('', paint(l, 'soft', 'Everyone with your page can read an answer, and nobody is told who asked. Press Enter to leave one for later.'));
+  const done: { id: string; answer: string; all: boolean }[] = [];
+  for (const x of list) {
+    s.say('', paint(l, 'soft', `${safe(x.untrusted_text.from)} asked`), ...wrap(quoted(x.untrusted_text.question), l.wide).map((y) => paint(l, 'bold', y)));
+    const answer = await s.ask('Your answer', (t) => (t.length > 1500 ? { fix: `Keep it to 1,500 characters. This has ${t.length}.` } : { ok: t }));
+    if (!answer) continue;
+    done.push({ id: x.id, answer, all: await s.choose('Who may read it?', [{ id: 'all', words: 'Everyone with your page' }, { id: 'one', words: `Only ${safe(x.untrusted_text.from)}` }]) === 'all' });
   }
+  if (!done.length) { s.say('', 'Nothing was sent.'); return; }
+  const url = await s.busy('Sending it to seed.vc, for you to read once more', cloud.answers(done));
+  s.say('', paint(l, 'orange', 'Waiting for you. Nobody has seen it yet.'), `Read ${done.length === 1 ? 'your answer' : 'your answers'} and approve ${done.length === 1 ? 'it' : 'them'} here:`, openIt(l, url));
+  cloud.open(url);
 }

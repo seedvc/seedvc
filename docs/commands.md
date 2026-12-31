@@ -1,22 +1,22 @@
 # In the terminal
 
-Type `seed` and it starts. It asks four questions, draws what your terms sell, and saves a `seed.yaml`. Nothing leaves your computer until you sign in.
+Type `seed` and one window opens for the whole raise. It lists what needs you first, and shows a picture of whatever you choose. Nothing leaves your computer until you sign in.
 
 ```
-  seed●vc                                    seed.yaml
+  seed●vc                                       Tidewaiter  Version 2 live, 3 readers
 
-  Raising $750,000 at a $12.5 million post-money cap
+  › n  Next           ● 2 waiting for you     │  1. Answer a question from an investor
+    p  Your page        Every part written    │     seed questions
+    t  Terms            $750k at $12.5m       │
+    e  Loose ends     ● 2 open                │  2. Tom told us something different from you
+    u  Questions      ● 1 waiting             │     seed ends
+    i  Investors      ● 1 would like to talk  │
+    a  Assistants       Codex, Cursor         │
 
-  ████████████████████████████████████████████████ ░░░
-
-  █ You and existing holders      94%   was 92.5%
-  ░ New investors                  6%   was 7.5%
-
-    Raising        ‹     $750,000 ›
-  › Valuation cap  ‹  $12,500,000 ›
-
-  Left and right change it. S saves, Q leaves.
+  Q leaves   Up and down move   Enter opens, or press a letter
 ```
+
+The first time, it asks four questions and saves a `seed.yaml`. After that, everything is one key away: move the arrows and press Enter, or press the letter. Escape goes back, and saves nothing.
 
 You need [Node](https://nodejs.org) 20 or later. Try it without installing anything:
 
@@ -32,16 +32,23 @@ npm install -g seed.vc
 
 Without installing, put `npx seed.vc` in place of `seed` in any command on this page.
 
-Once your terms are drawn, you can write the parts that are still empty, [find loose ends](https://seed.vc/docs/loose-ends), open the file in the calculator, or sign in and send it.
+## Beside your assistant
+
+Leave the window open while your assistant works in the same folder. When it changes `seed.yaml`, you see what it changed in plain words, and the picture moves with it.
+
+`seed assistant` adds seed.vc to the assistants you use here. It finds Claude Code, Codex, Cursor, Gemini CLI and VS Code, lets you tick the ones you want, and shows which files change before it writes them.
 
 ## The parts on their own
 
 | Command | What it does |
 | --- | --- |
 | `seed` | Starts, or carries on with the `seed.yaml` in this folder |
-| `seed terms` | Moves the raise and the cap with the arrow keys. Shift takes bigger steps |
+| `seed next` | Says what to do next, and the command for each thing |
+| `seed terms` | Moves the raise and the cap with the arrow keys, or takes a figure that you type, such as `12.5m`. Shift takes bigger steps |
 | `seed ends` | Lists who might own part of the company, and what is not settled. `seed ends add` adds somebody |
 | `seed page` | Draws the whole company, the way an investor reads it |
+| `seed write` | Goes through the parts that are still empty. `seed write team "..."` writes one |
+| `seed assistant` | Adds seed.vc to your assistants in this folder |
 
 Without an account, the list of people is kept in `loose-ends.json` in the same folder. It names people, so do not commit it or share it.
 
@@ -58,6 +65,8 @@ These never ask a question, so a script or an assistant can run them. Every comm
 | `seed import captable.zip --to seed.yaml` | Fills in earlier SAFEs from a cap table export in the Open Cap Table Format. Says what it left out, and why |
 | `seed link` | Prints a link that opens the file in the calculator |
 | `seed verify receipt.json --key KEY` | Checks a signed [receipt](../spec/0.1/receipts.md) |
+| `seed next --json` | What to do next, as data, with a command or an address for each step |
+| `seed assistant --for cursor,codex` | Adds seed.vc without asking. `--print` only says what would change. `--account` adds your company on seed.vc too |
 | `seed mcp` | Runs the local [agent server](../docs/agents.md) |
 
 ## With an account
@@ -70,6 +79,9 @@ These talk to seed.vc. Everything else works offline and sends nothing.
 | `seed ends push` | Moves the list on this computer to seed.vc. Nobody on it is told |
 | `seed pull` | Gets your draft from seed.vc |
 | `seed push --note "Why"` | Sends your file, asks to publish it, and prints the address where you approve it |
+| `seed questions` | Lists what investors asked, and lets you answer. For scripts: `seed questions answer ID "..."`, with `--only` to show it only to the person who asked. [Questions](https://seed.vc/docs/questions) |
+| `seed investors` | Shows who opened your page, and where each investor says they are |
+| `seed after` | Shows what is left to do [after the round](https://seed.vc/docs/after) |
 | `seed status` | Shows what is published, what was read from a source and what is waiting |
 
 The terminal can prepare, and never publish, invite or approve. Those open in your browser, for you to read first. The sign-in is kept in your own settings folder, where only you can read it.

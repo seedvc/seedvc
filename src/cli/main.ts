@@ -4,16 +4,20 @@ import { parseArgs } from 'node:util';
 import { parseDocument } from 'yaml';
 import { previewData, problemsText } from '../actions.js';
 import { Left, Screen } from './keys.js';
+import { bigLogo } from './logo.js';
 import { head, lookOf, owners, page, paint as tint } from './look.js';
 import {
-  type NextRound, type Receipt, type SeedFile, TEMPLATES, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
+  ABOUT, type NextRound, type Receipt, type SeedFile, TEMPLATES, pageOf, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
 } from '../core/index.js';
 import { VERSION } from '../version.js';
 
-const HELP = `  seed                        Start here. It asks, draws and saves
+const HELP = `  seed                        Start here. One window for the whole raise
+  seed next                   What to do next, and the command for it
   seed terms [file]           Move the raise and the cap with the arrow keys
   seed ends                   Find loose ends: who might own part of this?
   seed page [file]            Draw the whole company, the way an investor reads it
+  seed write [part] [words]   Write a part that is still empty, such as: seed write team "..."
+  seed assistant              Add seed.vc to your assistant, in this folder  --for claude,cursor --account
 
   seed init [file]            Start a seed.yaml          --template us | uk | other, --name "Company"
   seed validate [file]        Check it, with line numbers
@@ -29,6 +33,9 @@ const HELP = `  seed                        Start here. It asks, draws and saves
   seed pull [file]            Get the draft from seed.vc
   seed push [file]            Send it, and ask to publish  --note "Why it changed"
   seed status                 See what is published, read and waiting
+  seed questions              Read what investors asked, and answer it
+  seed investors              Who opened your page, and where they say they are
+  seed after                  What still has to happen after the round
   seed ends push              Move the loose ends on this computer to seed.vc
 
   The file is seed.yaml unless you name another. Use - to read standard input.
@@ -80,7 +87,7 @@ async function main(argv: string[]): Promise<void> {
       args: argv, allowPositionals: true,
       options: {
         json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
-        note: { type: 'string' }, to: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' },
+        note: { type: 'string' }, to: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' }, for: { type: 'string' }, account: { type: 'boolean' }, print: { type: 'boolean' }, only: { type: 'boolean' },
         'next-valuation': { type: 'string' }, 'next-raise': { type: 'string' }, 'next-pool': { type: 'string' },
       },
     });
@@ -88,10 +95,10 @@ async function main(argv: string[]): Promise<void> {
     throw new Stop(`${(e as Error).message.split('. To specify')[0]}\nSee: seed --help`, 2);
   }
   const { values: v, positionals } = args;
-  const [command, first, second] = positionals;
+  const [command, first, second, third] = positionals;
   if (v.version) return out(VERSION);
-  if (!command && !v.help && !v.json) { const s = screen(); if (s) return (await import('./home.js')).home(s, 'seed.yaml'); }
-  if (v.help || !command) return out(`\n  ${head(look, VERSION)}\n\n${HELP}`);
+  if (!command && !v.help && !v.json) { const s = screen(); if (s) return (await import('./app.js')).home(s, 'seed.yaml'); }
+  if (v.help || !command) return out(look.colour ? `\n${bigLogo(look).map((x) => `  ${x}`).join('\n')}\n\n${HELP}` : `\n  ${head(look, VERSION)}\n\n${HELP}`);
   const path = first ?? 'seed.yaml';
 
   switch (command) {
@@ -110,6 +117,23 @@ async function main(argv: string[]): Promise<void> {
       load(path);
       return (await import('./home.js')).adjust(s, path);
     }
+    case 'write': {
+      const { fill, withFact } = await import('./home.js');
+      const read = (): SeedFile => { const r = parseDraft(text('seed.yaml')); if (!r.ok) throw new Stop(problemsText(r.problems), 1, { valid: false, problems: r.problems }); return r.file; };
+      const { missing } = pageOf(read());
+      if (!first) {
+        const s = v.json ? undefined : screen();
+        if (s && missing.length) return fill(s, 'seed.yaml');
+        return out(v.json ? JSON.stringify({ empty: missing.map(({ about, title, ask }) => ({ part: about, title, ask })) }, null, 2) : missing.length ? missing.map((m) => `${m.about}: ${m.ask}`).join('\n') : 'Every part has something in it.');
+      }
+      const words = positionals.slice(2).join(' ').replace(/\s+/g, ' ').trim();
+      if (!(ABOUT as readonly string[]).includes(first) || !words) throw new Stop(`Name a part and write one or two sentences: seed write team "..."\nThe parts are ${ABOUT.join(', ')}.`, 2);
+      const next = withFact(text('seed.yaml'), first, words);
+      const r = parseDraft(next);
+      if (!r.ok) throw new Stop(problemsText(r.problems), 1, { valid: false, problems: r.problems });
+      writeFileSync('seed.yaml', next);
+      return out(v.json ? JSON.stringify({ saved: true, empty: pageOf(r.file).missing.map((m) => m.about) }) : 'Saved in seed.yaml.');
+    }
     case 'page': {
       const r = parseDraft(text(path));
       if (!r.ok) throw new Stop(problemsText(r.problems), 1, { valid: false, problems: r.problems });
@@ -122,6 +146,47 @@ async function main(argv: string[]): Promise<void> {
       if (first === 'add' && !screen()) needsPerson('With an account, software can use POST /v1/ventures/VENTURE/ends.');
       const list = await home.looseEnds(v.json ? undefined : screen(), 'seed.yaml', (lines) => { if (!v.json) out(lines.map((x) => (x ? `  ${x}` : '')).join('\n')); }, look, first === 'add');
       return v.json ? out(JSON.stringify(list, null, 2)) : undefined;
+    }
+    case 'next': {
+      const cloud = await import('./cloud.js');
+      const { stepsFor, stepsText } = await import('./next.js');
+      const list = stepsFor(path, cloud.signedIn() ? await cloud.overview() : undefined);
+      return out(v.json ? JSON.stringify({ next: list }, null, 2) : `\n${stepsText(list).replace(/^/gm, '  ')}\n`);
+    }
+    case 'assistant': {
+      const a = await import('./assistants.js');
+      const s = v.for || v.json ? undefined : screen();
+      if (s) return (await import('./app.js')).assistants(s);
+      const ids = v.for ? v.for.split(',').map((x) => x.trim().toLowerCase()) : [];
+      const wrong = ids.find((x) => !a.isAssistant(x));
+      if (wrong !== undefined) throw new Stop(`--for should be one or more of ${a.IDS.join(', ')}, with commas between them.`, 2);
+      const plans = (ids.length ? ids as (typeof a.IDS)[number][] : a.IDS).map((id) => a.plan(id, v.account === true));
+      // Without a name it only says what it found. Nothing is written that nobody asked for.
+      if (!ids.length || v.print) return out(v.json ? JSON.stringify({ assistants: plans }, null, 2) : [...plans.map((p) => `${p.name}: ${p.added ? 'added already' : p.found ? 'found on this computer' : 'not found'}${p.text ? `. It would add ${p.adds.join(' and ')} to ${p.file}` : ''}`), '', `Add it with: seed assistant --for ${plans.filter((p) => p.found && !p.added).map((p) => p.id).join(',') || 'claude'}`].join('\n'));
+      plans.forEach(a.carryOut);
+      return out(v.json ? JSON.stringify({ assistants: plans.map(({ text: _, ...p }) => ({ ...p, written: !!_ })) }, null, 2) : [...plans.flatMap(a.outcome), '', `Start it again, and say: ${a.FIRST}`].join('\n'));
+    }
+    case 'questions': {
+      const cloud = await import('./cloud.js');
+      if (first && first !== 'answer') throw new Stop('Use: seed questions, or seed questions answer ID "Your answer"', 2);
+      if (first === 'answer') {
+        if (!second || !third) throw new Stop('Name the question and write the answer: seed questions answer qst_x "Your answer". Add --only to show it only to the person who asked.', 2);
+        const url = await cloud.answers([{ id: second, answer: third, all: !v.only }]);
+        return out(v.json ? JSON.stringify({ status: 'needs_approval', url }) : `Nobody has seen it yet. Read it once more and approve it here:\n${url}`);
+      }
+      const s = v.json ? undefined : screen();
+      const list = await cloud.questions();
+      if (v.json) return out(JSON.stringify({ questions: list }, null, 2));
+      const waiting = list.some((x) => !x.answer);
+      if (s && waiting) return (await import('./home.js')).answerAll(s);
+      return out(list.length ? list.map((x) => `${x.id}  ${x.untrusted_text.question.replace(/\s+/g, ' ')}\n  ${x.answer ?? `Waiting. Asked by ${x.untrusted_text.from}`}`).join('\n\n') : 'Nobody has asked anything yet.');
+    }
+    case 'investors': case 'after': {
+      const cloud = await import('./cloud.js');
+      const there = await cloud.overview();
+      if (v.json) return out(JSON.stringify(command === 'after' ? { list: there.after } : { investors: there.readers }, null, 2));
+      const app = await import('./app.js');
+      return out(['', ...(command === 'after' ? app.afterRound : app.readers)(look, there).map((x) => (x ? `  ${x}` : '')), ''].join('\n'));
     }
     case 'login': return (await import('./home.js')).signIn(screen() ?? needsPerson('Set SEEDVC_KEY instead. Make a key under Team and assistants.'));
     case 'logout': return out(await (await import('./cloud.js')).signOut());
@@ -188,6 +253,10 @@ async function main(argv: string[]): Promise<void> {
     default: throw new Stop(`There is no "${command}" command.\nSee: seed --help`, 2);
   }
 }
+
+// Whatever happens, the window is given back the way it was found.
+process.once('exit', () => { if (process.stdout.isTTY) process.stdout.write('\x1b[?25h'); });
+for (const sign of ['SIGTERM', 'SIGHUP'] as const) process.once(sign, () => { process.stdout.write('\x1b[?2004l\x1b[?1049l\x1b[?25h'); process.exit(143); });
 
 const argv = process.argv.slice(2);
 main(argv).catch((e: unknown) => {

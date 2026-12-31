@@ -71,7 +71,8 @@ export function drawPage(file: SeedFile, terms = true): string {
   const { parts } = pageOf(file);
   const p = preview(file);
   const left = 21;
-  const lines = [file.venture.name.replace(/\p{C}/gu, ' '), ...(file.venture.summary ? wrap(file.venture.summary, WIDE) : []), '─'.repeat(WIDE)];
+  const name = file.venture.name.replace(/\p{C}/gu, ' ');
+  const lines = [name.length < WIDE - 9 ? `${name.padEnd(WIDE - 7)}seed.vc` : name, ...(file.venture.summary ? wrap(file.venture.summary, WIDE) : []), '─'.repeat(WIDE)];
   for (const x of parts) {
     const words = [...x.said.flatMap((s) => wrap(s, WIDE - left)), ...(x.waits.length ? wrap(`Numbers from ${x.waits.join(' and ')}, once connected`, WIDE - left) : [])];
     (words.length ? words : ['(empty)']).forEach((w, i) => lines.push(`${(i ? '' : x.title).padEnd(left)}${w}`));

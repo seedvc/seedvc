@@ -89,6 +89,9 @@ export const actions: Action[] = [
     input: schema({ yaml: yaml('The whole text of the seed.yaml file.') }, ['yaml']),
     run: (i) => {
       const r = parse(i.yaml as string);
+      // A company can be drafted before its terms are chosen, so that is not a mistake.
+      const d = r.ok ? undefined : parseDraft(i.yaml as string);
+      if (d?.ok) return { ok: true, text: `${d.file.venture.name}: the draft is fine so far. The terms are not set yet, so it cannot be published. Leave them out until the founder has chosen them.`, data: { valid: false, draft: true, problems: [] } };
       return r.ok ? { ok: true, text: `${r.file.venture.name}: the file is valid.`, data: { valid: true, problems: [] } } : invalid(r.problems);
     },
   },

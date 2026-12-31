@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { test } from 'node:test';
 import { parse } from '../dist/core/index.js';
-import { adjust, home, turn, withFact, written } from '../dist/cli/home.js';
+import { home } from '../dist/cli/app.js';
+import { carryOut, plan } from '../dist/cli/assistants.js';
+import { adjust, turn, withFact, written } from '../dist/cli/home.js';
+import { stepsFor } from '../dist/cli/next.js';
 import { Left, Screen } from '../dist/cli/keys.js';
-import { lookOf, owners, page, seen } from '../dist/cli/look.js';
+import { clip, lookOf, owners, page, seen } from '../dist/cli/look.js';
 import { preview, starter } from '../dist/core/index.js';
 
 process.chdir(mkdtempSync(join(tmpdir(), 'seed-term-')));
@@ -22,7 +25,7 @@ function person(columns = 80, rows = 60) {
   let all = ''; let read = 0;
   const output = Object.assign(new Writable({ write(b, _e, done) { all += b; done(); } }), { columns, rows, isTTY: true, cursorTo() {}, clearScreenDown() {} });
   return {
-    screen: new Screen(plain, input, output), text: () => all.replace(/\x1b\[[\d;?]*[A-Za-z]/g, ''), raw: () => all, input,
+    screen: new Screen(plain, input, output), text: () => all.replace(/\x1b\][^\x07]*\x07|\x1b\[[\d;?]*[A-Za-z]/g, ''), raw: () => all, input,
     async type(after, keys) { for (let i = 0; i < 400; i++) { const at = all.slice(read).search(after); if (at >= 0) { read = all.length; await new Promise((r) => setTimeout(r, 15)); input.write(keys); return; } await new Promise((r) => setTimeout(r, 5)); } throw new Error(`never saw ${after} after: ${all.slice(-300)}`); },
   };
 }
@@ -35,31 +38,35 @@ test('a first raise can be set up, moved with the arrows and saved, and loose en
   await p.type(/Where is it\?/, '1');
   await p.type(/want to raise/, '750k\r');
   await p.type(/valuation cap\?/, 'lots\r');
-  await p.type(/Type an amount/, '10m\r');
+  await p.type(/Type an amount/, '\x1510m\r'); // What was typed stays, to be fixed. Ctrl and U clears it.
   await p.type(/S saves/, RIGHT);
   await p.type(/\$12,500,000/, UP);
   await p.type(/S saves/, LEFT);
   await p.type(/\$700,000/, 's');
+  await p.type(/6 parts empty/, '');
   const f = parse(readFileSync('seed.yaml', 'utf8')).file;
   assert.deepEqual([f.venture.name, f.round.target, f.round.terms.valuation_cap], ['Acme, Inc.', 700_000, 12_500_000]);
   assert.match(readFileSync('seed.yaml', 'utf8'), /post-money # includes this round/, 'notes in the file stay');
-  await p.type(/What next\?/, 'w');
+  p.input.write('p');
+  await p.type(/W writes the empty parts/, 'w');
   await p.type(/done before\?/, 'Priya was a customs broker for eight years.\r');
   for (const q of [/promised to\?/, /after costs\?/, /works today\?/, /this problem\?/, /from working\?/]) await p.type(q, '\r');
-  await p.type(/What next\?/, 'e');
+  await p.type(/5 parts empty/, 'e');
   await p.type(/their name\?/, 'Idris Cole\r');
   await p.type(/Who are they\?/, '4');
   await p.type(/What do they have\?/, '3');
   await p.type(/How much\?/, 'a bit\r');
-  await p.type(/as a percentage/, '0.5%\r');
+  await p.type(/as a percentage/, '\x150.5%\r');
   await p.type(/in writing/, '2');
   await p.type(/Did they make/, '2');
   await p.type(/owe them money/, '\r');
   await p.type(/Done/, 'q');
-  await p.type(/1 person so far/, 'q');
+  await p.type(/1 open/, 'q');
   await done;
   assert.match(p.text(), /1 loose end[\s\S]*Idris Cole {2}Adviser[\s\S]*Promised, and not given yet/);
-  assert.match(p.text(), /Team +○ Priya was a customs broker/);
+  assert.match(p.text(), /Priya was a customs broker for eight years/);
+  assert.match(p.text().slice(-400), /seed\.yaml is saved[\s\S]*Next: Write the 5 parts/, 'the last thing it says is what to do next');
+  assert.ok(p.raw().includes('\x1b[?1049h') && p.raw().lastIndexOf('\x1b[?1049l') > p.raw().lastIndexOf('\x1b[?2026l'), 'the window is given back');
   assert.equal(JSON.parse(readFileSync('loose-ends.json', 'utf8'))[0].size, '0.5%');
   if (process.platform !== 'win32') assert.equal(statSync('loose-ends.json').mode & 0o077, 0, 'nobody else on the computer can read it');
   assert.ok(p.raw().endsWith('\x1b[?25h') || p.raw().lastIndexOf('\x1b[?25h') > p.raw().lastIndexOf('\x1b[?25l'), 'the cursor is given back');
@@ -100,6 +107,69 @@ test('the drawing fits the window, says the same without colour, and nothing typ
   assert.ok(!page(colour, file).join('').includes('\x1b[2J'));
   assert.equal(new Set(owners(plain, preview(file))[0].replace(/ /g, '')).size, 2, 'each holder has its own shade');
   assert.equal(page(colour, file).map((x) => x.replace(/\x1b\[[\d;]*m/g, '')).filter((x) => !/█/.test(x)).join(), page(plain, file).filter((x) => !/[█░]/.test(x)).join());
+});
+test('a figure can be typed, and Escape forgets it', async () => {
+  const p = person();
+  const a = adjust(p.screen, 'seed.yaml');
+  await p.type(/type a figure/, '20m');
+  await p.type(/Enter uses it/, '\x1b');
+  await p.type(/type a figure/, '900');
+  await p.type(/Enter uses it/, '\r');
+  await p.type(/Type an amount/, '0k\r');
+  await p.type(/type a figure/, 'q');
+  await a;
+  assert.match(p.text(), /Not saved/);
+  assert.match(p.text(), /\$9,000,000|\$9 million|\$9,000k|\$9,?000,?000|cap/);
+});
+test('a change made by an assistant shows in the open window straight away', async () => {
+  const p = person(130, 40);
+  const done = home(p.screen, 'seed.yaml');
+  await p.type(/Up and down move/, '');
+  await new Promise((r) => setTimeout(r, 30));
+  writeFileSync('seed.yaml', withFact(readFileSync('seed.yaml', 'utf8'), 'market', 'About 14,000 brokers work in the US.').replace(/target: \d+/, 'target: 800000'));
+  await p.type(/Just changed[\s\S]*About 14,000 brokers/, 'q');
+  await done;
+  assert.match(p.text(), /Raising[^\n]*800,000|Raise[^\n]*800,000|\$800,000/);
+});
+test('it fits every size of window, and says the same in a small one', async () => {
+  for (const [c, r] of [[48, 16], [80, 24], [130, 40], [200, 60]]) {
+    const p = person(c, r);
+    const done = home(p.screen, 'seed.yaml');
+    for (const key of ['t', 'p']) { await p.type(/Up and down move/, key); await p.type(/Escape goes back|S saves/, '\x1b'); }
+    await p.type(/Up and down move/, 'q');
+    await done;
+    for (const frame of p.raw().split('\x1b[?2026h\x1b[H').slice(1).map((x) => x.split('\x1b[J')[0])) {
+      const lines = frame.split('\r\n');
+      assert.ok(lines.length <= r, `${lines.length} lines in a window of ${r}`);
+      for (const x of lines) assert.ok(seen(x.replace(/\x1b\[K/g, '')) <= c, x);
+    }
+  }
+  assert.equal(seen('日本 e\u0301'), 6);
+  assert.equal(clip('\x1b[1mabcdef\x1b[0m', 4).replace(/\x1b\[\d+m/g, ''), 'abc…');
+});
+test('an assistant is added next to what is there, and a file it cannot read is left alone', () => {
+  mkdirSync('.cursor'); mkdirSync('.vscode');
+  writeFileSync('.cursor/mcp.json', '{\n    "mcpServers": { "other": { "command": "x" } },\n    "keep": true\n}\n');
+  writeFileSync('.vscode/mcp.json', '// my notes\n{ "servers": {} }');
+  const c = plan('cursor', true);
+  assert.deepEqual(c.adds, ['seed', 'seedvc']);
+  assert.equal(JSON.parse(readFileSync('.cursor/mcp.json', 'utf8')).mcpServers.seed, undefined, 'a plan writes nothing');
+  carryOut(c);
+  const now = JSON.parse(readFileSync('.cursor/mcp.json', 'utf8'));
+  assert.equal(now.keep, true); assert.equal(now.mcpServers.other.command, 'x'); assert.match(now.mcpServers.seedvc.url, /\/mcp$/);
+  assert.match(readFileSync('.cursor/mcp.json', 'utf8'), /^ {4}"mcpServers"/m, 'it keeps the spacing of the file');
+  assert.equal(plan('cursor', true).text, undefined, 'a second time changes nothing');
+  const v = plan('vscode', false);
+  assert.match(v.wrong, /left alone[\s\S]*"servers"[\s\S]*seed\.vc/); carryOut(v);
+  assert.match(readFileSync('.vscode/mcp.json', 'utf8'), /my notes/);
+  assert.match(plan('codex', true).run.join('\n'), /codex mcp add seed --[\s\S]*codex mcp add seedvc --url/);
+});
+test('the next step is one list, for the window and for a script', () => {
+  assert.deepEqual(stepsFor('nothing.yaml').map((x) => x.id), ['start']);
+  const s = stepsFor('seed.yaml');
+  assert.deepEqual(s.map((x) => x.run), ['seed write', 'seed login']);
+  writeFileSync('broken.yaml', 'seed: "0.1"\nventure: 4\n');
+  assert.equal(stepsFor('broken.yaml')[0].run, 'seed validate broken.yaml');
 });
 test('a list that cannot be read is left alone', async () => {
   writeFileSync('loose-ends.json', '{oops');

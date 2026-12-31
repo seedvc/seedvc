@@ -38,6 +38,10 @@ jobs:
           npx -y seed.vc preview --json > preview.json
           node -e 'const p = JSON.parse(require("node:fs").readFileSync("preview.json", "utf8")); if (!p || typeof p !== "object") process.exit(1)'
           npx -y seed.vc page
+          npx -y seed.vc write team "Priya was a customs broker for eight years."
+          npx -y seed.vc next --json | grep -q 'seed write'
+          npx -y seed.vc assistant --for cursor
+          grep -q 'seed.vc' .cursor/mcp.json
       - name: Install it and type seed
         run: |
           npm install -g seed.vc
@@ -61,7 +65,7 @@ jobs:
     steps:
       - name: Every main page answers
         run: |
-          for p in "" founders investors firms pricing connections agents preview guides/loose-ends docs docs/commands docs/loose-ends docs/agents start.md llms.txt openapi.json security privacy terms sitemap.xml .well-known/security.txt; do
+          for p in "" founders investors firms pricing connections agents preview guides/loose-ends docs docs/commands docs/loose-ends docs/questions docs/after docs/agents start.md llms.txt openapi.json security privacy terms sitemap.xml .well-known/security.txt; do
             code=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' -L "https://seed.vc/$p"); [ "$code" = 200 ] || { echo "::error::/$p answered $code"; bad=1; }
           done
           code=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' -L https://demo.seed.vc/try); [ "$code" = 200 ] || { echo "::error::the demo answered $code"; bad=1; }

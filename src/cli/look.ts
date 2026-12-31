@@ -20,12 +20,30 @@ export const paint = (l: Look, tone: Tone, s: string): string => {
 };
 /** Nothing that somebody typed may move the cursor or change a colour. */
 export const safe = (s: string): string => s.replace(/\p{C}/gu, ' ');
-export const seen = (s: string): number => s.replace(/\x1b\[[\d;]*m/g, '').length;
+const CODES = /\x1b\[[\d;]*m|\x1b\]8;;[^\x07]*\x07/g;
+const WIDE = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
+const cells = (c: string): number => (/^[\p{M}\u200d\ufe0f]$/u.test(c) ? 0 : WIDE.test(c) ? 2 : 1);
+/** How many columns it takes in the window. A name in Japanese takes two for each letter. */
+export const seen = (s: string): number => [...s.replace(CODES, '')].reduce((n, c) => n + cells(c), 0);
+export const fill = (s: string, to: number): string => s + ' '.repeat(Math.max(0, to - seen(s)));
+/** Cuts a painted line to fit, and closes the colour that was open. */
+export function clip(s: string, to: number): string {
+  if (seen(s) <= to) return s;
+  let out = ''; let n = 0;
+  for (const part of s.split(/(\x1b\[[\d;]*m|\x1b\]8;;[^\x07]*\x07)/)) {
+    if (part.startsWith('\x1b')) { out += part; continue; }
+    for (const c of part) { if (n + cells(c) > to - 1) { n = Infinity; break; } out += c; n += cells(c); }
+    if (n === Infinity) { out += '…'; break; }
+  }
+  return `${out}${/\x1b\[/.test(s) ? '\x1b[0m' : ''}${s.includes('\x1b]8') ? '\x1b]8;;\x07' : ''}`;
+}
+/** Words that open an address when they are pressed, in a window that can do it. The address is always one of ours. */
+export const link = (l: Look, url: string, words = url): string => (l.colour && /^https?:\/\/[\x21-\x7e]+$/.test(url) ? `\x1b]8;;${url}\x07${words}\x1b]8;;\x07` : words);
 export const wrap = (text: string, width: number): string[] => {
   const out = [''];
   for (const w of safe(text).split(/\s+/).filter(Boolean)) {
     const last = out[out.length - 1]!;
-    if (last && last.length + 1 + w.length > width) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w;
+    if (last && seen(last) + 1 + seen(w) > width) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w;
   }
   return out;
 };
