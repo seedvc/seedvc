@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # The official tool, one exact version. If the file is ever not the one we expect, this stops.
       - name: Get mcp-publisher 1.8.1
         run: |
