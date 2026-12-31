@@ -32,7 +32,7 @@ It covers a US post-money SAFE, a UK advance subscription, and any other agreeme
 | --- | --- |
 | Terminal | `npx seed.vc preview`. [All commands](docs/commands.md) |
 | GitHub | A [check on every pull request](docs/github.md) that says what a change does to who owns what |
-| Claude, ChatGPT and others | An [open agent server](docs/agents.md) with no account, or the same eight tools on your own computer. They only read and calculate |
+| Claude, ChatGPT and others | An [open agent server](docs/agents.md) with no account, or the same nine tools on your own computer. They only read and calculate |
 | Your own code | `import { parse, preview, diff } from 'seed.vc'` |
 
 ## The sums

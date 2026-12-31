@@ -3,7 +3,7 @@
   "name": "io.github.seedvc/raise",
   "title": "seed.vc",
   "description": "A seed round where nobody has to ask twice. Your assistant prepares, and you approve on seed.vc.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "websiteUrl": "https://seed.vc/docs/agents",
   "remotes": [{ "type": "streamable-http", "url": "https://seed.vc/mcp" }]
 }

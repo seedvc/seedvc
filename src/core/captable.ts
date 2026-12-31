@@ -1,6 +1,6 @@
 import type { SeedFile } from './types.js';
 
-/** What was found in a cap table export: the agreements this format can work with, and everything it had to leave out, with the reason. */
+/** What was found in a cap table export: the agreements that still stand, as they were signed, and everything that had to be left out, with the reason. */
 export interface CapTable { company?: string; agreements: NonNullable<SeedFile['outstanding']>; skipped: { name: string; why: string }[] }
 
 type Obj = Record<string, unknown>;
@@ -52,7 +52,15 @@ const whole = (v: unknown): number | undefined => {
   return m && Number(m[1]) > 0 ? Number(m[1]) : undefined;
 };
 
-/** Reads the open format that cap table tools share (Open Cap Table Format), and picks out the SAFEs that still stand. */
+/** The open format writes 20% as "0.2". Moving the point as text keeps it exact. */
+const percent = (v: unknown): number | undefined => {
+  const m = /^0?\.(\d{1,10})$/.exec(typeof v === 'number' ? String(v) : typeof v === 'string' ? v : '');
+  if (!m) return undefined;
+  const n = Number(`${m[1]!.padEnd(2, '0').slice(0, 2)}.${m[1]!.slice(2) || '0'}`);
+  return n > 0 ? n : undefined;
+};
+
+/** Reads the open format that cap table tools share (Open Cap Table Format), and picks out the SAFEs and loan notes that still stand. */
 export function readCapTable(files: { name: string; text: string }[], currency: string): CapTable {
   const items: Obj[] = [];
   let company: string | undefined;
@@ -82,20 +90,25 @@ export function readCapTable(files: { name: string; text: string }[], currency: 
     const skip = (why: string): void => { skipped.push({ name, why }); };
     const gone = changed.get(x.security_id as string);
     if (gone) { skip(gone); continue; }
-    if (x.convertible_type !== 'SAFE') { skip(x.convertible_type === 'NOTE' ? 'It is a loan note. A seed file cannot work out interest.' : 'It is not a SAFE.'); continue; }
-    const how = (Array.isArray(x.conversion_triggers) ? x.conversion_triggers : []).flatMap((t): Obj[] => (isObj(t) && isObj(t.conversion_right) && isObj(t.conversion_right.conversion_mechanism) && t.conversion_right.conversion_mechanism.type === 'SAFE_CONVERSION' ? [t.conversion_right.conversion_mechanism] : []));
-    const terms = new Set(how.map((h) => JSON.stringify([h.conversion_valuation_cap, h.conversion_timing, h.conversion_discount])));
+    if (x.convertible_type !== 'SAFE' && x.convertible_type !== 'NOTE') { skip('It is not a SAFE or a loan note.'); continue; }
+    const loan = x.convertible_type === 'NOTE';
+    const how = (Array.isArray(x.conversion_triggers) ? x.conversion_triggers : []).flatMap((t): Obj[] => (isObj(t) && isObj(t.conversion_right) && isObj(t.conversion_right.conversion_mechanism) && t.conversion_right.conversion_mechanism.type === (loan ? 'CONVERTIBLE_NOTE_CONVERSION' : 'SAFE_CONVERSION') ? [t.conversion_right.conversion_mechanism] : []));
+    const terms = new Set(how.map((h) => JSON.stringify([h.conversion_valuation_cap, h.conversion_timing, h.conversion_discount, h.conversion_mfn, h.interest_rates])));
     const h = how[0];
     if (!h || terms.size > 1) { skip('Its price terms are not written in a way this can read.'); continue; }
     const paid = isObj(x.investment_amount) ? x.investment_amount : {};
     const cap = isObj(h.conversion_valuation_cap) ? h.conversion_valuation_cap : undefined;
-    if (!cap) { skip('It has no valuation cap.'); continue; }
-    if (paid.currency !== currency || cap.currency !== currency) { skip(`It is in ${String(paid.currency).slice(0, 3)}, and this raise is in ${currency}.`); continue; }
-    if (h.conversion_timing !== 'POST_MONEY') { skip(h.conversion_timing === 'PRE_MONEY' ? 'Its cap is before the new money. A seed file can only work out post-money ones.' : 'It does not say if its cap is before or after the money.'); continue; }
-    if (h.conversion_discount && Number(h.conversion_discount) > 0) { skip('It has a cap and a discount. A seed file can only hold the cap.'); continue; }
-    const [amount, valuation_cap] = [whole(paid.amount), whole(cap.amount)];
-    if (!amount || !valuation_cap) { skip('Its amounts are not whole numbers.'); continue; }
-    agreements.push({ amount, valuation_cap, valuation_basis: 'post-money' });
+    if (paid.currency !== currency || (cap && cap.currency !== currency)) { skip(`It is in ${String(paid.currency).slice(0, 3)}, and this raise is in ${currency}.`); continue; }
+    const basis = h.conversion_timing === 'POST_MONEY' ? 'post-money' as const : h.conversion_timing === 'PRE_MONEY' ? 'pre-money' as const : undefined;
+    if (cap && !basis) { skip('It does not say if its cap is before or after the money. Look at the agreement and add it by hand.'); continue; }
+    const [amount, valuation_cap] = [whole(paid.amount), cap && whole(cap.amount)];
+    if (!amount || (cap && !valuation_cap)) { skip('Its amounts are not whole numbers.'); continue; }
+    const discount = percent(h.conversion_discount);
+    if ((Number(h.conversion_discount ?? 0) !== 0 && !discount) || (discount && !Number.isInteger(discount))) { skip('Its discount is not a whole percentage.'); continue; }
+    const rates = (Array.isArray(h.interest_rates) ? h.interest_rates : []).map((r) => (isObj(r) ? r.rate : undefined)).filter((r) => Number(r) !== 0);
+    const interest = percent(rates[0]);
+    if (rates.length > 1 || (rates.length && !(interest && /^\d{1,2}(\.\d{1,4})?$/.test(String(interest))))) { skip('Its interest is written in a way this cannot read.'); continue; }
+    agreements.push({ amount, ...(valuation_cap && basis ? { valuation_cap, valuation_basis: basis } : {}), ...(discount ? { discount } : {}), ...(h.conversion_mfn === true ? { mfn: true as const } : {}), ...(interest ? { interest } : {}) });
   }
   return { ...(company ? { company } : {}), agreements, skipped };
 }

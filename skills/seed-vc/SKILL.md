@@ -6,7 +6,7 @@ description: Draft, check and explain a seed.yaml file, which describes a compan
 # Drafting a seed file
 
 1. **Ask for what you do not have.** You need the company name, the country, how much they want to raise, and either a valuation cap or the share they are willing to sell. Never invent a figure. If they do not know, offer to show two or three options side by side.
-2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company.
+2. **Pick the template.** `us-post-money-safe` for a US company. `uk-advance-subscription` for a UK company. `local-agreement` anywhere else. If they ask what is usual or allowed there, use `seed_where` and send them to the publisher. Do not answer from memory.
    For a quick answer, `seed_terms` needs only the country, the raise and the cap.
 3. **Write the file.** Start from the example below, the `seed_template` tool, or a template for a common raise at https://seed.vc/templates.md.
 4. **Check it** with `seed_validate`. Fix every problem it reports.
@@ -53,7 +53,9 @@ Then call `seed_loose_ends` with what you were told. Use `unsure` where the foun
 - Amounts are whole numbers with no signs or commas.
 - A cap always needs `valuation_basis`. Pre-money and post-money sell different amounts.
 - A US SAFE takes a cap, or a discount, or `mfn: true`. Only one.
-- A UK advance subscription needs `longstop_months`, 6 or less.
+- A UK advance subscription needs `longstop_months`, 6 or less. A cap and a discount are both optional.
+- Write earlier agreements under `outstanding` as they were signed: `amount`, and `valuation_cap` with its basis, `discount`, `interest` and `mfn` if they have them. Never leave one out, or drop a term, because the sums cannot use it.
+- If a preview says that something is not counted, say so every time you repeat a share.
 - Do not add fields the format does not have.
 
 ## If you have no tools

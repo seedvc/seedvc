@@ -49,7 +49,7 @@ export const TERMS_ASKED = { title: 'The terms', ask: 'How much do you want to r
 /** What kind of agreement it is, in one line, because somebody has to agree to that too. */
 export function agreement(file: SeedFile): string {
   const { template, terms: t } = file.round;
-  const kind = template === 'us-post-money-safe' ? 'On a US post-money SAFE.' : `${template === 'local-agreement' ? 'The agreement is written where the company is. Interest is not counted.' : 'On a UK advance subscription.'}${t.longstop_months ? ` It turns into shares within ${t.longstop_months} months, even with no new round.` : ''}`;
+  const kind = template === 'us-post-money-safe' ? 'On a US post-money SAFE.' : `${template === 'local-agreement' ? `The agreement is written where the company is.${t.interest ? ` ${t.interest}% interest a year.` : ''}` : 'On a UK advance subscription.'}${!t.longstop_months ? '' : template === 'local-agreement' ? ` Its last day is ${t.longstop_months} months after signing, and the agreement says what happens then.` : ` It turns into shares within ${t.longstop_months} months, even with no new round.`}`;
   return `${kind}${t.discount ? ` ${t.discount}% discount.` : ''}${file.outstanding?.length ? '' : ' Assumes that nobody has invested before.'}`;
 }
 
@@ -90,5 +90,6 @@ export function drawPage(file: SeedFile, terms = true): string {
     for (const h of list) lines.push(`${FILL[h.who]} ${h.label} ${h.share.short()}%`);
     if (p.tenThousand) lines.push(`${money(10_000, file.round.currency)} buys ${p.tenThousand.short(3)}%`);
   }
+  for (const x of p.uncounted) lines.push(...wrap(x, WIDE));
   return lines.join('\n');
 }

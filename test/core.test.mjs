@@ -57,6 +57,56 @@ test('next round: a discount-only SAFE is priced from the round', () => {
   assert.equal(preview(d).holders, null);
   assert.equal(share(preview(d, { valuation: 8_000_000, raise: 2_000_000 }), 'new'), '6.25'); // 500k / (10m x 0.8)
 });
+test('an earlier agreement converts at its own terms, whatever they are', () => {
+  const next = { valuation: 4_000_000, raise: 1_000_000 };
+  const with_ = (o, n) => share(preview({ ...us, outstanding: [o] }, n), 'earlier');
+  const cap = { amount: 500_000, valuation_cap: 5_000_000, valuation_basis: 'post-money' };
+  assert.equal(with_({ ...cap, discount: 20 }, next), '12.50'); // 500k / (5m x 0.8), and not the 10.00 it would be without the discount
+  assert.equal(with_(cap, next), '10.00');
+  assert.equal(with_({ amount: 500_000, discount: 20 }, next), '12.50');
+  assert.equal(with_({ amount: 500_000 }, next), '10.00');
+  // 1/11 of what is left once the new investors have their 10%.
+  assert.equal(with_({ ...cap, valuation_basis: 'pre-money' }), '8.18');
+  // What an investor gets does not depend on whether their agreement is in this round or an earlier one.
+  const pre = { valuation_cap: 5_000_000, valuation_basis: 'pre-money', discount: 15 };
+  const uk0 = { ...uk, outstanding: undefined };
+  const inRound = preview({ ...uk0, round: { ...uk.round, target: 400_000, terms: { ...pre, longstop_months: 6 } } }, next);
+  const carried = preview({ ...uk0, round: { ...uk.round, target: 1, terms: { valuation_cap: 1e12, valuation_basis: 'post-money', longstop_months: 6 } }, outstanding: [{ amount: 400_000, ...pre }] }, next);
+  assert.equal(share(inRound, 'new'), share(carried, 'earlier'));
+});
+test('what cannot be worked out is said, and never dropped', () => {
+  const p = preview({ ...us, outstanding: [{ amount: 50_000 }, { amount: 30_000, discount: 20 }, { amount: 20_000, valuation_cap: 2_000_000, valuation_basis: 'post-money', mfn: true, interest: 4.5 }] });
+  assert.equal(p.uncounted.length, 3);
+  assert.match(p.notes[0], /^Not counted: \$80,000 signed earlier with no cap/);
+  assert.match(p.uncounted[1], /\$20,000 .*best terms/);
+  assert.match(p.uncounted[2], /Interest on \$20,000/);
+  assert.match(core.drawPage({ ...us, outstanding: [{ amount: 50_000 }] }), /Not counted: \$50,000/);
+  const loan = edit(uk, { 'round.template': 'local-agreement', 'round.terms.interest': 8 });
+  assert.match(preview(loan).notes[0], /8% interest a year is not counted/);
+  assert.match(preview(loan).headline, /8% interest a year/);
+  const open = edit(uk, { 'round.terms': { longstop_months: 6 } });
+  assert.equal(preview(open).holders, null);
+  assert.ok(preview(open, { valuation: 4_000_000, raise: 1_000_000 }).holders, 'with a next round, an agreement with no cap has a price');
+  assert.equal(core.priced({ valuation_cap: 3_000_000, valuation_basis: 'pre-money', discount: 20, interest: 8, mfn: true }, 'GBP'), 'at a £3 million pre-money cap, with a 20% discount, 8% interest a year and the best later terms');
+  assert.equal(core.priced({}, 'GBP'), 'with no cap');
+});
+test('a filing day is counted from the first signature, and the SEC moves it off weekends and holidays', () => {
+  const formd = (...signed) => core.duties(us, core.daysOf(signed.map((signed_on) => ({ signed_on })))).find((d) => d.kind === 'formd');
+  assert.equal(formd('2026-02-03', '2026-01-05').due, '2026-01-20', 'from the first one, whatever the order');
+  assert.equal(formd('2026-01-09').due, '2026-01-26', 'a Saturday moves to Monday');
+  assert.equal(formd('2026-01-04').due, '2026-01-20', 'a Monday that is a holiday moves to Tuesday');
+  assert.equal(formd('2026-06-18').due, '2026-07-06', 'a Friday kept for a holiday, then a weekend');
+  const gap = formd('2026-01-05', null);
+  assert.equal(gap.due, undefined, 'the missing day could be the first, so no day is given');
+  assert.match(gap.why, /do not have that day for every investor/);
+  assert.deepEqual(core.usHolidays(2027).sort(), ['2027-01-01', '2027-01-18', '2027-02-15', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-10-11', '2027-11-11', '2027-11-25', '2027-12-24']);
+});
+test('each UK agreement has its own last day, from the day it was signed', () => {
+  const shares = core.duties(uk, core.daysOf([{ signed_on: '2026-02-12', longstop_months: 6 }, { signed_on: '2026-01-05', longstop_months: 6 }])).find((d) => d.kind === 'shares');
+  assert.equal(shares.due, '2026-07-05');
+  assert.match(shares.why, /5th July 2026 and the last on 12th August 2026/);
+  assert.equal(core.duties(uk, core.daysOf([{ signed_on: '2026-08-31', longstop_months: 6 }])).find((d) => d.kind === 'shares').due, '2027-02-28');
+});
 test('impossible terms are refused, not drawn', () => {
   assert.equal(preview(edit(us, { 'round.target': 5_000_000 })).holders, null);
   assert.equal(preview(us, { valuation: 1_000_000, raise: 9_000_000, pool: 10 }).holders, null);
@@ -67,7 +117,7 @@ test('shares always add up to exactly one', () => {
   let drawn = 0;
   for (let i = 0; i < 2000; i++) {
     const f = edit(i % 2 ? us : uk, { 'round.target': rnd(1, 3e6), 'round.terms.valuation_cap': rnd(1e6, 3e7) });
-    if (i % 3) f.outstanding = Array.from({ length: rnd(1, 5) }, () => ({ amount: rnd(1, 4e5), valuation_cap: rnd(1e6, 2e7), valuation_basis: 'post-money' }));
+    if (i % 3) f.outstanding = Array.from({ length: rnd(1, 5) }, () => ({ amount: rnd(1, 4e5), ...(rnd(0, 4) ? { valuation_cap: rnd(1e6, 2e7), valuation_basis: rnd(0, 2) ? 'post-money' : 'pre-money' } : {}), ...(rnd(0, 2) ? { discount: rnd(1, 50) } : {}) }));
     const p = preview(f, i % 5 ? { valuation: rnd(1e6, 5e7), raise: rnd(1e5, 9e6), pool: rnd(0, 15) } : undefined);
     if (!p.holders) continue;
     drawn++;
@@ -151,7 +201,9 @@ test('fingerprints ignore field order and nothing else', async () => {
   assert.equal(canonicalise({ b: 1, a: [true, null, 'x'] }), '{"a":[true,null,"x"],"b":1}');
   assert.equal(await fingerprint({ a: 1, b: 2 }), await fingerprint({ b: 2, a: 1 }));
   assert.notEqual(await fingerprint({ a: 1 }), await fingerprint({ a: 2 }));
-  await assert.rejects(fingerprint({ a: 1.5 }));
+  assert.equal(await fingerprint({ interest: 4.5 }), await fingerprint(JSON.parse('{"interest":4.50}')));
+  await assert.rejects(fingerprint({ a: 1.23456 }), /whole numbers/);
+  assert.throws(() => canonicalise({ value: 1.5 }), /whole numbers/, 'nothing that is signed holds a decimal');
 });
 
 test('every template is a valid file that nobody has to correct', () => {
@@ -180,14 +232,15 @@ test('a cap table export gives the SAFEs that still stand, and says why the othe
   const r = core.readCapTable(ocf([
     safe('SAFE-1', '150000.00', '3000000'), safe('SAFE-2', '50000', '4000000'),
     safe('SAFE-3', '10000', '3000000'), { object_type: 'TX_CONVERTIBLE_CONVERSION', id: 'c', security_id: 'SAFE-3', date: '2025-06-01' },
-    safe('SAFE-4', '10000', undefined), safe('SAFE-5', '10000', '3000000', {}, { conversion_timing: 'PRE_MONEY' }), safe('SAFE-6', '10000.50', '3000000'),
-    safe('NOTE-1', '10000', '3000000', { convertible_type: 'NOTE' }), safe('SAFE-7', '10000', '3000000', {}, { conversion_discount: '0.2' }), safe('SAFE-8', '1', '2', { investment_amount: { amount: '1', currency: 'GBP' } }),
+    safe('SAFE-4', '10000', undefined), safe('SAFE-5', '10000', '3000000', {}, { conversion_timing: 'PRE_MONEY' }), safe('SAFE-9', '10000', '3000000', {}, { conversion_timing: undefined }), safe('SAFE-10', '10000', '3000000', {}, { conversion_discount: '0.125' }), safe('SAFE-6', '10000.50', '3000000'),
+    safe('NOTE-1', '10000', '3000000', { convertible_type: 'NOTE' }), safe('NOTE-2', '20000', undefined, { convertible_type: 'NOTE' }, { type: 'CONVERTIBLE_NOTE_CONVERSION', conversion_timing: undefined, conversion_discount: '0.2', interest_rates: [{ rate: '0.055', accrual_start_date: '2026-01-01' }] }), safe('SAFE-7', '10000', '3000000', {}, { conversion_discount: '0.2', conversion_mfn: true }), safe('SAFE-8', '1', '2', { investment_amount: { amount: '1', currency: 'GBP' } }),
   ]), 'USD');
-  assert.deepEqual(r.agreements, [{ amount: 150000, valuation_cap: 3000000, valuation_basis: 'post-money' }, { amount: 50000, valuation_cap: 4000000, valuation_basis: 'post-money' }]);
+  assert.deepEqual(r.agreements, [{ amount: 150000, valuation_cap: 3000000, valuation_basis: 'post-money' }, { amount: 50000, valuation_cap: 4000000, valuation_basis: 'post-money' },
+    { amount: 10000 }, { amount: 10000, valuation_cap: 3000000, valuation_basis: 'pre-money' }, { amount: 20000, discount: 20, interest: 5.5 }, { amount: 10000, valuation_cap: 3000000, valuation_basis: 'post-money', discount: 20, mfn: true }]);
   assert.equal(r.company, 'Tidewaiter, Inc.');
-  assert.deepEqual(r.skipped.map((x) => x.name), ['SAFE-3', 'SAFE-4', 'SAFE-5', 'SAFE-6', 'NOTE-1', 'SAFE-7', 'SAFE-8']);
+  assert.deepEqual(r.skipped.map((x) => x.name), ['SAFE-3', 'SAFE-9', 'SAFE-10', 'SAFE-6', 'NOTE-1', 'SAFE-8']);
   assert.ok(r.skipped.every((x) => x.why.endsWith('.')));
-  assert.match(core.capTableWords(r), /^2 earlier agreements read from the cap table of Tidewaiter, Inc\. 7 left out/);
+  assert.match(core.capTableWords(r), /^6 earlier agreements read from the cap table of Tidewaiter, Inc\. 6 left out/);
   assert.throws(() => core.readCapTable([{ name: 'a.json', text: '{"hello":1}' }], 'USD'), /Open Cap Table Format/);
 });
 test('a zipped cap table is unpacked without any help, and a bad one is refused', async () => {
@@ -253,4 +306,23 @@ test('a promise to an earlier investor is remembered, and measured against the r
   assert.match(at(4_000_000), /Your cap is now \$4,000,000, and theirs is \$5,000,000/);
   assert.match(at(12_000_000), /Check before you offer/);
   assert.match(at(12_000_000), /Offer it to them before you close/);
+});
+
+test('the list of publishers says who, links to them, and is the one in the docs', () => {
+  const page = readFileSync(new URL('../docs/where.md', import.meta.url), 'utf8');
+  for (const c of core.COUNTRIES) {
+    assert.match(c.code, /^[A-Z]{2}$/);
+    assert.ok(page.includes(`## ${c.name}\n`));
+    for (const p of c.list) {
+      assert.match(p.url, /^https:\/\//);
+      assert.ok(page.includes(`| ${core.JOBS[p.job]} | [${p.by}](${p.url})`), `${c.name}: ${p.by}`);
+      assert.ok(page.includes(p.what) && (!p.ask || page.includes(p.ask)), `${c.name}: the words for ${p.by}`);
+    }
+  }
+  assert.equal((page.match(/^\| .*\]\(https/gm) ?? []).length, core.COUNTRIES.reduce((n, c) => n + c.list.length, 0));
+  assert.match(core.whereWords(core.countryOf('jp')), /Coral Capital[\s\S]*What to file afterwards: we have not read a source yet/);
+  assert.equal(core.countryOf('XX'), undefined);
+  const local = core.duties(edit(uk, { 'venture.country': 'NL', 'round.template': 'local-agreement' }), { turns: [] }).find((d) => d.kind === 'filings');
+  assert.match(local.source, /kvk\.nl/);
+  assert.equal(local.due, undefined, 'we point to the page and give no day');
 });

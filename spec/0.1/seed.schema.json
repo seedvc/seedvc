@@ -111,12 +111,19 @@
               "description": "Percentage off the next round's price."
             },
             "mfn": {
-              "const": true
+              "const": true,
+              "description": "The investor gets the best terms given to a later investor."
             },
             "longstop_months": {
               "type": "integer",
               "minimum": 1,
               "maximum": 60
+            },
+            "interest": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100,
+              "description": "Interest for one year, as a percentage. Kept and shown. Never part of a share."
             }
           },
           "dependentRequired": {
@@ -144,7 +151,8 @@
                 "properties": {
                   "valuation_basis": {
                     "const": "post-money"
-                  }
+                  },
+                  "interest": false
                 },
                 "oneOf": [
                   {
@@ -188,40 +196,8 @@
                   "longstop_months": {
                     "maximum": 6
                   },
-                  "mfn": false
-                },
-                "anyOf": [
-                  {
-                    "required": [
-                      "valuation_cap"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "discount"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "template": {
-                "const": "local-agreement"
-              }
-            },
-            "required": [
-              "template"
-            ]
-          },
-          "then": {
-            "properties": {
-              "terms": {
-                "properties": {
-                  "mfn": false
+                  "mfn": false,
+                  "interest": false
                 }
               }
             }
@@ -232,14 +208,12 @@
     "outstanding": {
       "type": "array",
       "maxItems": 200,
-      "description": "Earlier agreements that have not turned into shares yet.",
+      "description": "Earlier agreements that have not turned into shares yet, written down as they were signed.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "amount",
-          "valuation_cap",
-          "valuation_basis"
+          "amount"
         ],
         "properties": {
           "amount": {
@@ -253,8 +227,33 @@
             "maximum": 1000000000000
           },
           "valuation_basis": {
-            "const": "post-money"
+            "enum": [
+              "pre-money",
+              "post-money"
+            ],
+            "description": "Whether the cap is before or after the new money. Required with a cap."
+          },
+          "discount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "Percentage off the next round's price."
+          },
+          "mfn": {
+            "const": true,
+            "description": "The investor gets the best terms given to a later investor."
+          },
+          "interest": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 100,
+            "description": "Interest for one year, as a percentage. Kept and shown. Never part of a share."
           }
+        },
+        "dependentRequired": {
+          "valuation_cap": [
+            "valuation_basis"
+          ]
         }
       }
     },

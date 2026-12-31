@@ -71,17 +71,27 @@ Tidewaiter is made up.
 | `valuation_basis` | `pre-money` or `post-money`. Needed with a cap |
 | `discount` | Percentage off the next round's price, 1 to 99 |
 | `mfn` | `true` if the investor gets the best terms you give later |
-| `longstop_months` | Months until it must turn into shares |
+| `longstop_months` | Months from signing to the last day in the agreement. In the UK that is when it turns into shares. Elsewhere the agreement says what happens |
+| `interest` | Percentage for one year, such as `8` or `4.5`, for a loan. Four decimals at most |
 
 **A US post-money SAFE takes one of three:** a cap, a discount, or `mfn`. That matches the official forms.
 
-**A UK advance subscription** takes a cap, a discount or both, and a `longstop_months` of 6 or less.
+**A UK advance subscription** takes a `longstop_months` of 6 or less. It can have a cap, a discount, both or neither. With neither, it turns into shares at the next round's price.
 
-**A local agreement** is for every other country, and for any other kind, such as a convertible loan. It can have a cap, a discount and a `longstop_months`, and all three can wait until they are agreed. It cannot use `mfn`. Interest is not in the format, so a tool that works out shares should say that it is left out.
+**A local agreement** is for every other country, and for any other kind, such as a convertible loan. It can use every field above, and all of them can wait until they are agreed. Interest is written down and never turned into a share, because agreements differ on what becomes of it. A tool that works out shares has to say that it is left out.
 
 ## outstanding
 
-Earlier agreements that have not turned into shares yet. Each has an `amount`, a `valuation_cap` and `valuation_basis: post-money`.
+Earlier agreements that have not turned into shares yet. Write each one down as it was signed.
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `amount` | Yes | What the investor put in |
+| `valuation_cap`, `valuation_basis`, `discount`, `mfn`, `interest` | | The same as under [terms](#terms). A cap needs its basis |
+
+Nothing that was signed is left out because a tool cannot use it. A tool that shows shares has to say which of these agreements are not in them. With no cap, an agreement has no price until the next round.
+
+Several pre-money caps are worked out together. Each one gets its amount divided by its cap, times what is left for the people who hold shares today.
 
 ## facts
 
@@ -125,8 +135,10 @@ A check can use `>=`, `<=`, `==`, `>`, `<` and `and`. Nothing in it is ever run 
 - [JSON Schema](https://seed.vc/schema/0.1/seed.json) for the structure
 - [Conformance cases](https://seed.vc/schema/0.1/conformance.json): files that should pass or fail, for testing your own reader
 
-The schema cannot express four rules, so check them yourself: a day must exist in the calendar, a check may only use a metric that a fact in the file reads, ids must be unique within their list, and YAML shortcuts are refused.
+The schema cannot express five rules, so check them yourself: a day must exist in the calendar, a check may only use a metric that a fact in the file reads, ids must be unique within their list, interest has four decimals at most, and YAML shortcuts are refused.
 
 ## Changes to the format
 
-Proposed changes are open for comment for 14 days. A published version never changes, and later tools keep reading it.
+Format 0.1 can still gain fields. A file that is valid today stays valid and keeps its meaning. Anything that would break that gets a new version number, and is open for comment for 14 days first.
+
+- **31st December 2026.** `interest` was added, for loans. An earlier agreement can have a pre-money cap, a discount, `mfn`, `interest`, or only an amount. A UK advance subscription can have neither a cap nor a discount. `mfn` works for an agreement written elsewhere.

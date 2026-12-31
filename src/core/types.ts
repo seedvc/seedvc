@@ -7,7 +7,12 @@ export interface Terms {
   discount?: number;
   mfn?: boolean;
   longstop_months?: number;
+  /** Percentage a year, for an agreement that is a loan. It is kept and shown. The sums never guess what becomes of it. */
+  interest?: number;
 }
+
+/** An agreement somebody has signed already, that has not turned into shares. Everything that sets its price is kept, also what cannot be worked out yet. */
+export interface Earlier { amount: number; valuation_cap?: number; valuation_basis?: Basis; discount?: number; mfn?: true; interest?: number }
 
 export interface SeedFile {
   seed: '0.1';
@@ -26,7 +31,7 @@ export interface SeedFile {
     minimum_ticket?: number;
     terms: Terms;
   };
-  outstanding?: { amount: number; valuation_cap: number; valuation_basis: 'post-money' }[];
+  outstanding?: Earlier[];
   cap_table?: { file?: string };
   facts?: ({ id: string; metric: string; from: string } | { id: string; statement: string; about?: About })[];
   goals?: Goal[];

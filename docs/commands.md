@@ -62,7 +62,8 @@ These never ask a question, so a script or an assistant can run them. Every comm
 | `seed validate` | Checks the file. Every problem has a line number and a fix |
 | `seed preview` | Shows who owns what |
 | `seed diff before.yaml after.yaml` | Compares two versions in plain English |
-| `seed import captable.zip --to seed.yaml` | Fills in earlier SAFEs from a cap table export in the Open Cap Table Format. Says what it left out, and why |
+| `seed import captable.zip --to seed.yaml` | Fills in earlier SAFEs and loan notes from a cap table export in the Open Cap Table Format. Says what it left out, and why |
+| `seed where DE` | Says who publishes the usual agreement and the rules in a country, with links. [The list](https://seed.vc/docs/where) |
 | `seed link` | Prints a link that opens the file in the calculator |
 | `seed verify receipt.json --key KEY` | Checks a signed [receipt](../spec/0.1/receipts.md) |
 | `seed next --json` | What to do next, as data, with a command or an address for each step |

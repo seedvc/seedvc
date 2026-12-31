@@ -1,4 +1,4 @@
-import { type EndRole, LOOSE, type NextRound, type Preview, type Problem, type SeedFile, ROLES, TERMS_ASKED, agreement, compare, diff, drawPage, looseEnds, money, pageOf, parse, parseDraft, preview, readSays, starter, templateFor, toLink } from './core/index.js';
+import { CHECKED, COUNTRIES, type EndRole, JOBS, LOOSE, NOT_LISTED, type NextRound, type Preview, type Problem, type SeedFile, ROLES, TERMS_ASKED, agreement, compare, countryOf, diff, drawPage, inCountry, looseEnds, money, pageOf, parse, parseDraft, preview, readSays, starter, templateFor, toLink, whereWords } from './core/index.js';
 
 /** Everything seed.vc can do is defined once, here. The command line and the agent server are both built from this list. */
 export interface Action {
@@ -31,6 +31,7 @@ export function previewData(file: SeedFile, p: Preview): Record<string, unknown>
     ownership: p.holders?.map((h) => ({ who: h.who, label: h.label, percent: h.share.percent() })) ?? null,
     ten_thousand_buys_percent: p.tenThousand?.percent(3) ?? null,
     notes: p.notes,
+    not_counted: p.uncounted,
   };
 }
 
@@ -65,8 +66,9 @@ export const actions: Action[] = [
       const r = parse(text);
       if (!r.ok) return invalid(r.problems, 'That');
       const p = preview(r.file);
+      const there = countryOf(country);
       const out = previewData(r.file, p);
-      return { ok: true, text: [`${p.headline}.`, ...(p.holders ?? []).map((h) => `${h.label}: ${h.share.percent()}%`), ...(p.tenThousand ? [`${money(10_000, r.file.round.currency)} buys ${p.tenThousand.percent(3)}%`] : []), ...p.notes].join('\n'), data: { ...out, yaml: text } };
+      return { ok: true, text: [`${p.headline}.`, ...(p.holders ?? []).map((h) => `${h.label}: ${h.share.percent()}%`), ...(p.tenThousand ? [`${money(10_000, r.file.round.currency)} buys ${p.tenThousand.percent(3)}%`] : []), ...p.notes, ...(local && there ? [`${inCountry(there).replace('in', 'In')}, ${there.list[0]!.by} publishes the usual agreement: ${there.list[0]!.url}`] : [])].join('\n'), data: { ...out, yaml: text } };
     },
   },
   {
@@ -180,6 +182,17 @@ export const actions: Action[] = [
       return { ok: true, text: [open ? `${open} loose ${open === 1 ? 'end' : 'ends'} with ${out.filter((p) => p.loose.length).length} of ${out.length} people.` : `No loose ends in what you gave, for ${out.length} ${out.length === 1 ? 'person' : 'people'}.`,
         ...out.flatMap((p) => [`${p.name}, ${p.role.toLowerCase()}: ${p.loose.length ? p.loose.join('. ') : 'nothing open'}.`, ...p.different.map((d) => `  ${d.what}: the company says ${d.company}, they say ${d.person}`)]),
         'This is the founder\u2019s side unless they_say was given. On seed.vc each person can be asked directly: https://seed.vc/docs/loose-ends', 'A lawyer says what a signed paper needs to be.'].join('\n'), data: { loose_ends: open, people: out } };
+    },
+  },
+  {
+    name: 'seed_where',
+    title: 'Who publishes the answer in a country',
+    description: 'Names who publishes the usual early agreement in a country, which official page says who may be shown a raise, and which one says what to file afterwards. Use it when somebody asks what is normal or allowed where they are, and send them to the source. Never state a country\u2019s rule from memory, and never copy a publisher\u2019s agreement. It is not legal advice.',
+    input: schema({ country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Two capital letters, such as DE or SG.' } }, ['country']),
+    run: (i) => {
+      const c = countryOf(String(i.country));
+      return c ? { ok: true, text: whereWords(c), data: { country: c.code, name: c.name, headline: `Who to ask ${inCountry(c)}`, checked: CHECKED, publishers: c.list.map((p) => ({ ...p, job_words: JOBS[p.job] })) } }
+        : { ok: true, text: `${NOT_LISTED}\nThere is something for: ${COUNTRIES.map((x) => `${x.name} (${x.code})`).join(', ')}.`, data: { country: String(i.country), publishers: [] } };
     },
   },
   {

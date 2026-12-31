@@ -58,9 +58,9 @@ This is your word. Nobody checks it.
 
 Open **Terms** and move the amount and the cap. The picture shows your share today, after this round and after the next one. The next round is a guess to help you plan. It is not in your file, and investors do not see it.
 
-There are three kinds of agreement: a post-money SAFE, a UK advance subscription, and **Another one** for everywhere else, such as a convertible loan. For that one, choose your currency and say if the cap counts this round's money. [What works where](https://seed.vc/docs/tools#where-it-works)
+There are three kinds of agreement: a post-money SAFE, a UK advance subscription, and **Another one** for everywhere else, such as a convertible loan. For that one, choose your currency and say if the cap counts this round's money. [Who publishes the usual agreement in your country](https://seed.vc/docs/where)
 
-Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier post-money SAFEs are filled in, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
+Already have a cap table? Choose **Open a file or a cap table** and pick an export in the Open Cap Table Format, as a `.zip` or `.json` file. Your earlier agreements are filled in as they were signed, and anything that does not fit is listed with the reason. The file is read in your browser and is not sent to us.
 
 ## 6. Decide
 
@@ -84,7 +84,7 @@ Investors ask their questions on the page, and you answer each one once for ever
 
 Before anybody signs, open **Connections** and type in the figures from the agreement. You see if they match the version your investor read. [How that works](https://seed.vc/docs/tools#your-terms-go-out)
 
-When money arrives, open **Investors** and record it: who, how much, and the day it arrived. The investor gets an email with one question. Is this right? They can say yes or no, and you cannot answer for them. seed.vc does not move the money or check your bank.
+When money arrives, open **Investors** and record it: who, how much, the day you had both signed, and the day the money arrived. Filing days count from the signature. The investor gets an email with one question. Is this right? They can say yes or no, and you cannot answer for them. seed.vc does not move the money or check your bank.
 
 When everyone is in, press **Close the round**. You see what will happen before you confirm:
 
@@ -100,9 +100,9 @@ After that, each version you publish is an update to your investors. You also ge
 
 ## 10. Raise again
 
-Press **Start the next round**. The agreements from the last one are added to your draft, so the sums already count them. Change the amount and the cap. Your investors see the closed round until you publish.
+Press **Start the next round**. The agreements from the last one are added to your draft with every term that was signed: the cap, the discount, interest and any right to the best later terms. You read what was added. Then change the amount and the cap. Your investors see the closed round until you publish.
 
-An investment with no cap has no share that can be worked out yet, so it is left out, and you are told.
+An investment with no cap has no share that can be worked out yet. It stays in the draft, and every picture says that it is not counted.
 
 ## Answer an accelerator or a fund
 

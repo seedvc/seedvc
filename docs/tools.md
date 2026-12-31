@@ -40,8 +40,8 @@ Connect a source under **Evidence**, or ask somebody to confirm a sentence. Your
 Bring the agreements we have already signed into our draft on seed.vc.
 
 1. Read our cap table with the connector for the tool we keep it in, such as Cake, Carta, Ledgy, SeedLegals or Vestd. If none is connected, ask me for an export.
-2. List the agreements that have not turned into shares yet, with the amount, the cap, and if the cap counts the new money or not. Do not guess a figure. Ask me.
-3. seed.vc can hold agreements with a cap that counts the money (post-money). Tell me which ones do not fit, and leave those out.
+2. List the agreements that have not turned into shares yet, with the amount and everything that sets the price: the cap, if the cap counts the new money or not, the discount, interest, and any right to the best later terms. Do not guess a figure. Ask me.
+3. Write each one down as it was signed, also if it has no cap. seed.vc says what it cannot work out yet. If something that sets the price does not fit, such as a lowest price, tell me.
 4. Show me the list before you change anything. Leave out investors' names.
 5. When I say yes, put them under "outstanding" with draft_update, and tell me what it changes in who owns what.
 ```
@@ -98,11 +98,11 @@ Read ADDRESS and put this company in our records, such as Affinity, Attio or Hub
 | | US | UK | Anywhere else |
 | --- | --- | --- | --- |
 | The page, evidence, proof links and updates | Yes | Yes | Yes |
-| Terms, and who would own what | Post-money SAFE, in dollars | Advance subscription, in pounds | Any agreement with a cap or a discount, in your currency. Interest is not counted |
+| Terms, and who would own what | Post-money SAFE, in dollars | Advance subscription, in pounds | Any agreement with a cap or a discount, in your currency. Interest is kept and shown, and not counted in a share |
 | Showing your terms to an investor who lives there | With [early access](https://seed.vc/early) | After a UK lawyer approves the wording | Not yet. Each country has its own law |
 | The public record | Form D, from the SEC | Companies House is next | Not yet |
 
-Y Combinator also publishes versions of the SAFE for companies in Canada, the Cayman Islands and Singapore. For one of those, choose **Another one** under Terms, and say that the cap counts this round's money.
+We do not write agreements, and we are not the authority on any country's rules. [Who publishes what, by country](https://seed.vc/docs/where) links to the people who are. Type the figures from their agreement under Terms, with **Another one**.
 
 ## You make one of these tools
 

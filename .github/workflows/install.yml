@@ -53,7 +53,7 @@ jobs:
       - name: Answer an assistant
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | seed mcp > answers.txt
-          node -e 'const t = require("node:fs").readFileSync("answers.txt", "utf8").trim().split("\n").map(JSON.parse)[1].result.tools; if (t.length !== 8) throw new Error("Expected eight tools, got " + t.length)'
+          node -e 'const t = require("node:fs").readFileSync("answers.txt", "utf8").trim().split("\n").map(JSON.parse)[1].result.tools; if (t.length !== 9) throw new Error("Expected nine tools, got " + t.length)'
       - name: Use it in code
         run: |
           mkdir three && cd three && npm init -y > /dev/null && npm install --no-audit --no-fund seed.vc
@@ -73,7 +73,7 @@ jobs:
       - name: The open agent server does a sum
         run: |
           ask() { curl -fsS -m 20 https://seed.vc/mcp/open -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d "$1"; }
-          ask '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -q seed_loose_ends
+          ask '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -q seed_where
           ask '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"seed_template","arguments":{}}}' | tee answer.txt | grep -q '"result"' || { echo "::error::$(head -c 300 answer.txt)"; exit 1; }
       - name: The MCP Registry lists both
         run: for n in open raise; do curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.seedvc%2F$n/versions/latest" | grep -q '"io.github.seedvc/'; done

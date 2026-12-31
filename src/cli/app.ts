@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { type Preview, type SeedFile, dayWords, diff, moneyShort, pageOf, parseDraft, preview, stillDue, toLink } from '../core/index.js';
+import { type Country, JOBS, type Preview, type SeedFile, countryOf, dayWords, diff, inCountry, moneyShort, pageOf, parseDraft, preview, stillDue, toLink } from '../core/index.js';
 import { problemsText } from '../actions.js';
 import { ASSISTANTS, FIRST, IDS, type AssistantId, carryOut, outcome, plan } from './assistants.js';
 import type { Overview } from './cloud.js';
@@ -21,8 +21,10 @@ export function asked(l: Look, there: Overview): string[] {
   const waiting = there.questions.filter((x) => !x.answer);
   return [...waiting, ...there.questions.filter((x) => x.answer)].flatMap((x) => [...wrap(x.untrusted_text.question, l.wide).map((y) => paint(l, 'bold', y)), ...(x.answer ? wrap(x.answer, l.wide) : [paint(l, 'orange', `${safe(x.untrusted_text.from)} is waiting`)]), ...(x.answer ? [paint(l, 'soft', x.shown_to === 'the person who asked' ? `Only ${safe(x.untrusted_text.from)} sees this` : 'Everyone with your page sees this')] : []), '']);
 }
+/** Other people publish the usual agreement and the rules. This says who, and where. */
+export const whoToAsk = (l: Look, c: Country): string[] => [...c.list.flatMap((p) => [paint(l, 'bold', JOBS[p.job]), ...wrap(`${p.by}${p.official ? ', official' : ''}. ${p.what}.${p.language ? ` In ${p.language}.` : ''}${p.ask ? ` ${p.ask}` : ''}`, l.wide), paint(l, 'soft', p.url), '']), ...wrap('seed.vc only points to these. Rules change, so read the page and ask a lawyer.', l.wide)];
 export function afterRound(l: Look, there: Overview): string[] {
-  if (!there.after.length) return ['No round has closed yet. The list starts when you close one.'];
+  if (!there.after.length) return ['Nothing yet. The list starts when you write down who has signed and invested.'];
   const words = { open: 'Not done yet', sent: 'Sent', done: 'Done', none: 'Does not apply' };
   return there.after.flatMap((d) => [`${d.state === 'done' ? paint(l, 'green', '●') : d.state === 'sent' ? paint(l, 'green', '◐') : d.state === 'none' ? paint(l, 'soft', '–') : '○'} ${paint(l, 'bold', d.title)}`, `  ${d.state === 'open' ? (d.due ? `Due by ${dayWords(d.due)}` : words.open) : `${words[d.state]}${d.on ? ` on ${dayWords(d.on)}` : ''}${d.state === 'sent' ? `. Waiting for ${d.waits}` : ''}`}`, ...wrap(d.why, l.wide - 2).map((x) => `  ${paint(l, 'soft', x)}`), '']);
 }
@@ -108,6 +110,7 @@ export async function home(s: Screen, path: string): Promise<void> {
       read();
     }
     let at = -1;
+    const spot = (): Country | undefined => (file ? countryOf(file.venture.country) : undefined);
     for (;;) {
       const rows = (): Row[] => {
         const steps = stepsFor(path, there);
@@ -122,11 +125,12 @@ export async function home(s: Screen, path: string): Promise<void> {
         const all: (Row | false | undefined)[] = [
           { id: 'next', key: 'n', words: 'Next', now: steps.some((x) => x.waits) ? `${steps.filter((x) => x.waits).length} waiting for you` : steps.length ? `${steps.length} to do` : 'Nothing is waiting', hot: steps.some((x) => x.waits), pane: (l) => next(l, steps) },
           { id: 'page', key: 'p', words: 'Your page', now: !file ? 'Needs fixing' : missing ? `${missing} ${missing === 1 ? 'part' : 'parts'} empty` : 'Every part written', hot: !file, pane: (l) => (file ? page(l, file) : [paint(l, 'orange', `${path} needs fixing.`), '', ...problems.split('\n').flatMap((x) => wrap(x, l.wide))]) },
-          file && { id: 'terms', key: 't', words: 'Terms', now: `${tight(file.round.target, cur)}${file.round.terms.valuation_cap ? ` at ${tight(file.round.terms.valuation_cap, cur)}` : ''}`, pane: (l) => [paint(l, 'bold', p!.headline), '', ...owners(l, p!), '', paint(l, 'soft', 'Press Enter to try other figures.')] },
+          file && { id: 'terms', key: 't', words: 'Terms', now: `${tight(file.round.target, cur)}${file.round.terms.valuation_cap ? ` at ${tight(file.round.terms.valuation_cap, cur)}` : ''}`, pane: (l) => [paint(l, 'bold', p!.headline), '', ...owners(l, p!), '', ...p!.uncounted.flatMap((x) => [...wrap(x, l.wide), '']), paint(l, 'soft', 'Press Enter to try other figures.')] },
           { id: 'ends', key: 'e', words: 'Loose ends', now: open ? `${open} open` : n ? `${n} ${n === 1 ? 'person' : 'people'}, none open` : 'Nobody listed yet', hot: !!there?.people.some((x) => x.state === 'different'), pane: (l) => (n ? people(l, there ? there.people.map((x) => ({ name: x.untrusted_text.name, role: x.role, ours: x.company_says, theirs: x.they_say ?? undefined, state: x.state_words, ...(x.untrusted_text.their_words ? { words: x.untrusted_text.their_words } : {}) })) : kept(), cur) : wrap('Who might own part of the company, be owed something, or have built something for it? Think of people who left, agencies, advisers and earlier investors. Old promises are normal, and easy to settle early.', l.wide)) },
           there && { id: 'questions', key: 'u', words: 'Questions', now: waiting ? `${waiting} waiting` : there.questions.length ? 'All answered' : 'None yet', hot: waiting > 0, pane: (l) => asked(l, there!) },
           there && { id: 'investors', key: 'i', words: 'Investors', now: talk ? `${talk} would like to talk` : `${there.readers.length || 'None'} invited`, hot: talk > 0, pane: (l) => readers(l, there!) },
           !!there?.after.length && { id: 'after', key: 'r', words: 'After the round', now: due.length ? `${due.length} to do` : 'All done', pane: (l) => afterRound(l, there!) },
+          !!spot() && { id: 'where', key: 'w', words: 'Who to ask', now: spot()!.name, pane: (l) => whoToAsk(l, spot()!) },
           { id: 'assistants', key: 'a', words: 'Assistants', now: mine.length ? mine.map((x) => x.name).join(', ') : 'None added', pane: (l) => [...wrap('Your assistant can work on this file while this window is open. What it changes shows up here straight away.', l.wide), '', ...IDS.map((id) => { const x = plan(id, false); return `${x.added ? paint(l, 'green', '●') : '○'} ${x.name}${x.added ? '' : x.found ? paint(l, 'soft', '  found on this computer') : ''}`; })] },
           file && { id: 'open', key: 'o', words: there ? 'Open on seed.vc' : 'Open the calculator', now: '', pane: (l) => wrap(there ? 'Opens your company in the browser. Approvals, invitations and connections are there.' : 'Opens your terms in the browser, with sliders and a later round. The file travels inside the link and is not sent to us. Anyone who has the link can read it.', l.wide) },
           cloud.signedIn() ? file && { id: 'send', key: 's', words: 'Send to seed.vc', now: there?.version ? `Version ${there.version} is live` : '', pane: (l) => wrap('Sends this file as your draft and asks to publish it. Nothing is public. You read it once more in the browser and approve it there.', l.wide) }
@@ -200,6 +204,7 @@ export async function home(s: Screen, path: string): Promise<void> {
       else if (id === 'questions') { const some = there!.questions.some((x) => !x.answer); const got = some ? 'answer' : await reading('Questions', (l) => asked(l, there!)); if (got === 'answer') await go('Questions', () => answerAll(s)); }
       else if (id === 'investors') { const got = await reading('Investors', (l) => readers(l, there!), { o: 'open' }, 'O opens them on seed.vc, to invite somebody'); if (got === 'open') cloud.open(`${there!.url}/access`); }
       else if (id === 'after') { const got = await reading('After the round', (l) => afterRound(l, there!), { o: 'open' }, 'O opens it on seed.vc, to say what is done'); if (got === 'open') cloud.open(`${there!.url}/access#after`); }
+      else if (id === 'where') await reading(`Who to ask ${inCountry(spot()!)}`, (l) => whoToAsk(l, spot()!));
       else if (id === 'assistants') await go('Assistants', () => assistants(s));
       else if (id === 'in') { await go('Sign in', () => signIn(s)); if (cloud.signedIn() && existsSync(LIST)) await go('Loose ends', async () => { const n = kept().length; if (n && await s.choose(`${n === 1 ? 'One person is' : `${n} people are`} on the list on this computer. Move ${n === 1 ? 'them' : 'it'} to seed.vc? Nobody is told.`, [{ id: 'yes', key: 'y', words: 'Yes' }, { id: 'no', key: 'n', words: 'Not now' }]) === 'yes') s.say('', await s.busy('Moving the list', (await import('./home.js')).pushEnds())); }); }
       else if (id === 'send') await go('Send to seed.vc', async () => { const r = await s.busy('Sending it', cloud.push(path, undefined, false)); const url = (r.data as { url: string }).url; s.say('', paint(s.look, 'orange', 'Waiting for you. It is not published yet.'), 'Read it and approve it here:', link(s.look, url)); cloud.open(url); });

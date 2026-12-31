@@ -44,6 +44,7 @@ claude mcp add --transport http seedvc-open https://seed.vc/mcp/open
 | `seed_preview` | Works out ownership for a whole file, now or after a later round |
 | `seed_compare` | Compares two versions in plain English |
 | `seed_loose_ends` | Takes who might own something and what each side says, and lists what is still open. [Loose ends](https://seed.vc/docs/loose-ends) |
+| `seed_where` | Names who publishes the usual agreement and the rules in a country, with links. [By country](https://seed.vc/docs/where) |
 | `seed_link` | Makes a link that opens the file in the calculator |
 
 ### What it cannot do
@@ -52,7 +53,7 @@ It cannot send, sign, publish or contact anyone. We do not store what your assis
 
 ## On your own computer
 
-The same eight tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine. In the folder of your company, type:
+The same nine tools also run offline, as part of the [command line tool](../docs/commands.md). Nothing leaves your machine. In the folder of your company, type:
 
 ```
 npx seed.vc assistant

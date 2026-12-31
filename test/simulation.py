@@ -12,9 +12,8 @@ for c in json.load(sys.stdin):
         if nx:
             price=nx['valuation']/(cap+P); N2=nx['raise']/price; P2=nx['pool']/100*(cap+P+N2)
         else: price=None;N2=P2=0
-        so2=[max(o['amount']/(o['valuation_cap']/cap), o['amount']/price if price else 0) for o in out]
-        capprice=t['valuation_cap']/(cap if t['valuation_basis']=='post-money' else E)
-        new2=max(A/capprice, A/(price*(1-t.get('discount',0)/100)) if price else 0)
+        so2=[max(o['amount']/(o['valuation_cap']/(cap if o['valuation_basis']=='post-money' else E)) if 'valuation_cap' in o else 0, o['amount']/(price*(1-o.get('discount',0)/100)) if price else 0) for o in out]
+        new2=max(A/(t['valuation_cap']/(cap if t['valuation_basis']=='post-money' else E)) if 'valuation_cap' in t else 0, A/(price*(1-t.get('discount',0)/100)) if price else 0)
         d=max([abs(N2-N),abs(P2-P),abs(new2-new)]+[abs(a-b) for a,b in zip(so2,so)])
         so,new,N,P=so2,new2,N2,P2
         if d<1e-6: break

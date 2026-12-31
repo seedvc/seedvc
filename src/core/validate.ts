@@ -144,14 +144,11 @@ export function validate(data: unknown): { file?: SeedFile; problems: Problem[] 
 
   if ('outstanding' in root) {
     list(c, root.outstanding, 'outstanding', (item, path) => {
-      const o = c.object(item, path, ['amount', 'valuation_cap', 'valuation_basis'], ['amount', 'valuation_cap', 'valuation_basis']);
+      // What was signed is written down as it was signed. Nothing about it is refused because the sums cannot use it.
+      const o = c.object(item, path, ['amount', 'valuation_cap', 'valuation_basis', 'discount', 'mfn', 'interest'], ['amount']);
       if (!o) return;
       c.whole(o, 'amount', path, 1, MAX_MONEY, 'amount');
-      c.whole(o, 'valuation_cap', path, 1, MAX_MONEY, 'amount');
-      if ('valuation_basis' in o && o.valuation_basis !== 'post-money') {
-        c.add(join(path, 'valuation_basis'), `Format 0.1 can only work out earlier agreements with a post-money cap, not ${say(o.valuation_basis)}.`,
-          'Use valuation_basis: post-money, or leave this agreement out and allow for it yourself.');
-      }
+      price(c, o, path);
     });
   }
 
@@ -236,18 +233,24 @@ function id(c: Checker, o: Obj, path: string, seen: Set<string>): void {
   seen.add(o.id);
 }
 
-function terms(c: Checker, r: Obj): void {
-  const at = 'round.terms';
-  const t = c.object(r.terms, at, ['valuation_cap', 'valuation_basis', 'discount', 'mfn', 'longstop_months'], []);
-  if (!t) return;
+/** What sets the price of an agreement. This round and the earlier ones are read in the same way. */
+function price(c: Checker, t: Obj, at: string): void {
   c.whole(t, 'valuation_cap', at, 1, MAX_MONEY, 'amount');
   c.choice(t, 'valuation_basis', at, ['pre-money', 'post-money']);
   c.whole(t, 'discount', at, 1, 99, 'percentage');
-  c.whole(t, 'longstop_months', at, 1, 60, 'number of months');
   if ('mfn' in t && t.mfn !== true) c.add(`${at}.mfn`, `${at}.mfn is ${say(t.mfn)}.`, 'Write mfn: true, or remove the line.');
+  if ('interest' in t && !(typeof t.interest === 'number' && t.interest > 0 && t.interest < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(t.interest)))) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, 'Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.');
   if ('valuation_cap' in t && !('valuation_basis' in t)) {
     c.add(`${at}.valuation_basis`, 'The cap does not say whether it is before or after the new money.', 'Add valuation_basis: pre-money or valuation_basis: post-money. It changes how much you sell.');
   }
+}
+
+function terms(c: Checker, r: Obj): void {
+  const at = 'round.terms';
+  const t = c.object(r.terms, at, ['valuation_cap', 'valuation_basis', 'discount', 'mfn', 'longstop_months', 'interest'], []);
+  if (!t) return;
+  price(c, t, at);
+  c.whole(t, 'longstop_months', at, 1, 60, 'number of months');
 
   if (r.template === 'us-post-money-safe') {
     const kinds = ['valuation_cap', 'discount', 'mfn'].filter((k) => k in t);
@@ -260,8 +263,7 @@ function terms(c: Checker, r: Obj): void {
   if (r.template === 'uk-advance-subscription') {
     if (!('longstop_months' in t)) c.add(`${at}.longstop_months`, 'The agreement does not say when it must turn into shares.', 'Add longstop_months: 6. HMRC expects six months or less.');
     else if (typeof t.longstop_months === 'number' && t.longstop_months > 6) c.add(`${at}.longstop_months`, `A longstop of ${t.longstop_months} months is longer than HMRC expects for SEIS and EIS.`, 'Use 6 or fewer. HMRC says it is unlikely to give advance assurance for a longer one.');
-    if (!('valuation_cap' in t) && !('discount' in t)) c.add(at, 'This agreement has no price terms yet.', 'Add a valuation_cap, a discount, or both.');
     if ('mfn' in t) c.add(`${at}.mfn`, 'The UK template does not use mfn.', 'Remove the line.');
   }
-  if (r.template === 'local-agreement' && 'mfn' in t) c.add(`${at}.mfn`, 'Only the US template uses mfn.', 'Remove the line.');
+  if (r.template !== 'local-agreement' && 'interest' in t) c.add(`${at}.interest`, r.template === 'us-post-money-safe' ? 'A SAFE is not a loan, so it has no interest.' : 'An advance subscription has no interest. HMRC looks for that.', 'Remove the line. If this is a loan, use template: local-agreement.');
 }

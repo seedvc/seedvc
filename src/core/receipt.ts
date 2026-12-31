@@ -13,17 +13,21 @@ export interface Receipt {
 }
 export type ReceiptBody = Omit<Receipt, 'signature'>;
 
-/** One exact spelling for any value: sorted fields, whole numbers only. The same facts always give the same bytes. */
-export function canonicalise(v: unknown): string {
+/**
+ * One exact spelling for any value: sorted fields, whole numbers only. The same facts always give the same bytes.
+ * A file can hold interest such as 4.5, with four decimals at most, so its fingerprint may. What is signed never does.
+ */
+export function canonicalise(v: unknown, decimals = false): string {
   if (v === null || typeof v === 'boolean' || typeof v === 'string') return JSON.stringify(v);
   if (typeof v === 'number') {
+    if (decimals && /^\d+\.\d{1,4}$/.test(String(v))) return String(v);
     if (!Number.isSafeInteger(v)) throw new Error('Signed data can only hold whole numbers.');
     return String(v);
   }
-  if (Array.isArray(v)) return `[${v.map(canonicalise).join(',')}]`;
+  if (Array.isArray(v)) return `[${v.map((x) => canonicalise(x, decimals)).join(',')}]`;
   if (typeof v === 'object') {
     const o = v as Record<string, unknown>;
-    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonicalise(o[k])}`).join(',')}}`;
+    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonicalise(o[k], decimals)}`).join(',')}}`;
   }
   throw new Error(`Cannot sign a ${typeof v}.`);
 }
@@ -34,7 +38,7 @@ const fromB64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s),
 
 /** Fingerprint of an exact action or file. Change anything and the fingerprint changes. */
 export async function fingerprint(v: unknown): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes(canonicalise(v)));
+  const digest = await crypto.subtle.digest('SHA-256', bytes(canonicalise(v, true)));
   return 'sha256:' + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

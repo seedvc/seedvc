@@ -7,7 +7,7 @@ import { Left, Screen } from './keys.js';
 import { bigLogo } from './logo.js';
 import { head, lookOf, owners, page, paint as tint } from './look.js';
 import {
-  ABOUT, type NextRound, type Receipt, type SeedFile, TEMPLATES, pageOf, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt,
+  ABOUT, type NextRound, type Receipt, type SeedFile, TEMPLATES, pageOf, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt, CHECKED, COUNTRIES, NOT_LISTED, countryOf, whereWords,
 } from '../core/index.js';
 import { VERSION } from '../version.js';
 
@@ -24,8 +24,9 @@ const HELP = `  seed                        Start here. One window for the whole
   seed preview [file]         See who owns what          --next-valuation, --next-raise, --next-pool
   seed diff <before> <after>  Compare two versions
   seed link [file]            Print a link that opens it in the calculator
-  seed import <captable>      Bring in earlier SAFEs from an Open Cap Table export  --to seed.yaml
+  seed import <captable>      Bring in earlier agreements from an Open Cap Table export  --to seed.yaml
   seed verify <receipt>       Check a signed receipt     --key <public key>
+  seed where [country]        Who publishes the usual agreement and the rules there, such as: seed where DE
   seed mcp                    Run the local agent server
 
   With an account:
@@ -146,6 +147,13 @@ async function main(argv: string[]): Promise<void> {
       if (first === 'add' && !screen()) needsPerson('With an account, software can use POST /v1/ventures/VENTURE/ends.');
       const list = await home.looseEnds(v.json ? undefined : screen(), 'seed.yaml', (lines) => { if (!v.json) out(lines.map((x) => (x ? `  ${x}` : '')).join('\n')); }, look, first === 'add');
       return v.json ? out(JSON.stringify(list, null, 2)) : undefined;
+    }
+    case 'where': {
+      let code = first?.toUpperCase();
+      if (!code) { try { code = load('seed.yaml').venture.country; } catch { throw new Stop(`Name a country in two letters, such as: seed where DE\nThere is something for ${COUNTRIES.map((x) => x.code).join(', ')}.`, 2); } }
+      const c = countryOf(code);
+      if (!c) throw new Stop(`${NOT_LISTED}\nThere is something for ${COUNTRIES.map((x) => x.code).join(', ')}.`, 1);
+      return out(v.json ? JSON.stringify({ checked: CHECKED, ...c }, null, 2) : `\n${whereWords(c).replace(/^(?=.)/gm, '  ')}\n`);
     }
     case 'next': {
       const cloud = await import('./cloud.js');

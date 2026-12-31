@@ -21,8 +21,9 @@ This page explains the words and the arithmetic. It is not legal or investment a
 ## Before the next round
 
 - With a post-money cap, new investors get the target divided by the cap.
-- With a pre-money cap, they get the target divided by the cap plus the target. Any earlier post-money agreements come off first.
-- Earlier agreements each get their amount divided by their cap.
+- With a pre-money cap, they get the target divided by the cap plus the target. Any earlier agreements come off first.
+- Earlier agreements are worked out in the same way, each by its own cap. When several have a pre-money cap, they are worked out together, because each one changes what is left for the others.
+- An earlier agreement with no cap has no price yet. It is not in the shares, and we say so beside them.
 - You and existing holders keep the rest.
 
 This assumes everyone converts at the cap.
@@ -38,19 +39,21 @@ New round investors get what they put in, divided by the valuation plus the rais
 
 ## Start from your cap table
 
-Many cap table tools can export the [Open Cap Table Format](https://opencaptablecoalition.com), a shared standard. Open that `.zip` or `.json` file in the [calculator](https://seed.vc/preview), or use `seed import`, and your earlier post-money SAFEs are filled in.
+Many cap table tools can export the [Open Cap Table Format](https://opencaptablecoalition.com), a shared standard. Open that `.zip` or `.json` file in the [calculator](https://seed.vc/preview), or use `seed import`, and your earlier SAFEs and loan notes are filled in as they were signed: the cap, the discount, interest and any right to the best later terms.
 
-SAFEs that were cancelled, converted or transferred are left out. So are loan notes, pre-money caps, and SAFEs with both a cap and a discount, because this page cannot work them out. You are told about each one.
+The ones that were cancelled, converted or transferred are left out. So is a cap that does not say if it is before or after the money. You are told about each one.
 
 ## What it leaves out
 
-- Interest, side letters and rights to join later rounds
+- Interest. A file can hold it, and we say that it is not counted. The agreement decides if it is paid or turns into shares
+- Agreements with a lowest price as well as a cap
+- What somebody with the best later terms could still ask for
+- Side letters and rights to join later rounds
 - Rounds with more than one price
 - Tax
-- Earlier agreements with a pre-money cap
 
 If any of those apply, use this as a first look and ask your lawyer for the real numbers.
 
 ## How we know the sums are right
 
-Shares are held as exact fractions, never rounded until they are shown. The result was compared with a separate share-by-share simulation on 394 sets of made-up terms, and the two agreed on every one.
+Shares are held as exact fractions, never rounded until they are shown. The result was compared with a separate share-by-share simulation on 864 sets of made-up terms, with every mix of agreements above, and the two agreed on every one.

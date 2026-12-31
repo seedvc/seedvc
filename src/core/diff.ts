@@ -11,7 +11,7 @@ const LABELS: Record<string, string> = {
   'venture.website': 'Website', 'venture.summary': 'Summary', 'round.template': 'Agreement', 'round.currency': 'Currency',
   'round.target': 'Target', 'round.minimum_ticket': 'Smallest investment', 'round.terms.valuation_cap': 'Valuation cap',
   'round.terms.valuation_basis': 'Cap basis', 'round.terms.discount': 'Discount', 'round.terms.mfn': 'Best later terms',
-  'round.terms.longstop_months': 'Longstop', 'cap_table.file': 'Cap table file',
+  'round.terms.longstop_months': 'Longstop', 'round.terms.interest': 'Interest', 'cap_table.file': 'Cap table file',
 };
 const MONEY = new Set(['round.target', 'round.minimum_ticket', 'round.terms.valuation_cap']);
 
@@ -88,6 +88,7 @@ function show(path: string, v: string | number | boolean | undefined, file: Seed
   if (v === undefined) return 'not set';
   if (MONEY.has(path)) return moneyShort(v as number, file.round.currency);
   if (path === 'round.terms.discount') return `${v}%`;
+  if (path === 'round.terms.interest') return `${v}% a year`;
   if (path === 'round.terms.longstop_months') return `${v} months`;
   if (path === 'round.template') return TEMPLATES[v as keyof typeof TEMPLATES].name;
   return v === true ? 'yes' : String(v);

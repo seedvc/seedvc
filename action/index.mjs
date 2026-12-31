@@ -7475,16 +7475,49 @@ var Fraction = class _Fraction {
 
 // src/core/preview.ts
 var ASSUMPTION = "Assumes everyone converts at the cap, before the next round’s money and any new option pool.";
+function convert(list2, before2, atRoundPrice) {
+  const shares = list2.map((x) => {
+    const floor = atRoundPrice(x.amount, x.discount);
+    return x.cap && x.basis === "post-money" ? x.amount.div(x.cap).mul(before2).max(floor) : floor;
+  });
+  let capped = list2.map((x, i) => ({ i, ratio: x.cap && x.basis === "pre-money" ? x.amount.div(x.cap) : Fraction.zero })).filter((x) => x.ratio.cmp(Fraction.zero) > 0);
+  const sum = (l) => l.reduce((a, b) => a.add(b), Fraction.zero);
+  for (; ; ) {
+    const fixed = sum(shares.filter((_, i) => !capped.some((x) => x.i === i)));
+    const existing = before2.sub(fixed).div(Fraction.one.add(sum(capped.map((x) => x.ratio))));
+    const stay = capped.filter((x) => existing.mul(x.ratio).cmp(shares[x.i]) >= 0);
+    if (stay.length === capped.length) {
+      for (const x of capped) shares[x.i] = existing.mul(x.ratio);
+      return { shares, existing };
+    }
+    capped = stay;
+  }
+}
+var turns = (t, amount) => ({ amount: new Fraction(amount), cap: t.valuation_cap ? new Fraction(t.valuation_cap) : void 0, basis: t.valuation_basis, discount: t.discount ?? 0 });
+function leftOut(file, priced2) {
+  const { currency } = file.round;
+  const list2 = file.outstanding ?? [];
+  const total = (l) => money(l.reduce((n, o) => n + o.amount, 0), currency);
+  const none = priced2 ? [] : list2.filter((o) => !o.valuation_cap);
+  const best = list2.filter((o) => o.mfn && !none.includes(o));
+  const loans = list2.filter((o) => o.interest && !none.includes(o));
+  const { interest } = file.round.terms;
+  return [
+    ...interest ? [`The ${interest}% interest a year is not counted. If it turns into shares too, new investors get more.`] : [],
+    ...none.length ? [`Not counted: ${total(none)} signed earlier with no cap. It has no price until the next round, and then it takes a share from everybody else.`] : [],
+    ...best.length ? [`${total(best)} signed earlier gets the best terms you give later, so its share can still grow.`] : [],
+    ...loans.length ? [`Interest on ${total(loans)} signed earlier is not counted. If it turns into shares too, those investors get more.`] : []
+  ];
+}
 function preview(file, next) {
   const { round } = file;
   const t = round.terms;
   const headline = describe(file);
-  const notes = [];
+  const uncounted = leftOut(file, !!next);
+  const none = (note) => ({ holders: null, tenThousand: null, headline, notes: [note, ...uncounted], uncounted });
+  if (t.mfn && !t.valuation_cap && !t.discount) return none("This agreement takes the best terms you give a later investor, so its share cannot be worked out yet.");
+  if (!t.valuation_cap && !next) return none(t.discount ? "A discount alone does not set a price. Add a next round to see what it would buy." : "There is no price yet, so its share cannot be worked out. Add a next round to see what it would buy.");
   const target = new Fraction(round.target);
-  const none = (note) => ({ holders: null, tenThousand: null, headline, notes: [note] });
-  if (t.mfn) return none("This SAFE takes the best terms you give a later investor, so its share cannot be worked out yet.");
-  if (!t.valuation_cap && !t.discount) return none("There is no price yet, so its share cannot be worked out.");
-  if (!t.valuation_cap && !next) return none("A discount alone does not set a price. Add a next round to see what it would buy.");
   let nextShare = Fraction.zero;
   let pool = Fraction.zero;
   let roundPrice = null;
@@ -7495,21 +7528,15 @@ function preview(file, next) {
   }
   const before2 = Fraction.one.sub(nextShare).sub(pool);
   if (before2.cmp(Fraction.zero) <= 0) return none("The next round and its option pool take the whole company. Lower one of them.");
-  const atRoundPrice = (amount, discount = 0) => roundPrice ? amount.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
-  let earlier2 = Fraction.zero;
-  for (const o of file.outstanding ?? []) {
-    const amount = new Fraction(o.amount);
-    earlier2 = earlier2.add(amount.div(new Fraction(o.valuation_cap)).mul(before2).max(atRoundPrice(amount)));
-  }
-  let fresh = atRoundPrice(target, t.discount);
-  if (t.valuation_cap) {
-    const ratio = target.div(new Fraction(t.valuation_cap));
-    const atCap = t.valuation_basis === "post-money" ? ratio.mul(before2) : before2.sub(earlier2).mul(ratio).div(Fraction.one.add(ratio));
-    if (roundPrice && fresh.cmp(atCap) > 0) notes.push(t.discount ? "At this valuation the discount beats the cap, so new investors convert at the discount." : "At this valuation the cap does nothing, so new investors convert at the next round’s price.");
-    fresh = fresh.max(atCap);
-  }
-  const existing = before2.sub(earlier2).sub(fresh);
+  const atRoundPrice = (amount, discount) => roundPrice ? amount.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
+  const { shares, existing } = convert([...(file.outstanding ?? []).map((o) => turns(o, o.amount)), turns(t, round.target)], before2, atRoundPrice);
   if (existing.cmp(Fraction.zero) <= 0) return none("These terms sell the whole company or more. Raise the cap or lower the target.");
+  const fresh = shares.at(-1);
+  const earlier2 = shares.slice(0, -1).reduce((a, b) => a.add(b), Fraction.zero);
+  const notes = [...uncounted];
+  if (!t.interest && round.template === "local-agreement") notes.push("Interest is not counted. If the agreement has any and it turns into shares too, new investors get more.");
+  if (t.mfn) notes.push("New investors also get the best terms you give later, so their share can still grow.");
+  if (roundPrice && t.valuation_cap && fresh.cmp(atRoundPrice(target, t.discount ?? 0)) === 0) notes.push(t.discount ? "At this valuation the discount beats the cap, so new investors convert at the discount." : "At this valuation the cap does nothing, so new investors convert at the next round’s price.");
   const holders = [{ who: "new", label: "New investors", share: fresh }];
   if (earlier2.cmp(Fraction.zero) > 0) holders.push({ who: "earlier", label: "Earlier investors", share: earlier2 });
   if (next) {
@@ -7517,10 +7544,9 @@ function preview(file, next) {
     if (pool.cmp(Fraction.zero) > 0) holders.push({ who: "pool", label: "New option pool", share: pool });
   }
   holders.push({ who: "existing", label: "You and existing holders", share: existing });
-  if (round.template === "local-agreement") notes.push("Interest is not counted. If your agreement has any, investors get a little more.");
   if (existing.cmp(new Fraction(1, 2)) < 0) notes.push("You and existing holders would own less than half.");
   notes.push(next ? `Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.` : ASSUMPTION);
-  return { holders, tenThousand: fresh.mul(new Fraction(1e4)).div(target), headline, notes };
+  return { holders, tenThousand: fresh.mul(new Fraction(1e4)).div(target), headline, notes, uncounted };
 }
 function describe(file) {
   const { round } = file;
@@ -7528,7 +7554,8 @@ function describe(file) {
   const parts = [];
   if (t.valuation_cap) parts.push(`at a ${moneyShort(t.valuation_cap, round.currency)} ${t.valuation_basis} cap`);
   if (t.discount) parts.push(`with a ${t.discount}% discount`);
-  if (t.mfn) parts.push("on the best terms given to a later investor");
+  if (t.interest) parts.push(`${t.discount ? "and" : "with"} ${t.interest}% interest a year`);
+  if (t.mfn) parts.push(`${t.valuation_cap || t.discount ? "and" : "on"} the best terms given to a later investor`);
   return `Raising ${money(round.target, round.currency)} ${parts.join(" ")}`.trim();
 }
 
@@ -7665,17 +7692,10 @@ function validate(data) {
   }
   if ("outstanding" in root) {
     list(c, root.outstanding, "outstanding", (item, path) => {
-      const o = c.object(item, path, ["amount", "valuation_cap", "valuation_basis"], ["amount", "valuation_cap", "valuation_basis"]);
+      const o = c.object(item, path, ["amount", "valuation_cap", "valuation_basis", "discount", "mfn", "interest"], ["amount"]);
       if (!o) return;
       c.whole(o, "amount", path, 1, MAX_MONEY, "amount");
-      c.whole(o, "valuation_cap", path, 1, MAX_MONEY, "amount");
-      if ("valuation_basis" in o && o.valuation_basis !== "post-money") {
-        c.add(
-          join(path, "valuation_basis"),
-          `Format 0.1 can only work out earlier agreements with a post-money cap, not ${say(o.valuation_basis)}.`,
-          "Use valuation_basis: post-money, or leave this agreement out and allow for it yourself."
-        );
-      }
+      price(c, o, path);
     });
   }
   if ("cap_table" in root) {
@@ -7758,18 +7778,22 @@ function id(c, o, path, seen) {
   if (seen.has(o.id)) c.add(join(path, "id"), `Two items are both called "${o.id}".`, "Give each one its own id.");
   seen.add(o.id);
 }
-function terms(c, r) {
-  const at = "round.terms";
-  const t = c.object(r.terms, at, ["valuation_cap", "valuation_basis", "discount", "mfn", "longstop_months"], []);
-  if (!t) return;
+function price(c, t, at) {
   c.whole(t, "valuation_cap", at, 1, MAX_MONEY, "amount");
   c.choice(t, "valuation_basis", at, ["pre-money", "post-money"]);
   c.whole(t, "discount", at, 1, 99, "percentage");
-  c.whole(t, "longstop_months", at, 1, 60, "number of months");
   if ("mfn" in t && t.mfn !== true) c.add(`${at}.mfn`, `${at}.mfn is ${say(t.mfn)}.`, "Write mfn: true, or remove the line.");
+  if ("interest" in t && !(typeof t.interest === "number" && t.interest > 0 && t.interest < 100 && /^\d{1,2}(\.\d{1,4})?$/.test(String(t.interest)))) c.add(`${at}.interest`, `${at}.interest is ${say(t.interest)}.`, "Write the percentage for one year as a plain number, such as interest: 8. If there is none, remove the line.");
   if ("valuation_cap" in t && !("valuation_basis" in t)) {
     c.add(`${at}.valuation_basis`, "The cap does not say whether it is before or after the new money.", "Add valuation_basis: pre-money or valuation_basis: post-money. It changes how much you sell.");
   }
+}
+function terms(c, r) {
+  const at = "round.terms";
+  const t = c.object(r.terms, at, ["valuation_cap", "valuation_basis", "discount", "mfn", "longstop_months", "interest"], []);
+  if (!t) return;
+  price(c, t, at);
+  c.whole(t, "longstop_months", at, 1, 60, "number of months");
   if (r.template === "us-post-money-safe") {
     const kinds = ["valuation_cap", "discount", "mfn"].filter((k) => k in t);
     if (kinds.length !== 1) {
@@ -7784,10 +7808,9 @@ function terms(c, r) {
   if (r.template === "uk-advance-subscription") {
     if (!("longstop_months" in t)) c.add(`${at}.longstop_months`, "The agreement does not say when it must turn into shares.", "Add longstop_months: 6. HMRC expects six months or less.");
     else if (typeof t.longstop_months === "number" && t.longstop_months > 6) c.add(`${at}.longstop_months`, `A longstop of ${t.longstop_months} months is longer than HMRC expects for SEIS and EIS.`, "Use 6 or fewer. HMRC says it is unlikely to give advance assurance for a longer one.");
-    if (!("valuation_cap" in t) && !("discount" in t)) c.add(at, "This agreement has no price terms yet.", "Add a valuation_cap, a discount, or both.");
     if ("mfn" in t) c.add(`${at}.mfn`, "The UK template does not use mfn.", "Remove the line.");
   }
-  if (r.template === "local-agreement" && "mfn" in t) c.add(`${at}.mfn`, "Only the US template uses mfn.", "Remove the line.");
+  if (r.template !== "local-agreement" && "interest" in t) c.add(`${at}.interest`, r.template === "us-post-money-safe" ? "A SAFE is not a loan, so it has no interest." : "An advance subscription has no interest. HMRC looks for that.", "Remove the line. If this is a loan, use template: local-agreement.");
 }
 
 // src/core/diff.ts
@@ -7807,6 +7830,7 @@ var LABELS = {
   "round.terms.discount": "Discount",
   "round.terms.mfn": "Best later terms",
   "round.terms.longstop_months": "Longstop",
+  "round.terms.interest": "Interest",
   "cap_table.file": "Cap table file"
 };
 var MONEY = /* @__PURE__ */ new Set(["round.target", "round.minimum_ticket", "round.terms.valuation_cap"]);
@@ -7876,6 +7900,7 @@ function show(path, v, file) {
   if (v === void 0) return "not set";
   if (MONEY.has(path)) return moneyShort(v, file.round.currency);
   if (path === "round.terms.discount") return `${v}%`;
+  if (path === "round.terms.interest") return `${v}% a year`;
   if (path === "round.terms.longstop_months") return `${v} months`;
   if (path === "round.template") return TEMPLATES[v].name;
   return v === true ? "yes" : String(v);
@@ -7939,6 +7964,50 @@ function lineOf(doc, lines, path) {
   }
   return void 0;
 }
+
+// src/core/places.ts
+var YC = (which) => ({ job: "agreement", by: "Y Combinator", what: `SAFE forms for companies in ${which}, with a cap, a discount or the best later terms`, url: "https://www.ycombinator.com/safe", ask: "See a lawyer in that country first." });
+var COUNTRIES = [
+  { code: "AU", name: "Australia", list: [
+    { job: "agreement", by: "Airtree", what: "A SAFE template from an Australian fund", url: "https://www.airtree.vc/open-source-vc/safe-template", ask: "Its page calls the cap post-money in one place and pre-money in another, so read the document." },
+    { job: "showing", by: "ASIC", what: "When a company can raise money without a disclosure document", url: "https://www.asic.gov.au/regulatory-resources/fundraising/disclosure-documents-to-be-provided-to-potential-investors-when-raising-funds", official: true },
+    { job: "filing", by: "ASIC", what: "Form 484, for a change to a company’s shares", url: "https://www.asic.gov.au/regulatory-resources/forms/forms-folder/484-change-to-company-details", official: true }
+  ] },
+  { code: "CA", name: "Canada", list: [
+    YC("Canada"),
+    { job: "showing", by: "British Columbia Securities Commission", what: "How a young private company can raise money, and what it reports. Each province has its own regulator", url: "https://www.bcsc.bc.ca/industry/issuer-regulation/raising-capital/private-early-stage-businesses", official: true }
+  ] },
+  { code: "FR", name: "France", list: [
+    { job: "agreement", by: "Kanopée Avocats", what: "A law firm explains the BSA AIR", url: "https://bsa-air.fr/investisseur/comprendre/", language: "French" }
+  ] },
+  { code: "DE", name: "Germany", list: [
+    { job: "agreement", by: "German Standards Setting Institute", what: "A convertible loan, with notes on how to use it", url: "https://standardsinstitute.de/standardvertraege/wandeldarlehen", ask: "You register first. It is free.", language: "German" },
+    { job: "filing", by: "The GmbH law, section 57", what: "New shares go in the commercial register", url: "https://www.gesetze-im-internet.de/gmbhg/__57.html", official: true, language: "German" }
+  ] },
+  { code: "JP", name: "Japan", list: [
+    { job: "agreement", by: "Coral Capital", what: "J-KISS, a seed agreement from a Japanese fund that anyone may use", url: "https://coralcap.co/j-kiss/", language: "Japanese" }
+  ] },
+  { code: "NL", name: "Netherlands", list: [
+    { job: "agreement", by: "Capital Waters", what: "A convertible loan and a SAFE under Dutch law", url: "https://capitalwaters.nl/investment-documents/", ask: "You leave your details first, and you say what you changed." },
+    { job: "showing", by: "AFM", what: "The exemption for smaller public offers, and what to send the regulator before one", url: "https://www.afm.nl/nl-nl/sector/effectenuitgevende-ondernemingen/prospectustoezicht/12-miljoen-vrijstelling", official: true, language: "Dutch" },
+    { job: "filing", by: "KVK", what: "The register of shareholders, and why new shares need a notary", url: "https://www.kvk.nl/wetten-en-regels/het-belang-van-het-aandeelhoudersregister/", official: true, language: "Dutch" }
+  ] },
+  { code: "SG", name: "Singapore", list: [
+    { job: "agreement", by: "Singapore Academy of Law and SVCA", what: "The VIMA set, with CARE and a convertible note", url: "https://www.svca.org.sg/model-legal-documents", ask: "It is a place to start. Take advice before you use it." },
+    YC("Singapore"),
+    { job: "filing", by: "ACRA", what: "The return a company files when it gives out shares", url: "https://www.acra.gov.sg/manage/companies/shares/allotment-of-shares/", official: true }
+  ] },
+  { code: "GB", name: "United Kingdom", list: [
+    { job: "agreement", by: "HMRC", what: "What it looks for in an advance subscription, if investors want SEIS relief", url: "https://www.gov.uk/hmrc-internal-manuals/venture-capital-schemes-manual/vcm33025", official: true },
+    { job: "showing", by: "Financial Conduct Authority", what: "When inviting somebody to invest needs approval", url: "https://handbook.fca.org.uk/handbook/perg8", official: true },
+    { job: "filing", by: "Companies House", what: "Form SH01, and the other forms that follow an event", url: "https://www.gov.uk/government/publications/life-of-a-company-event-driven-filings/life-of-a-company-part-2-event-driven-filings", official: true }
+  ] },
+  { code: "US", name: "United States", list: [
+    YC("the US"),
+    { job: "showing", by: "SEC", what: "The ways to raise without registering, and who each one is for", url: "https://www.sec.gov/resources-small-businesses/exempt-offerings", official: true },
+    { job: "filing", by: "SEC", what: "Form D, and when it is due", url: "https://www.sec.gov/resources-small-businesses/exempt-offerings/filing-form-d-notice", official: true }
+  ] }
+];
 
 // src/action/main.ts
 var input = (name, otherwise) => process.env[`INPUT_${name.toUpperCase()}`]?.trim() || otherwise;

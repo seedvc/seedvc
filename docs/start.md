@@ -107,7 +107,7 @@ outstanding:                      # only if someone has invested already
   - { amount: 250000, valuation_cap: 5000000, valuation_basis: post-money }
 ```
 
-Add this for a company anywhere else. Ask if the cap counts this round's money (`post-money`) or not (`pre-money`), and what currency they are raising in. If they say "valuation", ask if it is a cap or a fixed price, because this holds a cap. A convertible loan can also have a `discount` in percent and a `longstop_months`, so ask. If there is no cap, leave the cap and its basis out.
+Add this for a company anywhere else. Ask if the cap counts this round's money (`post-money`) or not (`pre-money`), and what currency they are raising in. If they say "valuation", ask if it is a cap or a fixed price, because this holds a cap. A convertible loan can also have a `discount` in percent, `interest` for one year, and `longstop_months`, the months from signing to its last day. Ask about each, and ask what happens on the last day, because some loans are repaid and do not turn into shares. If there is no cap, leave the cap and its basis out.
 
 ```
 round:
@@ -119,7 +119,17 @@ round:
     valuation_basis: pre-money
 ```
 
-In the UK, an earlier agreement usually has a cap before the new money, and this format cannot add that kind up yet. Leave it out of the file, tell the founder that the picture does not count it, and write it down as a loose end in step 5.
+If somebody has already invested, first ask if that money turns into shares. If it is simply paid back, or the founder does not know, leave it out and write it down as a loose end in step 5. If it does, write down the agreement as it was signed. Only the amount is always needed. Ask about the cap and if it counts that round's money, a `discount`, `interest` for one year if it is a loan, and `mfn: true` if they were promised the best later terms. Many UK agreements have no cap at all. Write those down with the amount alone, and tell the founder that the picture does not count them yet.
+
+```
+outstanding:
+  - { amount: 50000, valuation_cap: 2000000, valuation_basis: pre-money, discount: 20 }
+  - { amount: 30000 }
+```
+
+If they ask what is usual or allowed in their country, answer when they ask, and not from memory. [Who publishes what, by country](https://seed.vc/docs/where.md) links to the people who write it, and so does the tool `seed_where`. Open the publisher's page before you say what is on it. Whether this founder may show this raise to a certain person is a question for a lawyer there.
+
+Whatever the answer says is not counted, tell the founder every time you repeat a share. Leave comments out of the file, because anyone who gets the file can read them.
 
 The UK longstop means that the money turns into shares within six months, even with no new round. HMRC looks for that when an investor wants SEIS or EIS relief ([sources](https://seed.vc/guides/uk-and-us.md)). The [format](https://seed.vc/format.md) has everything else.
 

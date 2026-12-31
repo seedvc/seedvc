@@ -77,7 +77,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
     const moved = now.round.target !== round.target || now.round.terms.valuation_cap !== cap;
     picture.replaceChildren(el('p', 'headline', p.headline), ...(next ? [el('p', 'quiet', `And after a later round: ${money(next.raise, round.currency)} raised at a ${money(next.valuation, round.currency)} valuation${next.pool ? `, with a ${next.pool}% option pool` : ''}.`)] : []), ...(list.length ? [bar(list), legend(list, moved ? first : undefined)] : []));
     words.replaceChildren(
-      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.short(3)}%.`), ' ', p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
+      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.short(3)}%.`), ' ', p.uncounted.length ? p.uncounted.join(' ') : p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
       ...(moved ? [el('p', 'actions', useThese, putBack)] : []),
     );
   };
@@ -222,6 +222,10 @@ function mark(): HTMLElement {
   for (const d of LOGO) { const x = document.createElementNS('http://www.w3.org/2000/svg', 'path'); x.setAttribute('d', d); s.append(x); }
   return el('span', 'logo', s as unknown as Node);
 }
+interface Published { job_words: string; by: string; what: string; url: string; official?: boolean; ask?: string; language?: string }
+/** Other people's pages. The card names them and opens them, and holds none of what they wrote. */
+const where = (headline: string, list: Published[]): HTMLElement => el('section', 'people', el('p', 'headline', headline),
+  el('ul', '', ...list.map((p) => { const b = el('button', 'plain', p.by); b.addEventListener('click', async () => { if (!('openLinks' in can) || !await ask('ui/open-link', { url: p.url })) b.replaceWith(`${p.by}, ${p.url}`); }); return el('li', '', el('p', 'who', el('strong', '', p.job_words), ' ', el('span', 'quiet', p.official ? 'Official' : '')), el('p', '', b, `. ${p.what}.${p.language ? ` In ${p.language}.` : ''}${p.ask ? ` ${p.ask}` : ''}`)); })));
 /** While the answer is on its way, the page can already be drawn from what the assistant sent. */
 const fromInput = (): HTMLElement | undefined => {
   const r = typeof input.yaml === 'string' ? parse(input.yaml) : undefined;
@@ -243,6 +247,7 @@ function draw(): void {
   else if (d.status === 'needs_approval' && d.summary) parts.push(waitingFor(d));
   else if (Array.isArray(d.changes)) parts.push(change(d));
   else if (Array.isArray(d.questions)) parts.push(questions(d.questions as Question[], (d.investors ?? []) as Investor[]));
+  else if (Array.isArray(d.publishers) && d.publishers.length) parts.push(where(String(d.headline), d.publishers as Published[]));
   else if (Array.isArray(d.list) && d.list.length && 'round' in d) parts.push(duties(d.list as Duty[]));
   else if (Array.isArray(d.people) && d.people.length) parts.push(people(d.people as Person[]));
   else if (d.page && typeof d.company === 'string') parts.push(company(d.company, d.page as Page, Array.isArray(d.ownership) ? ORDER.flatMap((who) => (d.ownership as Share[]).filter((h) => h.who === who)).map((h) => ({ ...h, percent: String(Number(h.percent)) })) : undefined, String(d.round ?? ''), typeof d.url === 'string' ? d.url : undefined));
