@@ -1,6 +1,6 @@
 # seed.vc
 
-The open file format behind [seed.vc](https://seed.vc), and the tools that read it. seed.vc is for a seed round where nobody has to ask twice.
+The open file format behind [seed.vc](https://seed.vc), and the tools that read it. seed.vc is for a seed round where nobody has to ask twice, for a company in any country.
 
 `seed.yaml` describes a company and the money it is raising: the target, the terms, what is already promised, and the facts behind it. A fact is either read from a source or stated by a person, and a statement can say if it is about the team, the customers, the product, the market or what could go wrong. These tools check the file, work out who owns what, and compare one version with another in plain English. They run on your computer, need no account and send nothing anywhere.
 
@@ -24,7 +24,7 @@ The first time, it asks four questions and draws what your terms sell. After tha
 
 `seed ends` goes through who might own part of the company, and says what is not settled. Everything also works as a plain command with `--json`, so a script or an assistant can use it.
 
-It covers a US post-money SAFE, a UK advance subscription, and any other agreement that has a cap or a discount, in any currency.
+It covers a US post-money SAFE, a UK advance subscription, and any other agreement that has a cap or a discount, in any currency. `seed where DE` names who publishes the usual agreement in a country, and links to them. We point to 13 countries, and we would like [the next one](docs/where.md#is-your-country-missing) from somebody who works there.
 
 ## Use it
 
@@ -37,7 +37,7 @@ It covers a US post-money SAFE, a UK advance subscription, and any other agreeme
 
 ## The sums
 
-Ownership is worked out with whole-number fractions, never with decimals that round. A second program, written separately in Python, works out about 400 cases another way and compares them. [How ownership works](docs/ownership.md)
+Ownership is worked out with whole-number fractions, never with decimals that round. A second program, written separately in Python, works out 864 cases another way and compares them. [How ownership works](docs/ownership.md)
 
 This is arithmetic. It is not legal, tax or investment advice.
 

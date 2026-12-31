@@ -1,0 +1,14 @@
+# A convertible loan, as many countries use it. The interest is kept here and shown, and it is not counted in a share.
+seed: "0.1"
+venture:
+  name: Your Company
+  country: NL # where the company is registered, in two letters
+round:
+  template: local-agreement
+  currency: EUR
+  target: 400000
+  terms:
+    valuation_cap: 4000000
+    valuation_basis: pre-money # the new money goes on top. Check which one your agreement says
+    discount: 20
+    interest: 6

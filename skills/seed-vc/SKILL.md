@@ -1,6 +1,6 @@
 ---
 name: seed-vc
-description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE or UK advance subscription. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, who might own part of a start-up, or a seed.yaml file.
+description: Draft, check and explain a seed.yaml file, which describes a company and the money it is raising on a US SAFE, a UK advance subscription or the usual agreement in any other country. Use when someone asks about raising a pre-seed or seed round, valuation caps, dilution, who might own part of a start-up, or a seed.yaml file.
 ---
 
 # Drafting a seed file

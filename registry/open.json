@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.seedvc/open",
   "title": "seed.vc, without an account",
-  "description": "Raising a first round: who owns what on a SAFE, and the loose ends to settle. Stores nothing.",
-  "version": "0.7.0",
+  "description": "Raising a first round in any country: who owns what, and the loose ends. It stores nothing.",
+  "version": "0.8.0",
   "websiteUrl": "https://seed.vc/docs/agents",
   "remotes": [{ "type": "streamable-http", "url": "https://seed.vc/mcp/open" }]
 }

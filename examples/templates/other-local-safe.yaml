@@ -1,0 +1,12 @@
+# A SAFE written for another country, such as Y Combinator's forms for Singapore and Canada.
+seed: "0.1"
+venture:
+  name: Your Company
+  country: SG # where the company is registered, in two letters
+round:
+  template: local-agreement
+  currency: SGD
+  target: 500000
+  terms:
+    valuation_cap: 5000000
+    valuation_basis: post-money # includes this round. Check which one your agreement says

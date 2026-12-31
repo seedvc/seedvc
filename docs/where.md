@@ -12,6 +12,13 @@ We read each page before we listed it, and last went through the list on 31st De
 | Who may be shown a raise | [ASIC](https://www.asic.gov.au/regulatory-resources/fundraising/disclosure-documents-to-be-provided-to-potential-investors-when-raising-funds), official | When a company can raise money without a disclosure document. |
 | What to file afterwards | [ASIC](https://www.asic.gov.au/regulatory-resources/forms/forms-folder/484-change-to-company-details), official | Form 484, for a change to a company’s shares. |
 
+## Brazil
+
+| | Who | What is there |
+| --- | --- | --- |
+| The usual early agreement | [Complementary Law 182, article 5](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp182.htm), official | The kinds of agreement a start-up may use, with the convertible loan among them. It is a list, and not a form to fill in. In Portuguese. |
+| Who may be shown a raise | [CVM](https://conteudo.cvm.gov.br/legislacao/resolucoes/resol088.html), official | Resolution 88, on public offers by small companies through a crowdfunding platform. In Portuguese. |
+
 ## Canada
 
 | | Who | What is there |
@@ -31,6 +38,14 @@ We read each page before we listed it, and last went through the list on 31st De
 | --- | --- | --- |
 | The usual early agreement | [German Standards Setting Institute](https://standardsinstitute.de/standardvertraege/wandeldarlehen) | A convertible loan, with notes on how to use it. In German. You register first. It is free. |
 | What to file afterwards | [The GmbH law, section 57](https://www.gesetze-im-internet.de/gmbhg/__57.html), official | New shares go in the commercial register. In German. |
+
+## India
+
+| | Who | What is there |
+| --- | --- | --- |
+| The usual early agreement | [100X.VC](https://www.100x.vc/isafe) | Four forms of iSAFE, a SAFE made for Indian company law, from an Indian fund. The page gives no terms of use, so ask them or your lawyer. |
+| Who may be shown a raise | [The Companies Act, section 42](https://www.incometaxindia.gov.in/w/section-42-118), official | Who may be offered shares in private, and what a company may not do. |
+| What to file afterwards | [Ministry of Corporate Affairs](https://www.mca.gov.in/content/dam/mca-af-forms/instruction-kits/Instruction_Kit_PAS-3.pdf), official | Form PAS-3, for shares a company has given out, and when it is due. |
 
 ## Japan
 
@@ -53,6 +68,18 @@ We read each page before we listed it, and last went through the list on 31st De
 | The usual early agreement | [Singapore Academy of Law and SVCA](https://www.svca.org.sg/model-legal-documents) | The VIMA set, with CARE and a convertible note. It is a place to start. Take advice before you use it. |
 | The usual early agreement | [Y Combinator](https://www.ycombinator.com/safe) | SAFE forms for companies in Singapore, with a cap, a discount or the best later terms. See a lawyer in that country first. |
 | What to file afterwards | [ACRA](https://www.acra.gov.sg/manage/companies/shares/allotment-of-shares/), official | The return a company files when it gives out shares. |
+
+## South Korea
+
+| | Who | What is there |
+| --- | --- | --- |
+| The usual early agreement | [Korea’s venture investment portal](https://www.vcs.go.kr/web/portal/bbs/form/130808?cp=1&pageSize=10&bcId=form&baNotice=false&baCommSelec=false&baOpenDay=false&baUse=true), official | A standard investment contract, changed in 2026, with notes on each clause. In Korean. The page does not mention a SAFE. |
+
+## United Arab Emirates
+
+| | Who | What is there |
+| --- | --- | --- |
+| What to file afterwards | [Abu Dhabi Global Market](https://assets.adgm.com/download/assets/QuickGuide_EventDrivenFilings_Company_V1.2_2025.pdf/22cde9c84d6f11ef83a79e987e404f70), official | What a company registered there files when something changes, with new shares among it. It is only for companies in that free zone. Dubai’s DIFC and the mainland have their own rules. |
 
 ## United Kingdom
 

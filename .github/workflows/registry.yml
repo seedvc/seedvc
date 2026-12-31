@@ -2,6 +2,11 @@
 name: Registry
 on:
   workflow_dispatch:
+  # A version is listed once npm has it, so this waits for the release.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: ['registry/**', '.github/workflows/registry.yml']
@@ -31,6 +36,7 @@ jobs:
           for f in open raise; do
             name=$(jq -r .name "registry/$f.json"); version=$(jq -r .version "registry/$f.json")
             if curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/$(jq -rn --arg n "$name" '$n|@uri')/versions/$version" > /dev/null 2>&1; then echo "::notice::$name $version is listed already"; continue; fi
+            if ! npm view "seed.vc@$version" version 2>/dev/null | grep -qx "$version"; then echo "::notice::npm does not have $version yet, so $name waits"; continue; fi
             out=$(/tmp/mcp-publisher publish "registry/$f.json" 2>&1) || { echo "::error::$name: $(echo "$out" | tail -n 3 | tr '\n' ' ')"; exit 1; }
             echo "::notice::$name $version is listed"
           done

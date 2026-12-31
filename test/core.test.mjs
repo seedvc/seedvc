@@ -209,7 +209,7 @@ test('fingerprints ignore field order and nothing else', async () => {
 test('every template is a valid file that nobody has to correct', () => {
   const dir = new URL('../examples/templates/', import.meta.url);
   const names = readdirSync(dir);
-  assert.equal(names.length, 8);
+  assert.equal(names.length, 10);
   for (const n of names) { const r = parse(readFileSync(new URL(n, dir), 'utf8')); assert.ok(r.ok, `${n}: ${JSON.stringify(r.problems)}`); }
 });
 

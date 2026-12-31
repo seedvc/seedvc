@@ -2,6 +2,11 @@
 name: Install
 on:
   workflow_dispatch:
+  # After every release, so what npm gives out is what gets tested.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: ['.github/workflows/install.yml']
@@ -15,6 +20,7 @@ defaults:
     shell: bash
 jobs:
   package:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     strategy:
       fail-fast: false
       matrix:
@@ -60,6 +66,7 @@ jobs:
           node --input-type=module -e 'import { parse, preview } from "seed.vc"; import { readFileSync } from "node:fs"; const r = parse(readFileSync("../one/seed.yaml", "utf8")); if (!r.ok) throw new Error("not valid"); preview(r.file); console.log("ok")'
       - run: echo "::notice::${{ matrix.os }}, Node ${{ matrix.node }}, runs seed.vc $(npm view seed.vc version)"
   site:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
