@@ -15,7 +15,7 @@ jobs:
   npm:
     if: github.repository == 'seedvc/seedvc'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
@@ -47,6 +47,16 @@ jobs:
           cat out.txt
           # Before npm has been told to trust this file, it answers like this. That is not a broken build.
           if grep -qE 'ENEEDAUTH|E401|E404' out.txt; then echo "::warning::npm does not trust this file yet. In the package settings on npmjs.com, add seedvc/seedvc and release.yml as a trusted publisher."; else exit 1; fi
+      # npm checks each new version before it gives it out, and that takes from a few minutes to half an hour. The listing and the install test start when this ends, so it waits.
+      - if: steps.is.outputs.there == 'no' && steps.end.outputs.out == 'yes'
+        name: Wait until npm gives it out
+        run: |
+          v=$(jq -r .version package.json)
+          for i in $(seq 1 35); do
+            if npm view "seed.vc@$v" version --prefer-online 2>/dev/null | grep -qx "$v"; then echo "npm has $v."; exit 0; fi
+            sleep 60
+          done
+          echo "::error::npm still does not give out $v after 35 minutes. Look at the versions on npmjs.com, then run this again."; exit 1
   page:
     needs: npm
     if: needs.npm.outputs.out == 'yes'
