@@ -1,5 +1,5 @@
 import { Fraction } from './fraction.js';
-import { money, moneyShort } from './format.js';
+import { chequeOf, money, moneyShort } from './format.js';
 import type { Basis, Earlier, SeedFile } from './types.js';
 
 export interface Holder {
@@ -21,6 +21,8 @@ export interface Preview {
   holders: Holder[] | null;
   /** What a 10,000 cheque ends up as. */
   tenThousand: Fraction | null;
+  /** What a cheque that makes sense in this currency buys, such as $10,000 or ¥1,000,000. Show this one to people. */
+  cheque: { amount: number; share: Fraction } | null;
   headline: string;
   /** What the picture leaves out comes first, because it matters most. */
   notes: string[];
@@ -86,7 +88,7 @@ export function preview(file: SeedFile, next?: NextRound): Preview {
   const t = round.terms;
   const headline = describe(file);
   const uncounted = leftOut(file, !!next);
-  const none = (note: string): Preview => ({ holders: null, tenThousand: null, headline, notes: [note, ...uncounted], uncounted });
+  const none = (note: string): Preview => ({ holders: null, tenThousand: null, cheque: null, headline, notes: [note, ...uncounted], uncounted });
 
   if (t.mfn && !t.valuation_cap && !t.discount) return none('This agreement takes the best terms you give a later investor, so its share cannot be worked out yet.');
   if (!t.valuation_cap && !next) return none(t.discount ? 'A discount alone does not set a price. Add a next round to see what it would buy.' : 'There is no price yet, so its share cannot be worked out. Add a next round to see what it would buy.');
@@ -107,7 +109,10 @@ export function preview(file: SeedFile, next?: NextRound): Preview {
     roundPrice ? amount.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
 
   const { shares, existing } = convert([...(file.outstanding ?? []).map((o) => turns(o, o.amount)), turns(t, round.target)], before, atRoundPrice);
-  if (existing.cmp(Fraction.zero) <= 0) return none('These terms sell the whole company or more. Raise the cap or lower the target.');
+  if (existing.cmp(Fraction.zero) <= 0) {
+    // The terms may be fine, and the guess about the next round far too low for them. Say which one it is.
+    return none(next && t.valuation_cap && preview(file).holders ? 'With that next round, the money raised so far would take the whole company. Raise the next round\u2019s valuation.' : 'These terms sell the whole company or more. Raise the cap or lower the target.');
+  }
   const fresh = shares.at(-1)!;
   const earlier = shares.slice(0, -1).reduce((a, b) => a.add(b), Fraction.zero);
 
@@ -126,7 +131,9 @@ export function preview(file: SeedFile, next?: NextRound): Preview {
 
   if (existing.cmp(new Fraction(1, 2)) < 0) notes.push('You and existing holders would own less than half.');
   notes.push(next ? `Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.` : ASSUMPTION);
-  return { holders, tenThousand: fresh.mul(new Fraction(10_000)).div(target), headline, notes, uncounted };
+  const buys = (n: number): Fraction => fresh.mul(new Fraction(n)).div(target);
+  const amount = chequeOf(round.currency);
+  return { holders, tenThousand: buys(10_000), cheque: { amount, share: buys(amount) }, headline, notes, uncounted };
 }
 
 /** Who owns what before this round's money: the existing holders, and the earlier agreements that have a cap, as if they had converted at it. */

@@ -72,7 +72,7 @@ export function owners(l: Look, p: Preview, was?: Preview): string[] {
 
 export function terms(l: Look, file: SeedFile, was?: Preview): string[] {
   const p = preview(file);
-  return [paint(l, 'bold', p.headline), '', ...owners(l, p, was), '', ...(p.tenThousand ? [`${money(10_000, file.round.currency)} buys ${p.tenThousand.short(3)}%`] : []), ...p.uncounted.flatMap((x) => wrap(x, l.wide)), ...wrap(agreement(file), l.wide).map((x) => paint(l, 'soft', x))];
+  return [paint(l, 'bold', p.headline), '', ...owners(l, p, was), '', ...(p.cheque ? [`${money(p.cheque.amount, file.round.currency)} buys ${p.cheque.share.short(3)}%`] : []), ...p.uncounted.flatMap((x) => wrap(x, l.wide)), ...wrap(agreement(file), l.wide).map((x) => paint(l, 'soft', x))];
 }
 /** The whole company, the way an investor would read it. */
 export function page(l: Look, file: SeedFile): string[] {

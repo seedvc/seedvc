@@ -1,5 +1,17 @@
 # Changelog
 
+## Everything checked again, 31st December 2026
+
+We went through every screen, sum and command, looking for faults. These are the ones we found and fixed.
+
+- **Yen, won, rupees and other currencies with large numbers.** The sliders stopped too early, the first amounts were far too small, and a page said that 10,000 buys 0%. The amounts now fit the currency, and long numbers are no longer cut off
+- **Deleting a company left something behind.** Answers that we kept so that an assistant could safely repeat a call stayed in our database. They now go when the company goes, and after seven days in any case
+- **Find knows every page.** It could not take you to Loose ends or Questions
+- Very long names and addresses stay inside the screen
+- Most pages on the website load about a third less, and pages in the app load a tenth of the script they did
+- A guess about the next round that is far too low is no longer blamed on your terms
+- `seed init --country` takes a country by its name or its two letters, and so does `seed where`
+
 ## For a company anywhere, 31st December 2026
 
 The website used to show the US version to everybody outside the UK. Now it has a version for everywhere else too.

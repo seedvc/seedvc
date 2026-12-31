@@ -69,7 +69,7 @@ curl https://seed.vc/p/PROOF.json
 
 ## Repeat a call safely
 
-Add an `Idempotency-Key` header with a value of your own, 8 to 80 characters long. If you send the same call again with the same key, you get the first answer and nothing happens twice.
+Add an `Idempotency-Key` header with a value of your own, 8 to 80 characters long. If you send the same call again with the same key within seven days, you get the first answer and nothing happens twice. A call that only reads ignores the key and gives you the latest.
 
 ## When something is wrong
 

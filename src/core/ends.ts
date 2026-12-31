@@ -119,7 +119,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /** Turns what somebody typed, or an assistant sent, into one answer. It says what to change if something is not clear, and never guesses. For the company's side, a question left out about a signature means "not sure". The person who was asked has to say so. */
 export function readSays(v: Record<string, unknown>, ownSide = false): { ok: true; says: Says } | { ok: false; wrong: string } {
   if (!isObject(v)) return { ok: false, wrong: 'Give one answer for each person.' };
-  const s = (k: string): string => (v[k] === undefined || v[k] === null ? '' : String(v[k]).trim());
+  const s = (k: string): string => (v[k] === undefined || v[k] === null || typeof v[k] === 'object' ? '' : String(v[k]).trim());
   const wrong = (w: string): { ok: false; wrong: string } => ({ ok: false, wrong: w });
   const has = s('has') as Has;
   if (!Object.hasOwn(HAS, has)) return wrong('Choose one: shares, options, a promise, money in, nothing, or not sure.');

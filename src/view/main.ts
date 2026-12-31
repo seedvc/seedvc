@@ -1,4 +1,4 @@
-import { ASKED, type Asked, type Duty, dayWords, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview } from '../core/index.js';
+import { ASKED, type Asked, type Duty, dayWords, type EndRole, LOOSE, type Preview, ROLES, type Says, type SeedFile, amounts, money, pageOf, parse, preview, scaleOf } from '../core/index.js';
 
 /**
  * The page an assistant shows in a chat. It gets the tool's input and answer from the assistant's app, draws them, and works out new terms by itself.
@@ -66,6 +66,7 @@ const legend = (list: Share[], was?: Share[]): HTMLElement => el('dl', 'shares',
 function ownership(file: SeedFile, next: { valuation: number; raise: number; pool: number } | undefined): HTMLElement {
   const { round } = file;
   const cap = round.terms.valuation_cap;
+  const scale = scaleOf(round.currency);
   const first = sharesOf(preview(file, next));
   const now = structuredClone(file);
   const out = el('section');
@@ -77,7 +78,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
     const moved = now.round.target !== round.target || now.round.terms.valuation_cap !== cap;
     picture.replaceChildren(el('p', 'headline', p.headline), ...(next ? [el('p', 'quiet', `And after a later round: ${money(next.raise, round.currency)} raised at a ${money(next.valuation, round.currency)} valuation${next.pool ? `, with a ${next.pool}% option pool` : ''}.`)] : []), ...(list.length ? [bar(list), legend(list, moved ? first : undefined)] : []));
     words.replaceChildren(
-      ...(p.tenThousand ? [el('p', '', el('strong', '', `${money(10_000, round.currency)} buys ${p.tenThousand.short(3)}%.`), ' ', p.uncounted.length ? p.uncounted.join(' ') : p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
+      ...(p.cheque ? [el('p', '', el('strong', '', `${money(p.cheque.amount, round.currency)} buys ${p.cheque.share.short(3)}%.`), ' ', p.uncounted.length ? p.uncounted.join(' ') : p.notes[0] ?? '')] : p.notes.map((n) => el('p', '', n))),
       ...(moved ? [el('p', 'actions', useThese, putBack)] : []),
     );
   };
@@ -104,7 +105,7 @@ function ownership(file: SeedFile, next: { valuation: number; raise: number; poo
     said.textContent = sent ? 'Sent to the chat.' : 'Your app did not take that. Type the new terms in the chat instead.';
   });
   out.append(picture);
-  if (cap) out.append(el('div', 'dials', dial('Raising', round.target, 50_000, 3_000_000, (n) => { now.round.target = n; }), dial('Valuation cap', cap, 1_000_000, 30_000_000, (n) => { now.round.terms.valuation_cap = n; })));
+  if (cap) out.append(el('div', 'dials', dial('Raising', round.target, 50_000 * scale, 3_000_000 * scale, (n) => { now.round.target = n; }), dial('Valuation cap', cap, 1_000_000 * scale, 30_000_000 * scale, (n) => { now.round.terms.valuation_cap = n; })));
   out.append(words, said);
   paint();
   return out;

@@ -30,6 +30,7 @@ export function previewData(file: SeedFile, p: Preview): Record<string, unknown>
     round: p.headline,
     ownership: p.holders?.map((h) => ({ who: h.who, label: h.label, percent: h.share.percent() })) ?? null,
     ten_thousand_buys_percent: p.tenThousand?.percent(3) ?? null,
+    example_cheque: p.cheque ? { amount: p.cheque.amount, currency: file.round.currency, buys_percent: p.cheque.share.percent(3) } : null,
     notes: p.notes,
     not_counted: p.uncounted,
   };
@@ -67,8 +68,9 @@ export const actions: Action[] = [
       if (!r.ok) return invalid(r.problems, 'That');
       const p = preview(r.file);
       const there = countryOf(country);
+      const usual = there?.list.find((x) => x.job === 'agreement');
       const out = previewData(r.file, p);
-      return { ok: true, text: [`${p.headline}.`, ...(p.holders ?? []).map((h) => `${h.label}: ${h.share.percent()}%`), ...(p.tenThousand ? [`${money(10_000, r.file.round.currency)} buys ${p.tenThousand.percent(3)}%`] : []), ...p.notes, ...(local && there ? [`${inCountry(there).replace('in', 'In')}, ${there.list[0]!.by} publishes the usual agreement: ${there.list[0]!.url}`] : [])].join('\n'), data: { ...out, yaml: text } };
+      return { ok: true, text: [`${p.headline}.`, ...(p.holders ?? []).map((h) => `${h.label}: ${h.share.percent()}%`), ...(p.cheque ? [`${money(p.cheque.amount, r.file.round.currency)} buys ${p.cheque.share.percent(3)}%`] : []), ...p.notes, ...(local && there && usual ? [`For the usual agreement ${inCountry(there)}, read ${usual.by}: ${usual.url}`] : [])].join('\n'), data: { ...out, yaml: text } };
     },
   },
   {
@@ -78,9 +80,10 @@ export const actions: Action[] = [
     input: schema({
       template: { type: 'string', enum: ['us-post-money-safe', 'uk-advance-subscription', 'local-agreement'] },
       company: { type: 'string', maxLength: 160, description: 'Company name.' },
+      country: { type: 'string', pattern: '^[A-Z]{2}$', maxLength: 2, description: 'Only for local-agreement: where the company is, in two capital letters. It sets the usual currency, and placeholders that make sense in it.' },
     }, ['template']),
     run: (i) => {
-      const text = starter(i.template as SeedFile['round']['template'], (i.company as string) || undefined);
+      const text = starter(i.template as SeedFile['round']['template'], (i.company as string) || undefined, /^[A-Z]{2}$/.test(String(i.country)) ? String(i.country) : undefined);
       return { ok: true, text, data: { yaml: text } };
     },
   },
@@ -119,7 +122,7 @@ export const actions: Action[] = [
       const lines = [`${r.file.venture.name}. ${p.headline}.`];
       if (p.holders) {
         lines.push(...p.holders.map((h) => `${h.label}: ${h.share.percent()}%`));
-        lines.push(`${money(10_000, r.file.round.currency)} buys ${p.tenThousand!.percent(3)}%`);
+        lines.push(`${money(p.cheque!.amount, r.file.round.currency)} buys ${p.cheque!.share.percent(3)}%`);
       }
       lines.push(...p.notes);
       return { ok: true, text: lines.join('\n'), data: previewData(r.file, p) };

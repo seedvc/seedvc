@@ -37,7 +37,7 @@ export function pageOf(file: SeedFile): { parts: PagePart[]; missing: { about: A
  * Whatever shows such a draft has to leave the round out.
  */
 export function parseDraft(text: string): Parsed & { yaml: string; terms: boolean } {
-  const doc = parseDocument(text);
+  const doc = parseDocument(text, { logLevel: 'error' });
   if (doc.errors.length || !isMap(doc.contents) || doc.has('round')) return { ...parse(text), yaml: text, terms: true };
   const at = doc.getIn(['venture', 'country']);
   const country = typeof at === 'string' && /^[A-Z]{2}$/.test(at) ? at : 'US';
@@ -88,7 +88,7 @@ export function drawPage(file: SeedFile, terms = true): string {
     sizes[sizes.indexOf(Math.max(...sizes))]! += WIDE - sizes.reduce((a, b) => a + b, 0);
     lines.push(list.map((h, i) => FILL[h.who]!.repeat(sizes[i]!)).join(''));
     for (const h of list) lines.push(`${FILL[h.who]} ${h.label} ${h.share.short()}%`);
-    if (p.tenThousand) lines.push(`${money(10_000, file.round.currency)} buys ${p.tenThousand.short(3)}%`);
+    if (p.cheque) lines.push(`${money(p.cheque.amount, file.round.currency)} buys ${p.cheque.share.short(3)}%`);
   }
   for (const x of p.uncounted) lines.push(...wrap(x, WIDE));
   return lines.join('\n');

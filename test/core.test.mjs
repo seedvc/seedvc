@@ -171,7 +171,7 @@ test('one misspelt field gives one problem', () => {
 });
 test('compare: no change', () => assert.deepEqual(diff(us, us), { changes: [], effects: [] }));
 test('money in words', () => {
-  assert.deepEqual([moneyShort(5_500_000, 'USD'), moneyShort(1_234_567, 'GBP'), moneyShort(250_000, 'SGD')], ['$5.5 million', '\u00a31,234,567', '250,000 SGD']);
+  assert.deepEqual([moneyShort(5_500_000, 'USD'), moneyShort(1_234_567, 'GBP'), moneyShort(250_000, 'SGD')], ['$5.5 million', '\u00a31,234,567', 'S$250,000']);
 });
 
 test('links survive a round trip and refuse nonsense', () => {
@@ -325,4 +325,32 @@ test('the list of publishers says who, links to them, and is the one in the docs
   const local = core.duties(edit(uk, { 'venture.country': 'NL', 'round.template': 'local-agreement' }), { turns: [] }).find((d) => d.kind === 'filings');
   assert.match(local.source, /kvk\.nl/);
   assert.equal(local.due, undefined, 'we point to the page and give no day');
+});
+
+test('a company in yen or won gets figures that make sense there', () => {
+  assert.deepEqual([core.scaleOf('USD'), core.scaleOf('BRL'), core.scaleOf('JPY'), core.scaleOf('XXX')], [1, 5, 100, 1]);
+  assert.deepEqual([core.chequeOf('USD'), core.chequeOf('BRL'), core.chequeOf('INR'), core.chequeOf('KRW')], [10_000, 10_000, 1_000_000, 10_000_000]);
+  const won = parse(core.starter('local-agreement', 'Koto', 'KR')).file;
+  assert.deepEqual([won.round.currency, won.round.target, won.round.terms.valuation_cap], ['KRW', 500_000_000, 5_000_000_000]);
+  const p = preview(won);
+  assert.equal(p.cheque.amount, 10_000_000);
+  assert.equal(p.cheque.share.percent(3), p.tenThousand.mul(new Fraction(1000)).percent(3));
+  assert.match(core.drawPage(won), /₩10,000,000 buys 0\.182%/);
+  // The old ladder stopped at 90 million, so arrow keys and sliders had nowhere to go.
+  assert.ok(core.amounts(1_000_000_000, 50_000_000_000).length > 15);
+  assert.equal(core.moneyShort(5_000_000_000, 'KRW'), '₩5 billion');
+  assert.equal(core.money(500_000, 'THB'), '500,000 THB');
+});
+
+test('a guess about the next round that is far too low is not blamed on the terms', () => {
+  assert.match(preview(us, { valuation: 100_000, raise: 1_000_000 }).notes[0], /With that next round.*Raise the next round’s valuation/);
+});
+
+test('an amount in another currency is not called up or down', () => {
+  const yen = structuredClone(us);
+  Object.assign(yen.round, { currency: 'JPY', target: us.round.target * 100 });
+  const said = core.diff(us, yen).changes.map((c) => c.sentence).join(' ');
+  assert.match(said, /Currency changed from USD to JPY/);
+  assert.match(said, /Target changed from \$/);
+  assert.ok(!/ (up|down) from/.test(said), said);
 });

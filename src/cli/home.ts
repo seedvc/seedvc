@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
-import { type EndRole, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, readSays, starter } from '../core/index.js';
+import { type EndRole, SYMBOL, type SeedFile, amounts, money, moneyShort, pageOf, parse, parseDraft, preview, readSays, scaleOf, starter } from '../core/index.js';
 import { problemsText } from '../actions.js';
 import { Back, Left, type Screen, quoted } from './keys.js';
 import { head, link as openIt, paint, safe, terms, wrap } from './look.js';
@@ -17,23 +17,37 @@ export function turn(d: Dial, key: string, big = false): Dial {
   if (key !== 'left' && key !== 'right') return d;
   const file = structuredClone(d.file);
   const now = d.row ? cap! : d.file.round.target;
-  const list = d.row ? amounts(Math.min(1_000_000, now), Math.max(50_000_000, now), now) : amounts(Math.min(50_000, now), Math.max(5_000_000, now), now);
+  const x = scaleOf(d.file.round.currency);
+  const list = d.row ? amounts(Math.min(1_000_000 * x, now), Math.max(50_000_000 * x, now), now) : amounts(Math.min(50_000 * x, now), Math.max(5_000_000 * x, now), now);
   const to = list[Math.max(0, Math.min(list.length - 1, list.indexOf(now) + (key === 'left' ? -1 : 1) * (big ? 4 : 1)))]!;
   if (d.row) file.round.terms.valuation_cap = to; else file.round.target = to;
   return { ...d, file };
 }
 /** Only the two figures change. Notes and order in the file stay as they are. */
 export function written(text: string, file: SeedFile): string {
-  const doc = parseDocument(text);
+  const doc = parseDocument(text, { logLevel: 'error' });
   doc.setIn(['round', 'target'], file.round.target);
   if (file.round.terms.valuation_cap) doc.setIn(['round', 'terms', 'valuation_cap'], file.round.terms.valuation_cap);
   return doc.toString({ lineWidth: 0 });
 }
 /** An amount the way people type it. */
 export function figure(t: string): { ok: number } | { fix: string } {
-  const m = /^[$£€]?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|thousand)?$/i.exec(t);
-  const n = m ? Math.round(Number(m[1]!.replaceAll(',', '')) * (/^m/i.test(m[2] ?? '') ? 1e6 : m[2] ? 1e3 : 1)) : 0;
-  return n >= 1000 && n <= 1e11 ? { ok: n } : { fix: 'Type an amount, such as 500k, 1.5m or 750,000.' };
+  const sign = Object.values(SYMBOL).find((s) => t.startsWith(s)) ?? '';
+  const m = /^\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|b|bn|million|billion|thousand)?$/i.exec(t.slice(sign.length));
+  const n = m ? Math.round(Number(m[1]!.replaceAll(',', '')) * (/^b/i.test(m[2] ?? '') ? 1e9 : /^m/i.test(m[2] ?? '') ? 1e6 : m[2] ? 1e3 : 1)) : 0;
+  return n >= 1000 && n <= 1e12 ? { ok: n } : { fix: 'Type an amount, such as 500k, 1.5m or 750,000.' };
+}
+/** 500k, 50m or 5b: the short way to type an amount. */
+const easy = (n: number): string => (n >= 1e9 ? `${n / 1e9}b` : n >= 1e6 ? `${n / 1e6}m` : `${n / 1e3}k`);
+const places = new Intl.DisplayNames(['en'], { type: 'region' });
+/** A country by its two letters or its English name. */
+export function countryNamed(t: string): string | undefined {
+  const is = (c: string): boolean => /^[A-Z]{2}$/.test(c) && places.of(c) !== c && !/^(EU|UN|EZ|QO|X[AB]|ZZ)$/.test(c);
+  const word = t.trim();
+  if (is(word.toUpperCase())) return word.toUpperCase() === 'UK' ? 'GB' : word.toUpperCase();
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (const a of A) for (const b of A) if (is(a + b) && places.of(a + b)!.toLowerCase() === word.toLowerCase()) return a + b;
+  return undefined;
 }
 export async function adjust(s: Screen, path: string): Promise<void> {
   const l = s.look;
@@ -54,7 +68,7 @@ export async function adjust(s: Screen, path: string): Promise<void> {
   const save = await s.keys((k) => {
     wrong = '';
     // A figure can be typed as well. The letters that mean something here only do so once a number has been started.
-    if (/^[\d.,]$/.test(k.typed) || (typed && /^[km]$/i.test(k.typed))) { if (typed.length < 14) typed += k.typed; show(); return undefined; }
+    if (/^[\d.,]$/.test(k.typed) || (typed && /^[kmb]$/i.test(k.typed))) { if (typed.length < 14) typed += k.typed; show(); return undefined; }
     if (typed) {
       if (k.name === 'backspace') typed = typed.slice(0, -1);
       if (k.name === 'escape') typed = '';
@@ -80,7 +94,7 @@ export async function adjust(s: Screen, path: string): Promise<void> {
 
 // ---- the parts of the page that are still empty ----
 export function withFact(text: string, about: string, statement: string): string {
-  const doc = parseDocument(text);
+  const doc = parseDocument(text, { logLevel: 'error' });
   const ids = new Set((parseDraft(text).file?.facts ?? []).map((f) => f.id));
   let id = about;
   for (let n = 2; ids.has(id); n++) id = `${about}-${n}`;
@@ -183,11 +197,12 @@ export async function begin(s: Screen, path: string): Promise<void> {
   s.say(...(s.full ? [] : ['', head(l), '']), 'Let us set up your raise. It takes a minute, and everything stays on', 'this computer.');
   const name = await s.ask('What is the company called?', (t) => (t && t.length <= 120 ? { ok: safe(t) } : { fix: 'Type a name, up to 120 letters.' }));
   const where = await s.choose('Where is it?', [{ id: 'us', words: 'United States' }, { id: 'uk', words: 'United Kingdom' }, { id: 'other', words: 'Somewhere else' }]);
-  const text = starter(({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', other: 'local-agreement' } as const)[where], name);
+  const country = where === 'other' ? await s.ask('Which country?', (t) => { const c = countryNamed(t); return c ? { ok: c } : { fix: 'Type its name in English, or its two letters, such as DE.' }; }, 'It sets the currency. You can change both in the file.') : undefined;
+  const text = starter(({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', other: 'local-agreement' } as const)[where], name, country);
   const file = parse(text).file!;
   const c = file.round.currency;
-  file.round.target = await s.ask(`How much do you want to raise, in ${c}?`, figure, 'Such as 500k. You can change it with the arrow keys afterwards.');
-  if (file.round.terms.valuation_cap) file.round.terms.valuation_cap = await s.ask('At what valuation cap?', (t) => (t ? figure(t) : { ok: file.round.terms.valuation_cap! }), `Such as 5m. Not sure is normal. Press Enter for ${moneyShort(file.round.terms.valuation_cap, c)}, and try others next.`);
+  file.round.target = await s.ask(`How much do you want to raise, in ${c}?`, figure, `Such as ${easy(500_000 * scaleOf(c))}. You can change it with the arrow keys afterwards.`);
+  if (file.round.terms.valuation_cap) file.round.terms.valuation_cap = await s.ask('At what valuation cap?', (t) => (t ? figure(t) : { ok: file.round.terms.valuation_cap! }), `Such as ${easy(5_000_000 * scaleOf(c))}. Not sure is normal. Press Enter for ${moneyShort(file.round.terms.valuation_cap, c)}, and try others next.`);
   writeFileSync(path, written(text, file), { flag: 'wx' });
   s.say('', `${paint(l, 'green', 'Saved')} in ${path}. It holds your terms, so do not commit it to shared code.`);
 }

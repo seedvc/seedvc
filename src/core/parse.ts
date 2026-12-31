@@ -10,7 +10,7 @@ export function parse(text: string): Parsed {
     return { ok: false, problems: [{ path: '', message: 'The file is larger than 64 KB.', fix: 'A seed file is usually under 2 KB. Check you have the right file.' }] };
   }
   const lines = new LineCounter();
-  const doc = parseDocument(text, { lineCounter: lines, schema: 'core', uniqueKeys: true, prettyErrors: false, customTags: [], merge: false });
+  const doc = parseDocument(text, { lineCounter: lines, schema: 'core', uniqueKeys: true, prettyErrors: false, logLevel: 'error', customTags: [], merge: false });
   const problems: Problem[] = [...doc.errors, ...doc.warnings].map((e) => ({
     path: '',
     line: lines.linePos(e.pos[0]).line,

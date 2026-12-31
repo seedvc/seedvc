@@ -1,6 +1,6 @@
 {
   "name": "seed.vc",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "mcpName": "io.github.seedvc/open",
   "description": "A seed round where nobody has to ask twice, in your terminal: who owns what, loose ends, questions and what comes after.",
   "license": "Apache-2.0",

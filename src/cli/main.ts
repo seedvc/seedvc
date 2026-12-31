@@ -7,7 +7,7 @@ import { Left, Screen } from './keys.js';
 import { bigLogo } from './logo.js';
 import { head, lookOf, owners, page, paint as tint } from './look.js';
 import {
-  ABOUT, type NextRound, type Receipt, type SeedFile, TEMPLATES, pageOf, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, toLink, unzip, verifyReceipt, CHECKED, COUNTRIES, NOT_LISTED, countryOf, whereWords,
+  ABOUT, type NextRound, type Receipt, type SeedFile, TEMPLATES, pageOf, capTableWords, diff, money, parse, parseDraft, preview, readCapTable, starter, templateFor, toLink, unzip, verifyReceipt, CHECKED, COUNTRIES, NOT_LISTED, countryOf, whereWords,
 } from '../core/index.js';
 import { VERSION } from '../version.js';
 
@@ -19,7 +19,7 @@ const HELP = `  seed                        Start here. One window for the whole
   seed write [part] [words]   Write a part that is still empty, such as: seed write team "..."
   seed assistant              Add seed.vc to your assistant, in this folder  --for claude,cursor --account
 
-  seed init [file]            Start a seed.yaml          --template us | uk | other, --name "Company"
+  seed init [file]            Start a seed.yaml          --country DE, --name "Company"
   seed validate [file]        Check it, with line numbers
   seed preview [file]         See who owns what          --next-valuation, --next-raise, --next-pool
   seed diff <before> <after>  Compare two versions
@@ -77,7 +77,7 @@ function whole(flag: string, v: string | undefined): number | undefined {
 }
 
 function draw(file: SeedFile, p: ReturnType<typeof preview>): string {
-  const lines = ['', bold(file.venture.name.replace(/\p{C}/gu, ' ')), p.headline, '', ...(p.holders ? [...owners(look, p), '', `${money(10_000, file.round.currency)} buys ${p.tenThousand!.percent(3)}%`, ''] : []), ...p.notes.map(dim)];
+  const lines = ['', bold(file.venture.name.replace(/\p{C}/gu, ' ')), p.headline, '', ...(p.holders ? [...owners(look, p), '', `${money(p.cheque!.amount, file.round.currency)} buys ${p.cheque!.share.percent(3)}%`, ''] : []), ...p.notes.map(dim)];
   return `${lines.map((x) => (x ? `  ${x}` : '')).join('\n')}\n`;
 }
 
@@ -88,7 +88,7 @@ async function main(argv: string[]): Promise<void> {
       args: argv, allowPositionals: true,
       options: {
         json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
-        note: { type: 'string' }, to: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' }, for: { type: 'string' }, account: { type: 'boolean' }, print: { type: 'boolean' }, only: { type: 'boolean' },
+        note: { type: 'string' }, to: { type: 'string' }, force: { type: 'boolean' }, template: { type: 'string' }, country: { type: 'string' }, name: { type: 'string' }, key: { type: 'string' }, for: { type: 'string' }, account: { type: 'boolean' }, print: { type: 'boolean' }, only: { type: 'boolean' },
         'next-valuation': { type: 'string' }, 'next-raise': { type: 'string' }, 'next-pool': { type: 'string' },
       },
     });
@@ -99,15 +99,17 @@ async function main(argv: string[]): Promise<void> {
   const [command, first, second, third] = positionals;
   if (v.version) return out(VERSION);
   if (!command && !v.help && !v.json) { const s = screen(); if (s) return (await import('./app.js')).home(s, 'seed.yaml'); }
-  if (v.help || !command) return out(look.colour ? `\n${bigLogo(look).map((x) => `  ${x}`).join('\n')}\n\n${HELP}` : `\n  ${head(look, VERSION)}\n\n${HELP}`);
+  if (v.help || !command || command === 'help') return out(look.colour ? `\n${bigLogo(look).map((x) => `  ${x}`).join('\n')}\n\n${HELP}` : `\n  ${head(look, VERSION)}\n\n${HELP}`);
   const path = first ?? 'seed.yaml';
 
   switch (command) {
     case 'init': {
-      const template = ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription', other: 'local-agreement' } as const)[(v.template ?? 'us').toLowerCase()]
+      const country = v.country ? (await import('./home.js')).countryNamed(v.country) : undefined;
+      if (v.country && !country) throw new Stop('--country should be two letters, such as DE or IN.', 2);
+      const template = country && !v.template ? templateFor(country) : ({ us: 'us-post-money-safe', uk: 'uk-advance-subscription', gb: 'uk-advance-subscription', other: 'local-agreement' } as const)[(v.template ?? 'us').toLowerCase()]
         ?? (v.template && v.template in TEMPLATES ? (v.template as keyof typeof TEMPLATES) : undefined);
       if (!template) throw new Stop('--template should be us, uk or other.', 2);
-      const file = starter(template, v.name);
+      const file = starter(template, v.name, country);
       if (path === '-') return process.stdout.write(file), undefined;
       if (existsSync(path)) throw new Stop(`${path} already exists, so nothing was written. Name a different file.`, 2);
       writeFileSync(path, file, { flag: 'wx' });
@@ -149,7 +151,7 @@ async function main(argv: string[]): Promise<void> {
       return v.json ? out(JSON.stringify(list, null, 2)) : undefined;
     }
     case 'where': {
-      let code = first?.toUpperCase();
+      let code = first ? (await import('./home.js')).countryNamed(positionals.slice(1).join(' ')) ?? first.toUpperCase() : undefined;
       if (!code) { try { code = load('seed.yaml').venture.country; } catch { throw new Stop(`Name a country in two letters, such as: seed where DE\nThere is something for ${COUNTRIES.map((x) => x.code).join(', ')}.`, 2); } }
       const c = countryOf(code);
       if (!c) throw new Stop(`${NOT_LISTED}\nThere is something for ${COUNTRIES.map((x) => x.code).join(', ')}.`, 1);
@@ -232,7 +234,7 @@ async function main(argv: string[]): Promise<void> {
         table = readCapTable(zip ? await unzip(new Uint8Array(raw)) : [{ name: first, text: raw.toString('utf8') }], file.round.currency);
       } catch (e) { throw new Stop((e as NodeJS.ErrnoException).code === 'ENOENT' ? `There is no ${first} here.` : (e as Error).message, 1); }
       if (table.agreements.length) {
-        const doc = parseDocument(text(target));
+        const doc = parseDocument(text(target), { logLevel: 'error' });
         doc.set('outstanding', doc.createNode(table.agreements));
         writeFileSync(target, doc.toString({ lineWidth: 0 }));
       }

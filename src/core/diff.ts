@@ -24,7 +24,9 @@ export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
     if (x === y) continue;
     const before = show(path, x, a);
     const after = show(path, y, b);
-    const up = typeof x === 'number' && typeof y === 'number' ? (y > x ? ' up' : ' down') : '';
+    // Five million dollars is not less than five hundred million yen, so a new currency has no up or down.
+    const same = !MONEY.has(path) || a.round.currency === b.round.currency;
+    const up = same && typeof x === 'number' && typeof y === 'number' ? (y > x ? ' up' : ' down') : '';
     const sentence = x === undefined ? `${label} added: ${after}.` : y === undefined ? `${label} removed. It was ${before}.` : `${label}${up || ' changed'} from ${before} to ${after}.`;
     changes.push({ path, label, before, after, sentence });
   }
@@ -50,8 +52,8 @@ export function diff(a: SeedFile, b: SeedFile, next?: NextRound): Diff {
       const y = q.holders.find((h) => h.who === who)?.share;
       if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.short()}% instead of ${x.short()}%.`);
     }
-    if (p.tenThousand && q.tenThousand && a.round.currency === b.round.currency && p.tenThousand.percent(3) !== q.tenThousand.percent(3)) {
-      effects.push(`${money(10_000, b.round.currency)} buys ${q.tenThousand.short(3)}% instead of ${p.tenThousand.short(3)}%.`);
+    if (p.cheque && q.cheque && a.round.currency === b.round.currency && p.cheque.share.percent(3) !== q.cheque.share.percent(3)) {
+      effects.push(`${money(q.cheque.amount, b.round.currency)} buys ${q.cheque.share.short(3)}% instead of ${p.cheque.share.short(3)}%.`);
     }
   }
   return { changes, effects };

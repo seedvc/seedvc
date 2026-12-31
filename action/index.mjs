@@ -7380,7 +7380,19 @@ function parseCheck(when) {
 }
 
 // src/core/format.ts
-var SYMBOL = { USD: "$", GBP: "£", EUR: "€" };
+var SYMBOL = { USD: "$", GBP: "£", EUR: "€", AUD: "A$", BRL: "R$", CAD: "C$", CNY: "CN¥", HKD: "HK$", INR: "₹", JPY: "¥", KRW: "₩", MXN: "MX$", NZD: "NZ$", SGD: "S$", TWD: "NT$" };
+var PLENTY = [
+  [5, "AED BGN BRL FJD GEL ILS MYR PEN PLN QAR RON SAR TND"],
+  [10, "BOB BWP CNY CZK DKK GHS GTQ HKD MAD MDL MXN NAD NOK SCR SEK SVC TTD UAH ZAR ZMW"],
+  [50, "AFN EGP HNL MKD MUR NIO PHP THB TRY TWD UYU"],
+  [100, "ALL AOA BDT BTN DOP DZD ETB GMD HTG HUF INR ISK JMD JPY KES KGS LKR MZN NPR PKR RSD RUB"],
+  [500, "AMD CRC KZT XAF XOF"],
+  [1e3, "ARS CLP IQD KRW MWK NGN RWF YER"],
+  [5e3, "COP KHR MGA MMK PYG TZS UGX"],
+  [1e4, "GNF IDR LAK LBP UZS VND"]
+];
+var scaleOf = (currency) => PLENTY.find(([, list2]) => list2.split(" ").includes(currency))?.[0] ?? 1;
+var chequeOf = (currency) => 1e4 * 10 ** Math.floor(Math.log10(scaleOf(currency)));
 function money(amount, currency) {
   const digits = String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const symbol = SYMBOL[currency];
@@ -7402,7 +7414,7 @@ function dayWords(iso) {
   return `${d}${d > 3 && d < 21 ? "th" : ["th", "st", "nd", "rd"][d % 10] ?? "th"} ${MONTHS[m - 1]} ${y}`;
 }
 var LADDER = [];
-for (let p = 1e4; p < 1e8; p *= 10) for (const m of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]) LADDER.push(p * m);
+for (let p = 1e4; p < 1e12; p *= 10) for (const m of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]) LADDER.push(p * m);
 
 // src/core/fraction.ts
 var Fraction = class _Fraction {
@@ -7514,7 +7526,7 @@ function preview(file, next) {
   const t = round.terms;
   const headline = describe(file);
   const uncounted = leftOut(file, !!next);
-  const none = (note) => ({ holders: null, tenThousand: null, headline, notes: [note, ...uncounted], uncounted });
+  const none = (note) => ({ holders: null, tenThousand: null, cheque: null, headline, notes: [note, ...uncounted], uncounted });
   if (t.mfn && !t.valuation_cap && !t.discount) return none("This agreement takes the best terms you give a later investor, so its share cannot be worked out yet.");
   if (!t.valuation_cap && !next) return none(t.discount ? "A discount alone does not set a price. Add a next round to see what it would buy." : "There is no price yet, so its share cannot be worked out. Add a next round to see what it would buy.");
   const target = new Fraction(round.target);
@@ -7528,9 +7540,11 @@ function preview(file, next) {
   }
   const before2 = Fraction.one.sub(nextShare).sub(pool);
   if (before2.cmp(Fraction.zero) <= 0) return none("The next round and its option pool take the whole company. Lower one of them.");
-  const atRoundPrice = (amount, discount) => roundPrice ? amount.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
+  const atRoundPrice = (amount2, discount) => roundPrice ? amount2.div(roundPrice.mul(new Fraction(100 - discount, 100))) : Fraction.zero;
   const { shares, existing } = convert([...(file.outstanding ?? []).map((o) => turns(o, o.amount)), turns(t, round.target)], before2, atRoundPrice);
-  if (existing.cmp(Fraction.zero) <= 0) return none("These terms sell the whole company or more. Raise the cap or lower the target.");
+  if (existing.cmp(Fraction.zero) <= 0) {
+    return none(next && t.valuation_cap && preview(file).holders ? "With that next round, the money raised so far would take the whole company. Raise the next round’s valuation." : "These terms sell the whole company or more. Raise the cap or lower the target.");
+  }
   const fresh = shares.at(-1);
   const earlier2 = shares.slice(0, -1).reduce((a, b) => a.add(b), Fraction.zero);
   const notes = [...uncounted];
@@ -7546,7 +7560,9 @@ function preview(file, next) {
   holders.push({ who: "existing", label: "You and existing holders", share: existing });
   if (existing.cmp(new Fraction(1, 2)) < 0) notes.push("You and existing holders would own less than half.");
   notes.push(next ? `Assumes the next round raises ${money(next.raise, round.currency)} at ${moneyShort(next.valuation, round.currency)} before the money.` : ASSUMPTION);
-  return { holders, tenThousand: fresh.mul(new Fraction(1e4)).div(target), headline, notes, uncounted };
+  const buys = (n) => fresh.mul(new Fraction(n)).div(target);
+  const amount = chequeOf(round.currency);
+  return { holders, tenThousand: buys(1e4), cheque: { amount, share: buys(amount) }, headline, notes, uncounted };
 }
 function describe(file) {
   const { round } = file;
@@ -7842,7 +7858,8 @@ function diff(a, b, next) {
     if (x === y) continue;
     const before2 = show(path, x, a);
     const after = show(path, y, b);
-    const up = typeof x === "number" && typeof y === "number" ? y > x ? " up" : " down" : "";
+    const same = !MONEY.has(path) || a.round.currency === b.round.currency;
+    const up = same && typeof x === "number" && typeof y === "number" ? y > x ? " up" : " down" : "";
     const sentence = x === void 0 ? `${label} added: ${after}.` : y === void 0 ? `${label} removed. It was ${before2}.` : `${label}${up || " changed"} from ${before2} to ${after}.`;
     changes.push({ path, label, before: before2, after, sentence });
   }
@@ -7866,8 +7883,8 @@ function diff(a, b, next) {
       const y = q.holders.find((h) => h.who === who)?.share;
       if (x && y && x.percent() !== y.percent()) effects.push(`${words} ${y.short()}% instead of ${x.short()}%.`);
     }
-    if (p.tenThousand && q.tenThousand && a.round.currency === b.round.currency && p.tenThousand.percent(3) !== q.tenThousand.percent(3)) {
-      effects.push(`${money(1e4, b.round.currency)} buys ${q.tenThousand.short(3)}% instead of ${p.tenThousand.short(3)}%.`);
+    if (p.cheque && q.cheque && a.round.currency === b.round.currency && p.cheque.share.percent(3) !== q.cheque.share.percent(3)) {
+      effects.push(`${money(q.cheque.amount, b.round.currency)} buys ${q.cheque.share.short(3)}% instead of ${p.cheque.share.short(3)}%.`);
     }
   }
   return { changes, effects };
@@ -7917,7 +7934,7 @@ function parse(text) {
     return { ok: false, problems: [{ path: "", message: "The file is larger than 64 KB.", fix: "A seed file is usually under 2 KB. Check you have the right file." }] };
   }
   const lines = new import_yaml.LineCounter();
-  const doc = (0, import_yaml.parseDocument)(text, { lineCounter: lines, schema: "core", uniqueKeys: true, prettyErrors: false, customTags: [], merge: false });
+  const doc = (0, import_yaml.parseDocument)(text, { lineCounter: lines, schema: "core", uniqueKeys: true, prettyErrors: false, logLevel: "error", customTags: [], merge: false });
   const problems2 = [...doc.errors, ...doc.warnings].map((e) => ({
     path: "",
     line: lines.linePos(e.pos[0]).line,
