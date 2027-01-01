@@ -1,5 +1,12 @@
 # Changelog
 
+## The website, redrawn, 1st January 2027
+
+- The front page opens with one company, as wide as the window, and the part of it that its founder did not know about. Under it is what she wrote, and what each person said
+- Headlines say what the product does. Headings stand on top of what they name, and there are fewer boxes
+- The app looks the same way. Overview shows your company as wide as the page, what waits for you comes first, and an investor's page is a white document with the company's name at the top
+- **Your country is said in words, beside the amounts it changes,** and you can pick another one there. We guess it from your time zone, in your browser, and send nothing. Before, it was a switch at the foot of every page
+
 ## Everyone can ask, 31st December 2026
 
 Loose ends is the best place to start, and until now you had to wait for us before you could ask anybody.
