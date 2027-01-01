@@ -56,7 +56,7 @@ Read and write down who might own something in the company. Asking them, and sho
 ```
 curl -X POST https://seed.vc/v1/ventures/VENTURE/ends \
   -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
-  -d '{"name": "Idris Cole", "role": "adviser", "has": "promise", "size": "0.5%", "written": "no"}'
+  -d '{"name": "Steve Palmer", "role": "adviser", "has": "promise", "size": "0.5%", "written": "no"}'
 ```
 
 ## Read a proof link

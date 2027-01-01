@@ -15,7 +15,7 @@ description: Draft, check and explain a seed.yaml file, which describes a compan
 ```yaml
 seed: "0.1"
 venture:
-  name: Tidewaiter, Inc.
+  name: Entrymark, Inc.
   country: US
 round:
   template: us-post-money-safe
@@ -34,7 +34,7 @@ Investors at seed look at the team, the customers, the product, the market and t
 facts:
   - id: team
     about: team
-    statement: Priya was a customs broker for eight years.
+    statement: Rachel was a customs broker for eight years.
   - id: risk
     about: risk
     statement: A large AI company could read these forms too.

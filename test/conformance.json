@@ -22,7 +22,7 @@
     { "name": "missing company name", "base": "us", "patch": { "venture.name": null }, "schema": false, "valid": false, "path": "venture.name" },
     { "name": "missing round", "base": "us", "patch": { "round": null }, "schema": false, "valid": false, "path": "round" },
     { "name": "country in words", "base": "us", "patch": { "venture.country": "USA" }, "schema": false, "valid": false, "path": "venture.country" },
-    { "name": "website without https", "base": "us", "patch": { "venture.website": "tidewaiter.example" }, "schema": false, "valid": false, "path": "venture.website" },
+    { "name": "website without https", "base": "us", "patch": { "venture.website": "entrymark.example" }, "schema": false, "valid": false, "path": "venture.website" },
     { "name": "wrong format version", "base": "us", "patch": { "seed": "2.0" }, "schema": false, "valid": false, "path": "seed" },
     { "name": "earlier agreement with a pre-money cap", "base": "us", "patch": {"outstanding.0.valuation_basis": "pre-money"}, "schema": true, "valid": true },
     { "name": "fact both stated and sourced", "base": "us", "patch": { "facts.0.statement": "Six thousand a month." }, "schema": false, "valid": false, "path": "facts.0" },

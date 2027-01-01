@@ -1,9 +1,9 @@
 seed: "0.1"
 venture:
-  name: Tidewaiter, Inc.
+  name: Entrymark, Inc.
   country: US
   entity: delaware-c-corp
-  website: https://tidewaiter.example
+  website: https://entrymark.example
   summary: Checks customs filings for mistakes before they are sent.
 round:
   template: us-post-money-safe

@@ -1,5 +1,11 @@
 # Changelog
 
+## A shorter front page, and plainer examples, 1st January 2027
+
+- The front page is about half as long on a phone. It shows your company, three steps, and how to start
+- The pages for founders and investors are shorter too
+- The company in the examples is now called Entrymark, and the people in it have new names. That is in the site, the docs, the demo, the file format and the command line tool
+
 ## The website, redrawn, 1st January 2027
 
 - The front page opens with one company, as wide as the window, and the part of it that its founder did not know about. Under it is what she wrote, and what each person said

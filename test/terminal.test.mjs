@@ -49,10 +49,10 @@ test('a first raise can be set up, moved with the arrows and saved, and loose en
   assert.match(readFileSync('seed.yaml', 'utf8'), /post-money # includes this round/, 'notes in the file stay');
   p.input.write('p');
   await p.type(/W writes the empty parts/, 'w');
-  await p.type(/done before\?/, 'Priya was a customs broker for eight years.\r');
+  await p.type(/done before\?/, 'Rachel was a customs broker for eight years.\r');
   for (const q of [/promised to\?/, /after costs\?/, /works today\?/, /this problem\?/, /from working\?/]) await p.type(q, '\r');
   await p.type(/5 parts empty/, 'e');
-  await p.type(/their name\?/, 'Idris Cole\r');
+  await p.type(/their name\?/, 'Steve Palmer\r');
   await p.type(/Who are they\?/, '4');
   await p.type(/What do they have\?/, '3');
   await p.type(/How much\?/, 'a bit\r');
@@ -63,8 +63,8 @@ test('a first raise can be set up, moved with the arrows and saved, and loose en
   await p.type(/Done/, 'q');
   await p.type(/1 open/, 'q');
   await done;
-  assert.match(p.text(), /1 loose end[\s\S]*Idris Cole {2}Adviser[\s\S]*Promised, and not given yet/);
-  assert.match(p.text(), /Priya was a customs broker for eight years/);
+  assert.match(p.text(), /1 loose end[\s\S]*Steve Palmer {2}Adviser[\s\S]*Promised, and not given yet/);
+  assert.match(p.text(), /Rachel was a customs broker for eight years/);
   assert.match(p.text().slice(-400), /seed\.yaml is saved[\s\S]*Next: Write the 5 parts/, 'the last thing it says is what to do next');
   assert.ok(p.raw().includes('\x1b[?1049h') && p.raw().lastIndexOf('\x1b[?1049l') > p.raw().lastIndexOf('\x1b[?2026l'), 'the window is given back');
   assert.equal(JSON.parse(readFileSync('loose-ends.json', 'utf8'))[0].size, '0.5%');

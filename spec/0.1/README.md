@@ -5,9 +5,9 @@
 ```yaml
 seed: "0.1"
 venture:
-  name: Tidewaiter, Inc.
+  name: Entrymark, Inc.
   country: US
-  website: https://tidewaiter.example
+  website: https://entrymark.example
   summary: Checks customs entries for mistakes before they are sent.
 round:
   template: us-post-money-safe
@@ -33,7 +33,7 @@ checks:
     when: revenue.monthly >= 10000
 ```
 
-Tidewaiter is made up.
+Entrymark is made up.
 
 ## Rules
 

@@ -74,11 +74,11 @@ The same address works for people and for software.
 
 ```
 {
-  "untrusted_text": { "company": "Tidewaiter" },
-  "website_the_company_controls": "tidewaiter.example",
+  "untrusted_text": { "company": "Entrymark" },
+  "website_the_company_controls": "entrymark.example",
   "people": [
     {
-      "relation": "customer", "mail_domain": "brookfreight.example",
+      "relation": "customer", "mail_domain": "lopezfreight.example",
       "untrusted_text": "Uses it and pays, since August 2026",
       "has_a_stake": false, "answered_at": "2026-12-11T10:00:00.000Z",
       "older_than_six_months": false
@@ -96,7 +96,7 @@ The same address works for people and for software.
 }
 ```
 
-Tidewaiter is made up, and the example is shortened.
+Entrymark is made up, and the example is shortened.
 
 - `people` are answers that people outside the company chose. We checked that our question reached an address at `mail_domain`. We did not check who answered.
 - `proven` means the source gave this number at `read_at`. `stale` means the source has not answered in the last day, so the number is old.

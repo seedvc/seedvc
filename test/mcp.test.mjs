@@ -54,11 +54,11 @@ test('bad requests get the right error', () => {
 });
 
 test('the quick tool answers from plain figures, and its file agrees with the full one', () => {
-  const [q] = talk({ id: 1, method: 'tools/call', params: { name: 'seed_terms', arguments: { country: 'US', raise: 750000, valuation_cap: 6000000, company: 'Larkfield, Inc.' } } });
+  const [q] = talk({ id: 1, method: 'tools/call', params: { name: 'seed_terms', arguments: { country: 'US', raise: 750000, valuation_cap: 6000000, company: 'Westport, Inc.' } } });
   assert.equal(q.result.structuredContent.ownership[0].percent, '12.50');
   const [p] = talk({ id: 1, method: 'tools/call', params: { name: 'seed_preview', arguments: { yaml: q.result.structuredContent.yaml } } });
   assert.deepEqual(p.result.structuredContent.ownership, q.result.structuredContent.ownership);
-  assert.equal(p.result.structuredContent.company, 'Larkfield, Inc.');
+  assert.equal(p.result.structuredContent.company, 'Westport, Inc.');
   const [bad] = talk({ id: 1, method: 'tools/call', params: { name: 'seed_terms', arguments: { country: 'FR', raise: 1, valuation_cap: 1 } } });
   assert.equal(bad.result.isError, true);
 });

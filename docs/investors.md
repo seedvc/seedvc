@@ -4,7 +4,7 @@ At the end of a private page there is an address you can give to your own assist
 
 ```
 {
-  "venture": "Tidewaiter, Inc.",
+  "venture": "Entrymark, Inc.",
   "version": 2,
   "round": { "template": "us-post-money-safe", "currency": "USD", "target": 750000 },
   "facts": [
@@ -17,11 +17,11 @@ At the end of a private page there is an address you can give to your own assist
       "read_at": "2026-12-14T09:12:00Z",
       "receipt": { "v": 1, "metric": "revenue.monthly", "value": 18400, "signature": "..." }
     },
-    { "state": "claimed", "about": "team", "untrusted_text": "Priya was a customs broker for eight years." },
+    { "state": "claimed", "about": "team", "untrusted_text": "Rachel was a customs broker for eight years." },
     {
       "state": "confirmed", "about": "product",
       "untrusted_text": "It compares each invoice with the customs entry, and marks a value, origin or product code that looks wrong. A person decides.",
-      "confirmed_by": [{ "untrusted_text": "Ana Ruiz", "relation": "customer", "mail_domain": "brookfreight.example", "has_a_stake": false, "their_answer": { "untrusted_text": "Uses it and pays, since August 2026" }, "at": "2026-12-11T10:00:00.000Z" }]
+      "confirmed_by": [{ "untrusted_text": "Maria Lopez", "relation": "customer", "mail_domain": "lopezfreight.example", "has_a_stake": false, "their_answer": { "untrusted_text": "Uses it and pays, since August 2026" }, "at": "2026-12-11T10:00:00.000Z" }]
     },
     { "state": "claimed", "about": "revenue", "untrusted_text": "After paying for AI models and hosting, we keep 61% of what customers pay." },
     { "state": "claimed", "about": "risk", "untrusted_text": "The software brokers already use could add this, and so could a large AI company." }
@@ -30,7 +30,7 @@ At the end of a private page there is an address you can give to your own assist
 }
 ```
 
-Tidewaiter is made up, and the example is shortened.
+Entrymark is made up, and the example is shortened.
 
 ## Questions, and after the round
 

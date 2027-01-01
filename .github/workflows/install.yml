@@ -44,7 +44,7 @@ jobs:
           npx -y seed.vc preview --json > preview.json
           node -e 'const p = JSON.parse(require("node:fs").readFileSync("preview.json", "utf8")); if (!p || typeof p !== "object") process.exit(1)'
           npx -y seed.vc page
-          npx -y seed.vc write team "Priya was a customs broker for eight years."
+          npx -y seed.vc write team "Rachel was a customs broker for eight years."
           npx -y seed.vc next --json | grep -q 'seed write'
           npx -y seed.vc assistant --for cursor
           grep -q 'seed.vc' .cursor/mcp.json

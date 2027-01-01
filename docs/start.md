@@ -27,12 +27,12 @@ Write a seed file. Save it where the founder will find it, and tell them where. 
 ```yaml
 seed: "0.1"
 venture:
-  name: Tidewaiter                # the name people know it by
+  name: Entrymark                # the name people know it by
   country: GB                     # Two letters: where the company is registered, or will be
-  website: https://tidewaiter.example
+  website: https://entrymark.example
   summary: Checks customs entries for mistakes before they are sent.
 facts:
-  - { id: team, about: team, statement: "Priya was a customs broker for eight years." }
+  - { id: team, about: team, statement: "Rachel was a customs broker for eight years." }
   - { id: product, about: product, statement: "It compares each invoice with the customs entry." }
 ```
 

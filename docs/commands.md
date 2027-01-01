@@ -3,7 +3,7 @@
 Type `seed` and one window opens for the whole raise. It lists what needs you first, and shows a picture of whatever you choose. Nothing leaves your computer until you sign in.
 
 ```
-  seed●vc                                       Tidewaiter  Version 2 live, 3 readers
+  seed●vc                                       Entrymark  Version 2 live, 3 readers
 
   › n  Next           ● 2 waiting for you     │  1. Answer a question from an investor
     p  Your page        Every part written    │     seed questions

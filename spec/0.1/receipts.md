@@ -5,7 +5,7 @@ A receipt is a signed record that a source gave a figure at a time. Anyone can c
 ```json
 {
   "v": 1,
-  "subject": "tidewaiter",
+  "subject": "entrymark",
   "metric": "revenue.monthly",
   "value": 18400,
   "currency": "USD",
