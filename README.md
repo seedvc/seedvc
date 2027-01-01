@@ -54,6 +54,6 @@ npm run check
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem to hello@seed.vc, not in a public issue.
 
-Made by [David Reynolds](https://github.com/reynolds-uk). Free to use under the Apache 2.0 licence.
+Free to use under the Apache 2.0 licence.
 
 The hosted product at [seed.vc](https://seed.vc) is free software for raising a first round. Each question is asked once, answered by whoever knows, and kept up to date for everyone who is allowed to see it. It is separate and is not in this repository.
